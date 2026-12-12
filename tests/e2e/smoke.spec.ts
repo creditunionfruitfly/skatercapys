@@ -29,7 +29,7 @@ test('boots the test park with no console errors', async ({ page }, testInfo) =>
 
   const media: string[] = [];
   page.on('request', request => { if (/\.(mp3|mp4|svg)(\?|$)/.test(request.url())) media.push(request.url()); });
-  const suffix = testInfo.project.name === 'desktop' ? '&flags=debug-hud' : '';
+  const suffix = testInfo.project.name === 'desktop' ? '&flags=debug-hud' : '&lod=1';
   await page.goto('./?stage=testpark' + suffix);
   await expect(page).toHaveTitle('Sk8r Capys');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
@@ -38,6 +38,7 @@ test('boots the test park with no console errors', async ({ page }, testInfo) =>
 
   await page.screenshot({ path: testInfo.outputPath('testpark.png') });
   const view = page.locator('#view');
+  await expect(view).toHaveAttribute('data-clip', 'spike.quadruped.idle');
   await page.keyboard.down('ArrowUp');
   await expect(view).toHaveAttribute('data-motion', 'rolling');
   await page.keyboard.down('s');

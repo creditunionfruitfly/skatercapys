@@ -55,6 +55,17 @@ describe.each(['spike_lod0', 'spike_lod1'])('%s', file => {
     s.grounded = s.landed = true;
     s.spin = 178;
     expect(player.step(s, 0)).toBe('spike.air.land-clean');
+    s.grounded = s.landed = false;
+    s.spin = 0;
+    s.wallSide = -1;
+    s.velocity.x = 6;
+    const wall = { id: 'wallride', spikeClip: 'spike.wall.wallride',
+      boardClip: 'board.wall.wallride', phase: 'loop' as const, ticks: 0 };
+    expect(player.step(s, 0, wall)).toBe('spike.wall.wallride');
+    s.backwards = true;
+    expect(player.step(s, 0, wall)).toBe('spike.wall.wallride-right');
+    s.wallSide = 1;
+    expect(player.step(s, 0, wall)).toBe('spike.wall.wallride');
     player.dispose();
   });
 });

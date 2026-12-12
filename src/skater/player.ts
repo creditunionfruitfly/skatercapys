@@ -16,7 +16,7 @@ interface Pose {
   idle: number; cooldown: number; charge: number; landed: boolean; flick: boolean;
   recoveryPhase: 'none' | 'fall' | 'slide' | 'shake' | 'remount';
   boardPosition: Vector3; boardAngle: number;
-  balance?: number; wallSide?: number;
+  balance?: number; wallSide?: number; wallContact?: Vector3;
 }
 
 interface Move {
@@ -49,7 +49,8 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
   const rest = board.position.clone();
   const chest = model.getObjectByName('Chest')!;
   const chestQ = chest.quaternion.clone();
-  const delta = new Vector3();
+  const delta = new Vector3(), contact = new Vector3();
+  let wallTicks = 0;
   const bones = new Set<SkinnedMesh['skeleton']>();
   model.traverse(node => {
     if (node instanceof SkinnedMesh) {
@@ -150,7 +151,15 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
     if (loose || !s.upright) turned = false;
     if (!tick) upright = s.upright;
     model.position.copy(s.position);
-    model.rotation.set(0, -s.yaw - (s.grounded ? 0 : s.spin * Math.PI / 180)
+    if (move?.id === 'wallride' && s.wallContact) {
+      // The banked wheels project 134–139 mm from the root on both skins.
+      contact.copy(s.wallContact).setLength(Math.max(0, s.wallContact.length() - 0.135));
+      wallTicks = Math.min(3, wallTicks + 1);
+    } else wallTicks = loose ? 0 : Math.max(0, wallTicks - 1);
+    if (wallTicks) model.position.addScaledVector(contact, wallTicks / 3);
+    const againstWall = move?.id === 'wallride';
+    const yaw = againstWall ? Math.atan2(s.velocity.z, s.velocity.x) : s.yaw;
+    model.rotation.set(0, -yaw - (s.grounded || againstWall ? 0 : s.spin * Math.PI / 180)
       - (s.backwards !== turned ? Math.PI : 0), s.backwards !== turned ? -s.pitch : s.pitch, 'YXZ');
 
     let name = locomotion(s, held);
@@ -164,7 +173,8 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
     if (!s.idle && nextFlick > 600) nextFlick = rng.int(6 * Hz, 10 * Hz);
     lastSpecial = special;
     const loop = /idle|push|coast|turn-|carve-|brake|slide|fakie/.test(name);
-    const suffix = move?.spikeClip.startsWith('spike.wall.') && s.wallSide === 1 ? '-right'
+    const mirrored = (s.wallSide === 1) !== (s.backwards !== turned);
+    const suffix = move?.spikeClip.startsWith('spike.wall.') && mirrored ? '-right'
       : move?.phase === 'enter' || move?.phase === 'exit' ? '-' + move.phase : '';
     const push = name.endsWith('.push');
     const restart = move ? !move.ticks : push && s.cooldown > lastCooldown;

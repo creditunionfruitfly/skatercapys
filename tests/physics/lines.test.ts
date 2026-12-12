@@ -64,6 +64,8 @@ it('holds a wallride under reduced gravity and pushes away into a wallie', () =>
   state.mode = 'air';
   step(press(action.trick));
   expect(state.mode).toBe('wallride');
+  expect(state.position.z).toBeCloseTo(-6.65);
+  expect(state.position.z + state.wallContact.z).toBeCloseTo(-7);
   expect(state.velocity.y).toBeCloseTo(-18 * 0.35 / 60);
   step({ ...press(action.ollie), held: action.trick });
   expect(state.wallie).toBe(true);

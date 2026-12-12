@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import type { InstancedMesh } from 'three';
+import { animateSkater } from '../../src/skater/player.ts';
 import { expect, it } from 'vitest';
 import { Actions } from '../../src/input/actions.ts';
 import { classicKeys } from '../../src/input/layouts.ts';
@@ -16,8 +20,15 @@ const bytes = readFileSync('public/assets/art/stages/testpark/park.glb');
 const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
 const world = collisionWorld(scene);
 
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const load = (id: string) => loader.parseAsync(
+  Uint8Array.from(readFileSync('public/assets/art/characters/' + id + '.glb')).buffer, '');
+const { animations } = await load('motion');
+const clips = new Set(animations.map(c => c.name));
+const models = await Promise.all([load('spike_lod0'), load('spike_lod1')]);
+
 /** Start at measured fixtures. From tick zero only keyboard input drives contacts and scoring. */
-function park(id: string, family: string, classic: boolean) {
+function park(id: string, family: string, classic: boolean, actor: ReturnType<typeof animateSkater>) {
   const input = new Actions();
   const rng = createRng('catalog').fork('simulation');
   const ride = createRide(world);
@@ -39,7 +50,18 @@ function park(id: string, family: string, classic: boolean) {
     ride.step(controls,rng);
     run.step(controls,state);
     state.boosted = run.score.boosted;
-    if (run.active) seen.add(run.active.id);
+    const move = run.active;
+    const clip = actor.step(state, controls.held, move);
+    if (move?.id === 'wallride' && move.ticks >= 3) {
+      expect(actor.model.position.z).toBeCloseTo(-7 + 0.135, 3);
+      expect(state.position.z).toBeCloseTo(-6.65, 3);
+    }
+    if (move) {
+      seen.add(move.id);
+      if (!clip.startsWith(move.spikeClip) || !clips.has(move.boardClip + clip.slice(move.spikeClip.length))) {
+        throw new Error('Unpaired motion ' + clip);
+      }
+    }
   }
   function coast(n: number) { for (let i = 0; i < n; ++i) frame(); }
   function sequence() {
@@ -109,10 +131,17 @@ function expectedPoints(id: string, family: string, base: number, classic: boole
 for (const {id,family,basePoints} of table.tricks) {
   it(`performs and lands ${id} on the physical test park`, () => {
     for (const classic of [false,true]) {
-      const line = park(id,family,classic);
-      expect(line.seen).toContain(id);
-      expect(line.points).toBe(expectedPoints(id,family,basePoints,classic));
-      expect(park(id,family,classic)).toEqual(line);
+      const [line, repeat] = models.map(({ scene }) => {
+        const actor = animateSkater(clone(scene), animations, 'catalog', false);
+        const result = park(id, family, classic, actor);
+        const chain = actor.model.getObjectByName('Chain_Sim') as InstancedMesh;
+        expect(chain.instanceMatrix.array.every(Number.isFinite)).toBe(true);
+        actor.dispose();
+        return result;
+      });
+      expect(line!.seen).toContain(id);
+      expect(line!.points).toBe(expectedPoints(id,family,basePoints,classic));
+      expect(repeat).toEqual(line);
     }
   });
 }
