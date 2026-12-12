@@ -10,23 +10,26 @@ const grip = action.trick | action.grind;
 
 export function skateLines(world: World, s: RideState) {
   const { position: p, velocity: v } = s;
-  const rails: { name: string; line: Line3 }[] = [];
+  const rails: { name: string; line: Line3; material: string; ferrySpeed?: number; boardingLength?: number }[] = [];
   world.scene.traverse(node => {
     if (!/^(rail|ledge|coping)_/.test(node.name)) return;
     const points = node.userData.points;
     for (let i = 3; i < points.length; i += 3) {
-      rails.push({ name: node.name, line: new Line3(new Vector3().fromArray(points, i - 3), new Vector3().fromArray(points, i)) });
+      const { material, boardingLength, ferrySpeed } = node.userData;
+      rails.push({ name: node.name, material, boardingLength, ferrySpeed,
+        line: new Line3(new Vector3().fromArray(points, i - 3), new Vector3().fromArray(points, i)) });
     }
   });
   const nearest = new Vector3(), tangent = new Vector3(), end = new Vector3();
   const ray = new Ray(), wallNormal = new Vector3();
   const fallback = createRng('testpark').fork('simulation');
   let buffer = 0, elapsed = 0, lastArrow = 0, arrowAge = 0, manual = 0, immunity = 0;
-  let drift = 0;
+  let drift = 0, ferry = false;
   function reset() {
     buffer = elapsed = lastArrow = arrowAge = manual = 0;
     s.balance = 0;
     s.rail = '';
+    ferry = false;
   }
 
   function snap() {
@@ -34,17 +37,22 @@ export function skateLines(world: World, s: RideState) {
     let range = rules.railSnapRadius;
     for (const rail of rails) {
       const d = rail.line.closestPointToPoint(p, true, nearest).distanceTo(p);
+      // Only the basking animal is solid. The rest of the spline is its swim path.
+      if (rail.boardingLength && nearest.distanceTo(rail.line.start) > rail.boardingLength) continue;
       if (d <= range) { range = d; selected = rail; }
     }
     if (!selected) return false;
     selected.line.closestPointToPoint(p, true, p);
     selected.line.delta(tangent).normalize();
-    const dot = tangent.x * Math.cos(s.yaw) + tangent.z * Math.sin(s.yaw);
+    const dot = selected.ferrySpeed ? 0 : tangent.x * Math.cos(s.yaw) + tangent.z * Math.sin(s.yaw);
     s.approach = MathUtils.radToDeg(Math.acos(Math.min(1, Math.abs(dot))));
     end.copy(dot < 0 ? selected.line.start : selected.line.end);
     if (dot < 0) tangent.negate();
     const lip = selected.name.startsWith('coping_') && s.approach > 45;
     s.rail = selected.name;
+    s.surface = selected.material;
+    ferry = !!selected.ferrySpeed;
+    if (selected.ferrySpeed) { s.speed = selected.ferrySpeed; s.taxi = 'start'; }
     s.mode = lip ? 'lip' : 'grind';
     s.grounded = s.upright = true;
     s.spin = s.pitch = s.balance = 0;
@@ -117,12 +125,13 @@ export function skateLines(world: World, s: RideState) {
 
     if (s.mode === 'grind' || s.mode === 'lip') {
       if (pressed & action.ollie) exit(true);
-      else if (balance(held, rng)) return 'bail';
+      else if (!ferry && balance(held, rng)) return 'bail';
       else if (s.mode === 'grind') {
-        s.speed = Math.max(0, s.speed - (rules.railDrag + rules.gravity * tangent.y) * dt);
+        if (!ferry) s.speed = Math.max(0, s.speed - (rules.railDrag + rules.gravity * tangent.y) * dt);
         v.copy(tangent).multiplyScalar(s.speed);
         if (end.distanceTo(p) <= s.speed * dt || !s.speed) {
           if (s.speed) p.copy(end);
+          if (ferry) s.taxi = 'complete';
           exit(false);
         } else p.addScaledVector(v, dt);
       }

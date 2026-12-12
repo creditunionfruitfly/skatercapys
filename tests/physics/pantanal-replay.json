@@ -1,0 +1,14 @@
+[
+  {"spawn":"start","trace":[[112,1],[24,17],[60,0]],"position":[-11.139549999999998,1.3877787807814457e-17,0],"flags":[],"modes":["grounded","air"],"tricks":[],"rails":[],"gaps":["the-marshmallow-hop"],"points":500},
+  {"spawn":"start","trace":[[144,1],[1,32],[175,0]],"position":[-16,0,22.328783333333327],"flags":["start","complete"],"modes":["grounded","grind","air"],"tricks":["boardslide"],"rails":["rail_caiman"],"gaps":[],"points":769},
+  {"spawn":"warehouse","trace":[[197,1],[1,16],[58,0]],"position":[-2.335364946380991,1.3877787807814457e-17,-25],"flags":[],"modes":["grounded","vert"],"tricks":["spine-transfer"],"rails":[],"gaps":["warehouse-transfer"],"points":1400},
+  {"spawn":"dock","trace":[[112,1],[24,17],[60,0]],"position":[20,2.7755575615628914e-17,17.860449999999993],"flags":[],"modes":["grounded","air"],"tricks":[],"rails":[],"gaps":["dock-skip"],"points":300},
+  {"spawn":"rails","trace":[[161,1],[1,32],[52,0],[1,16],[34,0],[1,33],[50,0],[1,16],[35,0],[1,34],[90,0]],"position":[17.625983333333302,0,6],"flags":[],"modes":["grounded","grind","air"],"tricks":["50-50","nosegrind","5-0"],"rails":["ledge_yuzu_1","ledge_yuzu_2","ledge_yuzu_3"],"gaps":["yuzu-express"],"points":4896},
+  {"spawn":"wetland","trace":[[207,1],[24,17],[59,0]],"position":[4.4632666666666445,0,26],"flags":[],"modes":["grounded","air"],"tricks":[],"rails":[],"gaps":["over-the-reeds"],"points":250},
+  {"spawn":"halfpipe","trace":[[137,1],[24,17],[24,0],[34,4100],[2,16],[74,0]],"position":[-0.6691893023175584,0,-14],"flags":[],"modes":["grounded","vert"],"tricks":["melon","revert"],"rails":[],"gaps":[],"points":612},
+  {"spawn":"airboat","trace":[[53,1],[11,5],[32,1],[11,9],[22,1],[1,32],[175,0]],"position":[27.082341481007095,0.3181745279336001,-2],"flags":[],"modes":["grounded","grind","air"],"tricks":["50-50"],"rails":["rail_alley"],"gaps":["airboat-alley"],"points":1126},
+  {"spawn":"dock","trace":[[148,1],[2,32],[110,0]],"position":[20,0,2],"flags":["bail","splash","respawn"],"modes":["grounded","air","bail"],"tricks":["kickflip"],"rails":[],"gaps":[],"points":0},
+  {"spawn":"halfpipe","trace":[[137,1],[24,17],[24,0],[1,32],[30,0],[1,16],[82,0]],"position":[1.1699234725587573,-2.7755575615628914e-17,-14],"flags":[],"modes":["grounded","vert","lip","air"],"tricks":["rock-to-fakie"],"rails":["coping_half_right"],"gaps":[],"points":188},
+  {"spawn":"airboat","trace":[[238,1],[24,17],[90,0]],"position":[23.76579306301515,0,2.65653740553606e-16],"flags":[],"modes":["grounded","vert"],"tricks":[],"rails":[],"gaps":[],"points":0},
+  {"spawn":"start","trace":[[144,1],[1,32],[47,0],[1,16],[60,0]],"position":[-16,-0.46250000000000263,11.599999999999993],"flags":["start","bail","splash"],"modes":["grounded","grind","air","bail"],"tricks":["boardslide"],"rails":["rail_caiman"],"gaps":[],"points":0}
+]
