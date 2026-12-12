@@ -28,6 +28,7 @@ describe.each(['spike_lod0', 'spike_lod1'])('%s', file => {
       cooldown: 0, landed: false, flick: false, recoveryPhase: 'none', boardPosition: new Vector3(), boardAngle: 0,
     };
     expect(player.step(s, 0)).toBe('spike.quadruped.idle');
+    const spawnHeight = head();
     expect(head()).toBeLessThan(0.6);
     s.cooldown = 27;
     expect(player.step(s, action.push)).toBe('spike.quadruped.push');
@@ -66,6 +67,37 @@ describe.each(['spike_lod0', 'spike_lod1'])('%s', file => {
     expect(player.step(s, 0, wall)).toBe('spike.wall.wallride-right');
     s.wallSide = 1;
     expect(player.step(s, 0, wall)).toBe('spike.wall.wallride');
+    s.mode = 'vert';
+    s.backwards = false;
+    s.pitch = -1.08;
+    const side = () => new Vector3(0,1,0).applyQuaternion(scene.quaternion).x;
+    for (const spin of [0,90,180,360]) {
+      s.spin = spin;
+      player.step(s, 0);
+      expect(side()).toBeCloseTo(-Math.sin(1.08));
+    }
+    s.transfer = true;
+    player.step(s, 0);
+    s.transfer = false;
+    player.step(s, 0);
+    expect(side()).toBeCloseTo(Math.sin(1.08));
+    expect(s.pitch).toBe(-1.08);
+    player.restart();
+    s.mode = 'grounded';
+    s.grounded = true;
+    s.spin = s.pitch = 0;
+    s.upright = false;
+    s.velocity.setScalar(0);
+    expect(player.step(s, 0)).toBe('spike.quadruped.idle');
+    expect(head()).toBeCloseTo(spawnHeight, 6);
+    expect(board.position.y).toBeCloseTo(0.098);
+    s.recoveryPhase = 'fall';
+    player.step(s, 0);
+    player.restart();
+    s.recoveryPhase = 'none';
+    expect(player.step(s, 0)).toBe('spike.quadruped.idle');
+    expect(head()).toBeCloseTo(spawnHeight, 6);
+    expect(board.position.x).toBeCloseTo(0);
     player.dispose();
   });
 });
