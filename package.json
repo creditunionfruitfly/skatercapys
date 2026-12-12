@@ -19,7 +19,8 @@
     "levels:check": "node tools/levels/levels-check.ts"
   },
   "dependencies": {
-    "three": "0.186.1"
+    "three": "0.186.1",
+    "three-mesh-bvh": "0.10.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -1,0 +1,12 @@
+{
+  "seed": "park-01",
+  "frames": [
+    {"ticks": 70, "buttons": ["ArrowUp"]},
+    {"ticks": 10, "buttons": ["ArrowUp", "KeyS"]},
+    {"ticks": 100, "buttons": ["ArrowUp"]}
+  ],
+  "takeoff": 80,
+  "landing": 119,
+  "peak": 1,
+  "finish": [-11.0035, 0, 0]
+}
