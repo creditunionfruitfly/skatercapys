@@ -13,7 +13,8 @@ export default defineConfig({
   appType: 'mpa',
   plugins: [buildInfo({ base, channel }), assetManifest({ dir: 'public/assets' })],
   build: {
-    // Bundled code goes to bundle/; assets/ belongs to public/assets/ (assetUrl).
+    // Only ship files explicitly emitted by the pool plugin.
+    copyPublicDir: false,
     assetsDir: 'bundle',
     // No sourcemaps: the playtest site is public even if the repository isn't.
     sourcemap: false,
