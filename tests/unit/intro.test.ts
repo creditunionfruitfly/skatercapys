@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { film } from '../../tools/engine/film-replay.ts';
+import { pantanal as film } from '../../tools/engine/film-replay.ts';
 
 it.each([
   ['intro.mp4', 1920, 1080, 25_000_000],

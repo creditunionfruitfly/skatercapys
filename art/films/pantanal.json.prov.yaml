@@ -1,0 +1,5 @@
+source: Original gameplay inputs and camera choreography for Pantanal Halfpipe
+tool: Hand-authored JSON simulated with tools/engine/film-replay.ts
+date: 2026-12-12
+license: original
+author_role: engine
