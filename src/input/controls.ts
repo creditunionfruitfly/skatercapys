@@ -5,6 +5,7 @@ import type { Settings } from './layouts.ts';
 import { Actions, padMask, type Frame } from './actions.ts';
 
 export interface Simulation {
+  cycleCamera?(): void;
   step(frame: Frame, tick: number, streams: Streams, actions: Actions): void;
   render(alpha: number): void;
 }
@@ -18,12 +19,20 @@ export function runPark(params: URLSearchParams, scene?: Simulation, options?: S
   if (options) input.layout = options.keys;
   const events = new AbortController();
   const { signal } = events;
+  const paused = () => options?.paused || document.body.hasAttribute('data-portrait');
   const resetTouch = options && document.body.dataset.touch
-    ? bindTouch(input,signal,params.get('lang') === 'pt-BR') : undefined;
+    ? bindTouch(input, signal, params.get('lang') === 'pt-BR', () => {
+      if (!paused()) scene?.cycleCamera?.();
+    }) : undefined;
   function key(event: KeyboardEvent) {
-    if (options?.paused || document.body.hasAttribute('data-portrait')) return;
+    if (paused() || event.defaultPrevented) return;
     if (options) input.layout = options.keys;
     if (event.type === 'keydown' && (event.altKey || event.ctrlKey || event.metaKey)) return;
+    if (event.type === 'keydown' && event.code === 'Tab' && !input.layout.Tab && !event.shiftKey && scene?.cycleCamera) {
+      event.preventDefault();
+      if (!event.repeat) scene.cycleCamera();
+      return;
+    }
     if (input.key(event.code, event.type === 'keydown')) event.preventDefault();
   }
   window.addEventListener('keydown', key, { signal });

@@ -43,5 +43,5 @@ export function freeCamera(camera: PerspectiveCamera, canvas: HTMLCanvasElement)
     orbit.update();
     return true;
   }
-  return { enable, step, render, dispose() { orbit?.dispose(); } };
+  return { get active() { return !!orbit; }, enable, step, render, dispose() { orbit?.dispose(); } };
 }
