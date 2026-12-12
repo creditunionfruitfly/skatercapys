@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import rig from '../../art/characters/rig/skeleton.json' with { type: 'json' };
 
+export interface Ramp { x: number; z: number; width: number; height: number; dir: number }
+
 /** Build in world coordinates, independently of the visible geometry and its materials. */
 export function collisionWorld(scene: Object3D) {
   const colliders: Mesh[] = [];
@@ -73,9 +75,13 @@ export function collisionWorld(scene: Object3D) {
     return { height: count ? height / count : -Infinity, normal: normal.normalize() };
   }
 
+  const ramps = colliders.filter(mesh => mesh.name.startsWith('col_ramp_')).map(mesh => mesh.userData as Ramp);
+  const area = new Box3().setFromObject(scene.getObjectByName('col_floor')!);
+  const spawns: Object3D[] = [];
+  scene.traverse(node => { if (node.name.startsWith('spawn_')) spawns.push(node); });
   const spawn = scene.getObjectByName('spawn_start');
   if (!spawn) throw new Error('Missing spawn_start');
-  return { spawn: spawn.getWorldPosition(new Vector3()), yaw: Number(spawn.userData.yaw), bvh, sweep, ground };
+  return { scene, area, spawns, ramps, spawn: spawn.getWorldPosition(new Vector3()), yaw: Number(spawn.userData.yaw), bvh, sweep, ground };
 }
 
 export type World = ReturnType<typeof collisionWorld>;

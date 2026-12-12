@@ -2,6 +2,7 @@ import { Hz } from '../core/loop.ts';
 
 export const action = {
   push: 1, brake: 2, left: 4, right: 8, ollie: 16, trick: 32, spinLeft: 64, spinRight: 128, pause: 256,
+  grind: 512, revert: 1024,
 };
 export type Action = keyof typeof action;
 export type Layout = Readonly<Record<string, number>>;

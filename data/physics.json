@@ -31,5 +31,14 @@
   "wallrideMinSpeed": 4,
   "wallrideMaxSeconds": 1.2,
   "wallrideGravityScale": 0.35,
+  "vertAngle": 70,
+  "revertSeconds": 0.15,
+  "transferDistance": 2,
+  "dropHeight": 1.5,
+  "fallTicks": 21,
+  "shakeTicks": 36,
+  "remountTicks": 27,
+  "slideFriction": 8,
+  "heavyLandingSpeed": 7,
   "bailImpactSpeed": 6
 }

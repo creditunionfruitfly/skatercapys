@@ -10,12 +10,17 @@ export function chaseCamera(world: World, state: RideState) {
   const target = new Vector3(), lastTarget = new Vector3();
   const desired = new Vector3(), offset = new Vector3();
   function step(initial = false) {
-    const { yaw, position: p } = state;
+    const { position: p } = state;
+    const orbit = state.mode === 'bail' ? Math.max(0, state.bailTicks - 24) * dt * 0.75 : 0;
+    const yaw = state.yaw + orbit;
     const x = Math.cos(yaw), z = Math.sin(yaw);
     const distance = rules.chaseDistance;
     desired.set(p.x - distance * x, p.y + rules.chaseHeight, p.z - distance * z);
+    if (state.mode === 'vert') desired.y -= 1;
+    if (state.mode === 'bail' && state.bailTicks <= 24) desired.copy(eye);
     lastTarget.copy(target);
     target.set(p.x + 2 * x, p.y + 0.3, p.z + 2 * z);
+    if (state.mode === 'vert' || state.mode === 'bail') target.copy(p).y += 0.6;
     if (initial || desired.distanceToSquared(eye) > 100) {
       eye.copy(desired);
       velocity.setScalar(0);
