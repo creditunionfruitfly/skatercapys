@@ -1,8 +1,10 @@
+import { watchGaps, type Gap, type Point } from './gaps.ts';
 import { button as b } from '../input/layouts.ts';
 import type { Frame } from '../input/actions.ts';
 import { bail, bank, emptyScore, extend, idle, link, tricks } from './score.ts';
 
 export interface Motion {
+  position?: Point;
   mode: 'grounded' | 'air' | 'vert' | 'grind' | 'lip' | 'manual' | 'wallride' | 'bail';
   spin: number;
   approach: number;
@@ -39,7 +41,15 @@ function special(first: number, last: number, pressed: number, mode: Motion['mod
   if (first === down && last === down) return 'backflip';
 }
 
-export function createRun({ tapTicks = 15, initialMeter = 0 } = {}) {
+export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] } = {}) {
+  const discovered = new Set<string>();
+  let pop: Gap | undefined, popUntil = 0;
+  const crossings = watchGaps(gaps, gap => {
+    score = link(score, 'gap:' + gap.id, -1, gap.points);
+    discovered.add(gap.id);
+    pop = gap;
+    popUntil = clock + 120;
+  });
   let score = emptyScore(initialMeter);
   let active: Active | undefined;
   let previous: Motion['mode'] = 'grounded';
@@ -69,6 +79,8 @@ export function createRun({ tapTicks = 15, initialMeter = 0 } = {}) {
     previous = mode;
     if (mode === 'bail') {
       if (entered) score = bail(score);
+      if (m.position) crossings(m.position, false);
+      pop = undefined;
       active = undefined;
       pending = '';
       index = heldSince = -1;
@@ -142,12 +154,19 @@ export function createRun({ tapTicks = 15, initialMeter = 0 } = {}) {
       !!(airborne && (held & (trick | grab)) && tricks.get(active?.id ?? '')?.family === 'grab');
     score = extend(score, index, holding, Math.max(0, turns - spin));
     spin = airborne && index >= 0 ? turns : 0;
+    if (m.position) crossings(m.position, score.combo.length > 0);
     if (mode === 'grounded' && clock > linkUntil) {
+      if (m.position && score.combo.length) crossings(m.position, false);
       score = score.combo.length ? bank(score) : idle(score);
       active = undefined;
       index = -1;
     }
   }
 
-  return { step, get active() { return active; }, get score() { return score; } };
+  return {
+    step, discovered,
+    get gap() { return clock < popUntil ? pop : undefined; },
+    get active() { return active; },
+    get score() { return score; },
+  };
 }

@@ -10,6 +10,10 @@
       "competition": false,
       "scoreThresholds": null,
       "signatureGap": null,
+      "gaps": [
+        {"id": "stripe", "name": "Over the Stripes", "ptBR": "Entre as faixas", "points": 150},
+        {"id": "rail", "name": "Red Rail Express", "ptBR": "Expresso do corrimão", "points": 350}
+      ],
       "stageTask": null,
       "gag": null
     },
