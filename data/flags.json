@@ -42,7 +42,7 @@
     {"id": "reduced-motion", "enabled": true, "description": "Reduced motion"},
     {"id": "rebinding", "enabled": true, "description": "Control rebinding"},
     {"id": "touch", "enabled": false, "description": "Touch controls"},
-    {"id": "intro-movie", "enabled": false, "description": "Intro movie"},
+    {"id": "intro-movie", "enabled": true, "description": "Intro movie"},
     {"id": "title-screen", "enabled": true, "description": "Title screen"},
     {"id": "stage-pantanal", "enabled": false, "description": "Pantanal Halfpipe"},
     {"id": "stage-sao-paulo", "enabled": false, "description": "São Paulo High School"},

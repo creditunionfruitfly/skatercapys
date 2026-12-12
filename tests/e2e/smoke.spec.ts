@@ -76,10 +76,11 @@ test('opens a silent title, then streams Track 01 and remembers manual pause', a
   page.on('console', msg => { if (msg.type() === 'error') issues.push(msg.text()); });
   const media: string[] = [];
   page.on('request', req => { if (/\.(mp3|mp4)(\?|$)/.test(req.url())) media.push(req.url()); });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Sk8r Capys' })).toBeVisible();
   await expect(page.locator('#park, video, [href*="testpark"]')).toHaveCount(0);
-  await expect(page.locator('nav button')).toHaveText(['Controls', 'Credits']);
+  await expect(page.locator('nav button')).toHaveText(['Controls', 'Credits', 'Replay intro']);
   await expect(page.locator('#player')).toContainText('Capy Levine');
   await page.screenshot({ path: info.outputPath('title.png'), animations: 'disabled' });
   expect(media).toEqual([]);
@@ -106,6 +107,7 @@ test('opens a silent title, then streams Track 01 and remembers manual pause', a
 
 test('allows retry after a failed music request', async ({ page }) => {
   await page.route(/\.mp3(\?|$)/, route => route.abort(), { times: 1 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await page.getByRole('button', { name: 'Play music' }).click();
   await expect(page.getByRole('status')).toContainText('Track unavailable');
