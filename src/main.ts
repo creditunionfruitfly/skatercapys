@@ -17,12 +17,8 @@ if (params.get('stage') === 'testpark') {
   park.hidden = false;
   park.querySelector('#build-stamp')!.textContent = formatStamp(buildInfo);
   if (supportsWebGL2()) {
-    const { mountPlaceholderPark } = await import('./stages/placeholder-park.ts');
-    const { runPark } = await import('./input/controls.ts');
-    runPark(params);
-    mountPlaceholderPark(park.querySelector('canvas')!, () => {
-      body.dataset.ready = 'true';
-    });
+    const { mountPark } = await import('./stages/testpark.ts');
+    await mountPark(park.querySelector('canvas')!, params);
   } else {
     park.querySelector('#unsupported')!.removeAttribute('hidden');
     body.dataset.ready = 'unsupported';

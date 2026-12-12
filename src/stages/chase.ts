@@ -1,0 +1,44 @@
+import { DoubleSide, Ray, Vector3, type Camera } from 'three';
+import type { World } from '../physics/world.ts';
+import type { RideState } from '../physics/ride.ts';
+import { dt } from '../core/loop.ts';
+import rules from '../../data/physics.json' with { type: 'json' };
+
+export function chaseCamera(world: World, state: RideState) {
+  const ray = new Ray();
+  const eye = new Vector3(), previous = new Vector3(), velocity = new Vector3();
+  const target = new Vector3(), lastTarget = new Vector3();
+  const desired = new Vector3(), offset = new Vector3();
+  function step(initial = false) {
+    const { yaw, position: p } = state;
+    const x = Math.cos(yaw), z = Math.sin(yaw);
+    const distance = rules.chaseDistance;
+    desired.set(p.x - distance * x, p.y + rules.chaseHeight, p.z - distance * z);
+    lastTarget.copy(target);
+    target.set(p.x + 2 * x, p.y + 0.3, p.z + 2 * z);
+    if (initial || desired.distanceToSquared(eye) > 100) {
+      eye.copy(desired);
+      velocity.setScalar(0);
+      lastTarget.copy(target);
+    }
+    previous.copy(eye);
+    const k = rules.chaseSpring;
+    velocity.addScaledVector(offset.subVectors(desired, eye), k * k * dt).multiplyScalar(1 / (1 + 2 * k * dt));
+    eye.addScaledVector(velocity, dt);
+    ray.origin.copy(p).y += 0.65;
+    ray.direction.subVectors(eye, ray.origin).normalize();
+    const hit = world.bvh.raycastFirst(ray, DoubleSide, 0, eye.distanceTo(ray.origin));
+    if (hit) {
+      ray.at(Math.max(0.1, hit.distance - 0.18), eye);
+      velocity.setScalar(0);
+    }
+  }
+  step(true);
+  return {
+    step,
+    render(camera: Camera, alpha: number) {
+      camera.position.lerpVectors(previous, eye, alpha);
+      camera.lookAt(offset.lerpVectors(lastTarget, target, alpha));
+    },
+  };
+}
