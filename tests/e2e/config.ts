@@ -20,7 +20,9 @@ export function makeConfig(options: { live: boolean }): PlaywrightTestConfig {
     testDir: 'tests/e2e',
     testMatch: '*.spec.ts',
     outputDir: 'test-results',
-    timeout: 60_000,
+    // The hosted runner shares software WebGL across workers. Keep one live canvas at a time.
+    workers: process.env.CI ? 1 : undefined,
+    timeout: 90_000,
     retries: process.env.CI ? 1 : 0,
     reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]] : 'list',
     use: {

@@ -37,6 +37,15 @@ test('boots the test park with no console errors', async ({ page }, testInfo) =>
   await expect(page.locator('#build-stamp')).toHaveText(/\S+ · \S+/);
 
   await page.screenshot({ path: testInfo.outputPath('testpark.png') });
+  const view = page.locator('#view');
+  await page.keyboard.down('ArrowUp');
+  await expect(view).toHaveAttribute('data-motion', 'rolling');
+  await page.keyboard.down('s');
+  await page.keyboard.up('s');
+  await expect(view).toHaveAttribute('data-motion', 'air');
+  await page.screenshot({ path: testInfo.outputPath('ollie.png') });
+  await expect(view).toHaveAttribute('data-motion', 'rolling');
+  await page.keyboard.up('ArrowUp');
   expect(problems).toEqual([]);
   expect(media).toEqual([]);
   await expect(page.locator('#title')).toHaveCount(0);
@@ -127,25 +136,28 @@ test('navigates in Portuguese by gamepad with motion reduced', async ({ page }) 
 test('shows keyboard and standard pad on the opt-in input HUD', async ({ page }, info) => {
   await page.goto('./?stage=testpark&flags=input,debug-hud&seed=review');
   const hud = page.locator('#debug');
-  await expect(hud).toContainText('fps');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  // The first FPS sample needs half a second of rendered frames after GL initialization.
+  const display = expect.configure({ timeout: 15_000 });
+  await display(hud).toContainText(/\d+\.\d fps · \d+\.\d+ ms/);
   await page.keyboard.down('ArrowUp');
   await page.keyboard.down('s');
-  await expect(hud).toContainText('Held: push ollie');
+  await display(hud).toContainText('Held: push ollie');
   await page.screenshot({ path: info.outputPath('keyboard.png') });
   await page.keyboard.up('ArrowUp');
   await page.keyboard.up('s');
-  await expect(hud).toContainText('Held: –');
+  await display(hud).toContainText('Held: –');
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{
       mapping: 'standard', axes: [1, 0], buttons: [{ pressed: true }],
     }] });
   });
-  await expect(hud).toContainText('gamepad');
-  await expect(hud).toContainText('Held: right ollie');
+  await display(hud).toContainText('gamepad');
+  await display(hud).toContainText('Held: right ollie');
   await page.screenshot({ path: info.outputPath('gamepad.png') });
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'getGamepads', { value: () => [] });
     window.dispatchEvent(new Event('gamepaddisconnected'));
   });
-  await expect(hud).toContainText('Held: –');
+  await display(hud).toContainText('Held: –');
 });
