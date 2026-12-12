@@ -1,0 +1,6 @@
+source: tools/art/review-spike.mjs rendering spike_lod1.glb and motion.glb
+tool: Chromium and three.js r186
+date: 2026-12-12
+license: original
+author_role: character
+notes: 45 paired moves sampled at 34 percent of authored time in isolation, before procedural attachments.
