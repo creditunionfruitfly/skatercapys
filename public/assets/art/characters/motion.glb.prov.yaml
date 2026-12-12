@@ -1,4 +1,4 @@
-source: art/characters/spike.py, stance.py, rig.py and motion.py based on the owner's Spike concept
+source: art/characters/spike.py, stance.py, rig.py, motion.py and trick_motion.py based on the owner's Spike concept
 tool: Blender 5.3.1 Python API
 date: 2026-12-12
 license: original
