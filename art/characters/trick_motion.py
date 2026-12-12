@@ -85,7 +85,7 @@ def flip(rig, trick):
             offset(body, 'Arm_L', rot=turn(X, -38*arc))
         elif 'impossible' in label:
             q = turn(Z, -alpha)
-            board += V((-150*arc, 34*arc, -225*arc))
+            board += V((-172*arc, 60*arc, -312*min(1, arc*2.4)))
             offset(body, 'Arm_R', rot=turn(X, 41*arc))
         keys.append((f, body, (board, q)))
     pair(rig, trick, keys)
@@ -105,6 +105,11 @@ def contact(label, sway):
         'manual': (14, 0, 0, 31, -12, -270), 'nose-manual': (-14, 0, 0, 34, 11, 270),
     }[label]
     pose = riding(dip+sway*3, edge*.35, 33+sway*4, twist)
+    if abs(pitch) > 32:
+        # Counterbalance a steep stall without disturbing the soles on the board.
+        upper = {k: v for k, v in pose.items()
+                 if k.startswith(('Spine', 'Chest', 'Neck', 'Head', 'Arm_', 'Forearm_'))}
+        pose.update(transform(upper, turn(Z, -.72*pitch), center=pose['Hips'][0]))
     offset(pose, 'Head', rot=turn(Y, -yaw*.56))
     q = turn(Y, yaw) @ turn(X, edge) @ turn(Z, pitch+sway*1.2)
     center = V((anchor, 37, 0))

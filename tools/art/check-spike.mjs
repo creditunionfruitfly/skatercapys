@@ -95,3 +95,41 @@ for (const trick of tricks) {
     assert.ok(arc * 180 / Math.PI > count * degrees - 4, trick.id);
   }
 }
+
+// Catalog coverage above checks each paired move. Also require the standalone inventory.
+const solo = {
+  quadruped: 'idle push coast turn-left turn-right brake pop-up sit-down pop-up-ollie',
+  riding: 'stance-idle push carve-left carve-right crouch brake switch nollie-stance fakie',
+  air: 'ollie nollie air-idle spin-left spin-right land-clean land-heavy land-sketchy',
+  grind: 'lean-left lean-right',
+  bail: 'forward-faceplant backward-slam side-fall rail-straddle water-splash piranha-nibble slide',
+  recovery: 'shake-off remount head-flick idle-hair-swoop celebrate taunt blink ear-flick',
+};
+for (const [group, names] of Object.entries(solo)) {
+  for (const name of names.split(' ')) {
+    const id = 'spike.' + group + '.' + name;
+    assert.ok(byName.has(id), id);
+  }
+}
+const { scene: armature } = await parse('motion');
+const mixer = new AnimationMixer(armature);
+const deck = armature.getObjectByName('Board');
+let drift = 0;
+for (const trick of tricks) {
+  if (!['grind', 'lip', 'manual', 'grab'].includes(trick.family)) continue;
+  const clip = byName.get(trick.spikeClip);
+  mixer.clipAction(clip).play();
+  mixer.clipAction(byName.get(trick.boardClip)).play();
+  for (let tick = 0; tick < Math.round(clip.duration * 60); ++tick) {
+    mixer.setTime(tick / 60);
+    for (const side of ['L', 'R']) {
+      const foot = armature.getObjectByName('Foot_' + side);
+      const local = deck.worldToLocal(foot.getWorldPosition(new Vector3()));
+      const rest = new Vector3(side === 'L' ? .19 : -.19, .076, -.02);
+      drift = Math.max(drift, local.distanceTo(rest));
+      assert.ok(drift < .001, trick.id + ' slipped on the deck');
+    }
+  }
+  mixer.stopAllAction();
+}
+console.log('Maximum ankle drift relative to the deck in held moves:', (1000*drift).toFixed(3), 'mm');
