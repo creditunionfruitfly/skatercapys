@@ -179,7 +179,10 @@ def limbs(m, s, side):
     m.hull(knee, HEM, [(252, 30, 176*s, 91, 90), (275, 35, 174*s, 97, 94)])
     m.box(thigh, HEM, (18, 360, 245*s), (57, 51, 12))
     m.box(thigh, SEAM, (18, 390, 257*s), (61, 18, 8))
-    m.rod(shin, EARTH, (-20, 150, 190*s), (38, 304, 168*s), 32, 54, 7)
+    # Anchor the shoe cuff even when the pushing leg is fully extended.
+    m.hull(shin, EARTH, [(174, -20, 190*s, 31, 31, foot),
+                         (239, 9, 179*s, 41, 40, {foot: .36, shin: .64}),
+                         (304, 38, 168*s, 54, 53)], 7)
     for paint, rows in [(LACE, [(105, 102), (129, 106)]), (SHOE, [(128, 106), (152, 99), (196, 58)])]:
         m.hull(foot, paint, [(y, 6 if y < 196 else -24, 190*s, r, 51 if y < 196 else 46)
                              for y, r in rows], 10)

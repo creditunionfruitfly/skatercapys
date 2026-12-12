@@ -35,6 +35,14 @@ for (const lod of [0, 1]) {
       const foot = scene.getObjectByName('Foot_R').getWorldPosition(new Vector3());
       assert.ok(foot.distanceTo(new Vector3(-.4, .069, .2)) < .001);
     }
+    if (clip.name === 'spike.quadruped.pop-up') assert.ok(Math.abs(clip.duration - .4) < .001);
+    if (clip.name.startsWith('spike.riding.')) {
+      for (const bone of ['Foot_L', 'Foot_R']) {
+        const shoe = scene.getObjectByName(bone).getWorldPosition(new Vector3());
+        const height = clip.name.endsWith('.push') && bone === 'Foot_R' ? .069 : .174;
+        assert.ok(Math.abs(shoe.y - height) < .01, clip.name + ' ' + bone);
+      }
+    }
     mixer.stopAllAction();
   }
   console.log('Spike LOD', lod, triangles, 'triangles,', animations.length, 'actions');
