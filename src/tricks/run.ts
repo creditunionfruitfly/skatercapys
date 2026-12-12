@@ -191,6 +191,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
 
   return {
     step, discovered,
+    set tapThreshold(value: number) { tapTicks = value; },
     get gap() { return clock < popUntil ? pop : undefined; },
     get active() { return active; },
     get score() { return score; },

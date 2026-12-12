@@ -51,5 +51,25 @@
     "start": "Start",
     "stick": "Left stick",
     "dpad": "D-pad"
+  },
+  "run": {
+    "score": "Score",
+    "special": "Special",
+    "balance": "Balance",
+    "bail": "Bail",
+    "gaps": "Gaps",
+    "smart": "Smart",
+    "classic": "Classic",
+    "assist": "Assist · 80%",
+    "threshold": "Hold threshold",
+    "rebind": "Change controls",
+    "flip": "Flip",
+    "grab": "Grab",
+    "grind": "Grind",
+    "revert": "Revert",
+    "nollie": "Nollie",
+    "press": "Press a control",
+    "reset": "Reset controls",
+    "best": "Best combo"
   }
 }

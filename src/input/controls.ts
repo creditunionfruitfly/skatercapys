@@ -1,5 +1,6 @@
 import { fixedLoop, type Streams } from '../core/loop.ts';
 import { debugHud } from '../ui/debug-hud.ts';
+import type { Settings } from './layouts.ts';
 import { Actions, padMask, type Frame } from './actions.ts';
 
 export interface Simulation {
@@ -7,15 +8,18 @@ export interface Simulation {
   render(alpha: number): void;
 }
 
-export function runPark(params: URLSearchParams, scene?: Simulation) {
+export function runPark(params: URLSearchParams, scene?: Simulation, options?: Settings) {
   const flags = params.get('flags')?.split(',') ?? [];
   const hud = flags.includes('debug-hud') ? debugHud() : undefined;
   if (!hud && !flags.includes('input') && !scene) return;
 
   const input = new Actions();
+  if (options) input.layout = options.keys;
   const events = new AbortController();
   const { signal } = events;
   function key(event: KeyboardEvent) {
+    if (options?.paused) return;
+    if (options) input.layout = options.keys;
     if (event.type === 'keydown' && (event.altKey || event.ctrlKey || event.metaKey)) return;
     if (input.key(event.code, event.type === 'keydown')) event.preventDefault();
   }
@@ -25,13 +29,15 @@ export function runPark(params: URLSearchParams, scene?: Simulation) {
   window.addEventListener('gamepaddisconnected', () => input.gamepad(0), { signal });
   let count = 0;
   const advance = fixedLoop(params.get('seed') ?? 'testpark', (tick, streams) => {
+    if (options?.paused) return;
     count = tick;
     const frame = input.read(tick);
     hud?.observe(frame);
     scene?.step(frame, tick, streams, input);
   });
 
-  let id = 0;
+  let id = 0, previousButton = -1;
+  let wasPaused = false, waitForRelease = false;
   let previous: number | undefined;
   document.addEventListener('visibilitychange', () => {
     previous = undefined;
@@ -40,15 +46,26 @@ export function runPark(params: URLSearchParams, scene?: Simulation) {
   function animate(now: number) {
     const elapsed = previous === undefined ? 0 : now - previous;
     previous = now;
+    const paused = !!options?.paused;
+    if (paused !== wasPaused) {
+      if (paused) { input.clear(); input.read(count); }
+      if (options) input.layout = options.keys;
+      wasPaused = paused;
+      waitForRelease = !paused;
+    }
     if (document.hasFocus()) {
       try {
         const standard = Array.from(navigator.getGamepads?.() ?? []).find(pad => pad?.mapping === 'standard');
-        input.gamepad(padMask(standard));
+        const held = standard?.buttons.findIndex(b => b.pressed) ?? -1;
+        if (paused && held !== -1 && held !== previousButton) options?.padInput?.(held);
+        previousButton = held;
+        if (held === -1) waitForRelease = false;
+        if (!paused && !waitForRelease) input.gamepad(padMask(standard, options?.pad));
       } catch {
         input.gamepad(0);
       }
     }
-    const alpha = advance(Math.min(elapsed, 250));
+    const alpha = paused ? 1 : advance(Math.min(elapsed, 250) * (options?.assisted ? .8 : 1));
     scene?.render(alpha);
     hud?.draw(input, elapsed, count, alpha);
     id = requestAnimationFrame(animate);
