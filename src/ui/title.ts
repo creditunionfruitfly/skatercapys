@@ -129,6 +129,7 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
     parent = back ?? (paused ? pauseMenu : undefined);
     panel.clear();
     get('#heading').textContent = label;
+    article.classList.toggle('pause-actions',label === m.pause);
     article.replaceChildren();
     render();
     if (!dialog.open) dialog.showModal();

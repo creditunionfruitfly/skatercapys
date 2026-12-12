@@ -91,6 +91,7 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
   audio.addEventListener('playing', sync, { signal });
   skip.addEventListener('click', finish, { signal });
   window.addEventListener('keydown', event => {
+    if (document.body.hasAttribute('data-portrait')) return;
     if (['Escape', 'Enter', ' '].includes(event.key)) {
       event.preventDefault();
       event.stopImmediatePropagation();

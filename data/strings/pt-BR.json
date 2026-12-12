@@ -103,5 +103,15 @@
     "press": "Pressione um comando",
     "reset": "Restaurar controles",
     "best": "Melhor combo"
+  },
+  "touch": {
+    "rotate": "Gire a tela",
+    "turn": "Vire o aparelho na horizontal para andar de skate no Pantanal.",
+    "move": "Mover e virar",
+    "w": "Manobra",
+    "a": "Girar E",
+    "s": "Ollie",
+    "d": "Girar D",
+    "help": "Arraste o analógico para remar, virar ou frear. Segure S e solte para dar um ollie. Toque em W para um flip ou segure para um grab ou grind. Gire com A e D."
   }
 }
