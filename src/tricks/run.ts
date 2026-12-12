@@ -15,7 +15,28 @@ export interface Motion {
   acidDrop: boolean;
   reverted: boolean;
 }
-export interface Active { id: string; spikeClip: string; boardClip: string; ticks: number }
+export interface Active {
+  id: string;
+  spikeClip: string;
+  boardClip: string;
+  ticks: number;
+  phase: 'enter' | 'loop' | 'exit' | 'single';
+}
+
+function nextPhase(active: Active, mode: Motion['mode'], held: number): Active | undefined {
+  const { id, phase } = active;
+  const { family } = tricks.get(id)!;
+  active.ticks++;
+  if (phase === 'single') {
+    const end = family === 'special' ? 36 : id === 'revert' ? 10 : 24;
+    return active.ticks < end ? active : undefined;
+  } else if (family === 'grab') {
+    if (mode !== 'vert' && mode !== 'air') return;
+    if (phase === 'exit') return active.ticks < 10 ? active : undefined;
+    if (!(held & (trick | grab))) return { ...active, phase: 'exit', ticks: 0 };
+  } else if ((id === 'wallride' ? id : family) !== mode) return;
+  return phase === 'enter' && active.ticks >= 10 ? { ...active, phase: 'loop', ticks: 0 } : active;
+}
 
 const { push: up, brake: down, left, right, trick, grab, flip, grind } = b;
 const directions = up | down | left | right;
@@ -56,7 +77,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
   let clock = 0, linkUntil = 0, index = -1, spin = 0;
   let first = 0, last = 0, arrowTick = -100;
   let heldSince = -1, direction = 0, taps = 0, tapped = '', tapTick = -100;
-  let transitions = 0;
+  let transitions = 0, graceUntil = 0;
   let pending = '', resolveAt = 0, replace = false;
 
   function flush() {
@@ -68,7 +89,9 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
     const t = tricks.get(id)!;
     score = link(score, id, upgrade ? index : -1);
     if (!upgrade) index = score.combo.length - 1;
-    active = { id, spikeClip: t.spikeClip, boardClip: t.boardClip, ticks: 0 };
+    const phase = ['grab','grind','lip'].includes(t.family) ? 'enter' :
+      t.family === 'manual' || id === 'wallride' ? 'loop' : 'single';
+    active = { id, spikeClip: t.spikeClip, boardClip: t.boardClip, ticks: 0, phase };
   }
 
   function step(frame: Frame, m: Motion) {
@@ -87,7 +110,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
       first = last = spin = transitions = linkUntil = 0;
       return;
     }
-    if (active) active.ticks++;
+    if (active) active = nextPhase(active, mode, held);
     const airborne = mode === 'vert' || mode === 'air';
     // Smart taps wait out the nine-tick rail snap window. Do not award a flip on contact.
     if (mode === 'grind' || mode === 'lip' || mode === 'wallride') pending = '';
@@ -151,13 +174,16 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
     }
     const turns = Math.floor(Math.abs(m.spin) / 180);
     const holding = mode === 'grind' || mode === 'lip' || mode === 'manual' ||
-      !!(airborne && (held & (trick | grab)) && tricks.get(active?.id ?? '')?.family === 'grab');
+      !!(airborne && active?.phase !== 'exit' && (held & (trick | grab)) && tricks.get(active?.id ?? '')?.family === 'grab');
     score = extend(score, index, holding, Math.max(0, turns - spin));
     spin = airborne && index >= 0 ? turns : 0;
     if (m.position) crossings(m.position, score.combo.length > 0);
     if (mode === 'grounded' && clock > linkUntil) {
       if (m.position && score.combo.length) crossings(m.position, false);
-      score = score.combo.length ? bank(score) : idle(score);
+      if (score.combo.length) {
+        score = bank(score);
+        graceUntil = clock + 9;
+      } else if (clock > graceUntil && !(held & b.ollie)) score = idle(score);
       active = undefined;
       index = -1;
     }
