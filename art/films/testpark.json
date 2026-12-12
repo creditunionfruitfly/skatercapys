@@ -1,0 +1,24 @@
+{
+  "seed": "lines-01",
+  "shots": [
+    {"name":"axle","spawn":[-21,0,0],"yaw":0,"speed":0,"meter":0,"pre":0,"frames":[{"ticks":48,"held":1}],"from":[0.55,0.068,0.37],"to":[0.04,0.112,0.4],"focus":[0.25,0.074,0.075],"fov":31,"slow":true},
+    {"name":"shoe","spawn":[-21,0,0],"yaw":0,"speed":0,"meter":0,"pre":0,"frames":[{"ticks":54,"held":1}],"from":[-0.65,0.19,0.81],"to":[-0.1,0.126,0.78],"focus":[-0.24,0.14,0.11],"fov":32,"slow":true},
+    {"name":"push","spawn":[-21,0,0],"yaw":0,"speed":0,"meter":0,"pre":0,"frames":[{"ticks":54,"held":1}],"from":[1.1,0.52,1.28],"to":[0.3,0.18,1.28],"focus":[0.1,0.4,0],"fov":42,"slow":true},
+    {"name":"pop-up","spawn":[-21,0,0],"yaw":0,"speed":0,"meter":0,"pre":26,"frames":[{"ticks":110,"held":1}],"from":[0.95,0.22,1.78],"to":[1.9,0.65,0.8],"focus":[0,0.6,0],"fov":44,"slow":true},
+    {"name":"park","spawn":[-18,0,0],"yaw":0,"speed":7.4,"meter":0,"pre":0,"frames":[{"ticks":140,"held":1}],"from":[-9,7,4],"to":[-4.8,2,-1],"focus":[3,0.4,0],"fov":51},
+    {"name":"carve","spawn":[-18,0,1],"yaw":0,"speed":7.8,"meter":0,"pre":0,"frames":[{"ticks":15,"held":8},{"ticks":28,"held":0},{"ticks":26,"held":4},{"ticks":87,"held":0}],"from":[1.5,0.33,1.5],"to":[-1.55,0.35,1.3],"focus":[0,0.54,0],"fov":49},
+    {"name":"kickflip","spawn":[-15,0,0],"yaw":0,"speed":7.6,"meter":0,"pre":0,"frames":[{"ticks":24,"held":16},{"ticks":4,"held":0},{"ticks":2,"held":32},{"ticks":48,"held":0}],"from":[-0.56,0.16,1.8],"to":[0.95,0.18,1.85],"focus":[0,0.56,0],"fov":48,"slow":true},
+    {"name":"rail-in","spawn":[-18,0,5],"yaw":0,"speed":6.3,"meter":0,"pre":0,"frames":[{"ticks":49,"held":0},{"ticks":3,"held":32},{"ticks":57,"held":0},{"ticks":1,"held":16},{"ticks":30,"held":0},{"ticks":1,"held":1},{"ticks":1,"held":2},{"ticks":42,"held":0}],"from":[-2.75,1.55,1.3],"to":[-1.7,0.45,0.95],"focus":[0.5,0.45,0],"fov":50},
+    {"name":"wheels-on-steel","spawn":[-16,0,9],"yaw":0,"speed":5.5,"meter":0,"pre":50,"frames":[{"ticks":38,"held":0},{"ticks":2,"held":33},{"ticks":80,"held":0}],"from":[0.6,0.17,0.76],"to":[-0.56,0.04,0.89],"focus":[0,0.19,0],"fov":37,"slow":true},
+    {"name":"manual","spawn":[-3,0,2],"yaw":0,"speed":6.5,"meter":0,"pre":2,"frames":[{"ticks":1,"held":1},{"ticks":1,"held":2},{"ticks":118,"held":0},{"ticks":15,"held":16},{"ticks":47,"held":0}],"from":[1.85,0.64,1.05],"to":[0.15,0.12,1.85],"focus":[0,0.54,0],"fov":46},
+    {"name":"wallie","spawn":[-13,0,-6.61],"yaw":0,"speed":6.8,"meter":0,"pre":10,"frames":[{"ticks":16,"held":16},{"ticks":8,"held":0},{"ticks":20,"held":32},{"ticks":1,"held":48},{"ticks":61,"held":0}],"from":[-1.5,0.56,2.15],"to":[1.1,0.24,2.32],"focus":[0,0.48,0],"fov":49,"slow":true},
+    {"name":"melon","spawn":[-4,0,1],"yaw":0,"speed":8,"meter":0,"pre":0,"frames":[{"ticks":24,"held":16},{"ticks":2,"held":0},{"ticks":35,"held":36},{"ticks":21,"held":0}],"from":[0.8,0.3,-1.9],"to":[-0.85,0.16,-2.12],"focus":[0,0.58,0],"fov":46,"slow":true},
+    {"name":"halfpipe","spawn":[-17,0,-17],"yaw":0,"speed":12.8,"meter":0,"pre":0,"frames":[{"ticks":123,"held":0},{"ticks":3,"held":16},{"ticks":62,"held":0}],"from":[-4.85,4.2,2.8],"to":[-2.6,1.4,3.7],"focus":[0,0.62,0],"fov":49},
+    {"name":"spine","spawn":[2,0,12],"yaw":0,"speed":11,"meter":0,"pre":36,"frames":[{"ticks":47,"held":0},{"ticks":1,"held":16},{"ticks":84,"held":0}],"from":[0.1,2.5,5.6],"to":[0.02,0.98,4.14],"focus":[0,0.62,0],"fov":48,"slow":true},
+    {"name":"crooked","spawn":[-14,0,17],"yaw":0,"speed":6,"meter":0,"pre":12,"frames":[{"ticks":16,"held":0},{"ticks":2,"held":37},{"ticks":60,"held":0},{"ticks":1,"held":16},{"ticks":35,"held":0}],"from":[1.4,0.26,1.37],"to":[-1.5,0.37,1.1],"focus":[0,0.52,0],"fov":48,"slow":true},
+    {"name":"swoop-flip","spawn":[-10,0,2],"yaw":0,"speed":7.1,"meter":100,"pre":0,"frames":[{"ticks":24,"held":16},{"ticks":1,"held":0},{"ticks":1,"held":8},{"ticks":1,"held":4},{"ticks":2,"held":32},{"ticks":55,"held":0}],"from":[1.8,0.57,0.92],"to":[1.42,0.25,-1.2],"focus":[0,0.6,0],"fov":53,"slow":true},
+    {"name":"chase","spawn":[3,0,1],"yaw":0,"speed":8,"meter":0,"pre":0,"frames":[{"ticks":94,"held":1}],"from":[-3.2,0.26,1.4],"to":[-1.8,0.72,-0.6],"focus":[1,0.49,0],"fov":51},
+    {"name":"yuzu-900","spawn":[10,0,1],"yaw":0,"speed":7.2,"meter":100,"pre":0,"frames":[{"ticks":24,"held":16},{"ticks":1,"held":0},{"ticks":1,"held":4},{"ticks":1,"held":8},{"ticks":2,"held":32},{"ticks":36,"held":0}],"from":[1.04,0.22,2.1],"to":[-0.65,0.1,2.05],"focus":[0,0.54,0],"fov":47,"slow":true},
+    {"name":"landing","spawn":[10,0,1],"yaw":0,"speed":7.2,"meter":100,"pre":65,"frames":[{"ticks":24,"held":16},{"ticks":1,"held":0},{"ticks":1,"held":4},{"ticks":1,"held":8},{"ticks":2,"held":32},{"ticks":50,"held":0},{"ticks":89,"held":2}],"from":[2.32,0.3,1.1],"to":[1.1,0.95,0.45],"focus":[0.1,0.85,0],"fov":43,"slow":true}
+  ]
+}
