@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { chaseCamera } from '../../src/stages/chase.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { expect, it } from 'vitest';
 import { collisionWorld } from '../../src/physics/world.ts';
@@ -80,13 +82,27 @@ it('rolls back from a low-energy spine approach without teleporting through the 
 it.each([false, true])('crosses the center line from rest and returns with charged=%s', charged => {
   const { state, step } = createRide(world);
   let apex = 0, vert = false, start = Infinity;
+  const chase = chaseCamera(world, state);
+  const camera = new PerspectiveCamera(75, 16 / 9, 0.05, 110);
+  const point = new Vector3(), up = new Vector3(0, 1, 0), side = new Vector3(0, 0, 1);
+  let extent = 0;
   for (let t = 0; t < 600; ++t) {
     if (charged && state.position.x > 23.4) start = Math.min(start, t);
     step({ held: t >= start && t < start + 24 ? 17 : 1, pressed: t === start ? 16 : 0,
       released: t === start + 24 ? 16 : 0 });
     apex = Math.max(apex, state.position.y);
     vert ||= state.mode === 'vert';
+    // Check both deck and head in normalized device coordinates every tick through the 180° return.
+    chase.step();
+    chase.render(camera, 1);
+    camera.updateMatrixWorld();
+    for (const height of [0, 1.12]) {
+      point.set(0, height, 0).applyAxisAngle(side, state.pitch).applyAxisAngle(up, -state.yaw);
+      point.add(state.position).project(camera);
+      extent = Math.max(extent, Math.abs(point.x), Math.abs(point.y), Math.abs(point.z));
+    }
   }
+  expect(extent).toBeLessThan(1);
   expect(vert).toBe(charged);
   expect(apex).toBeCloseTo(charged ? 3.29 : 1.73, 1);
   expect(state.velocity.x).toBeLessThan(0);
