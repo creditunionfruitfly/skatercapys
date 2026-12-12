@@ -1,0 +1,151 @@
+{
+  "introMovieTrackId": 1,
+  "titleScreenTrackId": 1,
+  "tracks": [
+    {
+      "id": 1,
+      "file": "01.mp3",
+      "title": "Sk8r Capys",
+      "artist": "Capy Levine",
+      "path": "audio/music/01.mp3",
+      "url": "pool/43bfeaca7f9d98aa2c09b1b0b127be18579971db67f759b4e7f61cbef5c88638.mp3",
+      "seconds": 149.88,
+      "lufs": -15.8,
+      "peakDbtp": -2.2,
+      "gain": 0.977237
+    },
+    {
+      "id": 2,
+      "file": "02.mp3",
+      "title": "Amongst the Capys",
+      "artist": "The Nextcapy",
+      "path": "audio/music/02.mp3",
+      "url": "pool/2d2d2c2c4a2b3ba2e175adaf9916f9c393f4ddf24bbf3c70558ff7942fc69c68.mp3",
+      "seconds": 164,
+      "lufs": -16,
+      "peakDbtp": -4.2,
+      "gain": 1
+    },
+    {
+      "id": 3,
+      "file": "03.mp3",
+      "title": "100 Quite Bitter Capis",
+      "artist": "CPY",
+      "path": "audio/music/03.mp3",
+      "url": "pool/86d6879fe5a589e103d8a12a7cd36a6acc3d8ee1ee5eaa4b9117de72f2dd65f5.mp3",
+      "seconds": 238,
+      "lufs": -14.9,
+      "peakDbtp": -3.2,
+      "gain": 0.881049
+    },
+    {
+      "id": 4,
+      "file": "04.mp3",
+      "title": "Better Wash Your Capy (if you must)",
+      "artist": "Del da Funky Capy",
+      "path": "audio/music/04.mp3",
+      "url": "pool/b7906ff1ef5935c1dac5e29ff2d5874400118f0c54d3d58784a18d493e72879b.mp3",
+      "seconds": 185.92,
+      "lufs": -16,
+      "peakDbtp": -3.8,
+      "gain": 1
+    },
+    {
+      "id": 5,
+      "file": "05.mp3",
+      "title": "Wrong Way (capy edition)",
+      "artist": "Capylime",
+      "path": "audio/music/05.mp3",
+      "url": "pool/2e91caf673345dc1fcf18b63cab088575c1da7676e497a95061b78f87867c9cd.mp3",
+      "seconds": 191.8,
+      "lufs": -15.8,
+      "peakDbtp": -3.6,
+      "gain": 0.977237
+    },
+    {
+      "id": 6,
+      "file": "06.mp3",
+      "title": "Slick Citrus Criminal",
+      "artist": "Alien Capy Farm",
+      "path": "audio/music/06.mp3",
+      "url": "pool/56917c934023eceeccf5863e9774b9f62e9285f89d48fae752c720e868a5f67f.mp3",
+      "seconds": 200.76,
+      "lufs": -15.6,
+      "peakDbtp": -3.2,
+      "gain": 0.954993
+    },
+    {
+      "id": 7,
+      "file": "07.mp3",
+      "title": "Blitzkrieg Kapi",
+      "artist": "The Capybaras",
+      "path": "audio/music/07.mp3",
+      "url": "pool/4c9ff6e08a2e7a5353933e937de84f6705c72bea1ba57f765dd79f569cd72c26.mp3",
+      "seconds": 126.76,
+      "lufs": -15.5,
+      "peakDbtp": -4.6,
+      "gain": 0.944061
+    },
+    {
+      "id": 8,
+      "file": "08.mp3",
+      "title": "Hush, Capi!",
+      "artist": "KRS Capy",
+      "path": "audio/music/08.mp3",
+      "url": "pool/421777cacd8980dba3ab173593ce3dcd3c1404eb5bb2301dcea7ddc30df90c6d.mp3",
+      "seconds": 225,
+      "lufs": -15.4,
+      "peakDbtp": -3.4,
+      "gain": 0.933254
+    },
+    {
+      "id": 9,
+      "file": "09.mp3",
+      "title": "Bring the Capis!",
+      "artist": "Capy Enemy",
+      "path": "audio/music/09.mp3",
+      "url": "pool/0a54db343fc9a56da3516bfc105d228ed9332b97eae71a302695e5b716168a96.mp3",
+      "seconds": 192,
+      "lufs": -15,
+      "peakDbtp": -3.6,
+      "gain": 0.891251
+    },
+    {
+      "id": 10,
+      "file": "10.mp3",
+      "title": "SuperCapi",
+      "artist": "GoldenPaw",
+      "path": "audio/music/10.mp3",
+      "url": "pool/c1105aa0f34e3c08e7e66a53689c0864d5e6bfae2b78736b140a5119d5e02a95.mp3",
+      "seconds": 205.84,
+      "lufs": -15.7,
+      "peakDbtp": -3.9,
+      "gain": 0.966051
+    },
+    {
+      "id": 11,
+      "file": "11.mp3",
+      "title": "Just a Capi",
+      "artist": "Capy Doubt",
+      "path": "audio/music/11.mp3",
+      "url": "pool/2fb52f80614a9644793979fe9d8bc5ae0f2f28c62c4b717536ce1e502b1e0d64.mp3",
+      "seconds": 179.84,
+      "lufs": -16.1,
+      "peakDbtp": -4.3,
+      "gain": 1.011579
+    },
+    {
+      "id": 12,
+      "file": "12.mp3",
+      "title": "Capy-bar-aaa!",
+      "artist": "Adolescent Capy",
+      "path": "audio/music/12.mp3",
+      "url": "pool/33483011b31d89c41d64e18cb9e2afcc2889c799862ffc9f3f3ba21cccde4cb5.mp3",
+      "seconds": 133.2,
+      "lufs": -15.6,
+      "peakDbtp": -4.9,
+      "gain": 0.954993
+    }
+  ],
+  "target": -16
+}

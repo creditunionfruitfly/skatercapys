@@ -1,3 +1,4 @@
+import { prefs } from '../save/preferences.ts';
 import flags from '../../data/flags.json' with { type: 'json' };
 import manifest from 'virtual:asset-manifest';
 import { assetUrl } from '../core/assets.ts';
@@ -11,7 +12,7 @@ export const hasIntro = flags.flags.some(flag => flag.id === 'intro-movie' && fl
 
 /** The song sets the pace once unlocked and keeps playing into the title. */
 export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusic>, label: string, replay = false) {
-  if (!hasIntro || (!replay && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (!hasIntro || (!replay && (prefs.reduce || matchMedia('(prefers-reduced-motion: reduce)').matches))) return;
   const screen = document.createElement('section');
   screen.id = 'intro';
   const video = document.createElement('video');
@@ -54,13 +55,23 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
     video.load();
     screen.remove();
     root.hidden = false;
-    if (replay) root.querySelector<HTMLElement>('#replay')?.focus();
+    root.querySelector<HTMLElement>(replay ? '#replay' : '#play')?.focus();
   }
 
   function sync() {
-    if (!music.playing || audio.seeking || audio.readyState < 3 || video.seeking || video.paused) return;
+    if (video.seeking || video.paused) return;
     const time = audio.currentTime;
-    if (Math.abs(video.currentTime - time) < 0.25 || time >= video.duration) return;
+    const clock = music.playing && !audio.seeking && audio.readyState >= 3 && time < video.duration;
+    const drift = clock ? time - video.currentTime : 0;
+    // WebKit can settle a few frames off after the song starts. Ease only the silent
+    // picture back into step, without another seek or a change in the song's pitch.
+    const offset = Math.abs(drift);
+    // Start outside two film frames, finish inside half a frame. Decoder jitter
+    // near the target should never keep changing the playback rate.
+    const correcting = (video.playbackRate - 1) * drift > 0;
+    const rate = offset > (correcting ? 1/60 : 2/30) && offset < .25 ? 1 + .04 * Math.sign(drift) : 1;
+    if (video.playbackRate !== rate) video.playbackRate = rate;
+    if (offset < .25) return;
     // Seeking beyond the buffered range would cancel useful downloads and cause more stalls.
     const ranges = video.buffered;
     for (let i = 0; i < ranges.length; ++i) {
@@ -90,6 +101,7 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
   audio.addEventListener('playing', sync, { signal });
   skip.addEventListener('click', finish, { signal });
   window.addEventListener('keydown', event => {
+    if (document.body.hasAttribute('data-portrait')) return;
     if (['Escape', 'Enter', ' '].includes(event.key)) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -97,8 +109,8 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
     }
   }, { signal, capture: true });
   if (replay) {
-    if (audio.currentTime) audio.currentTime = 0;
-    music.play();
+    if (music.enabled(1)) music.select(1);
+    else music.pause();
   }
   progress();
   start();

@@ -2,7 +2,7 @@
 
 Role: Engine Engineer
 
-Sprint: [P0.5 and filming sequence](../sprints/P05.md)
+Sprint: [Pantanal Halfpipe](../sprints/P5.md) · [Filming sequence](../sprints/P05.md)
 
 Depends on: P3-film and approved Pantanal Halfpipe art and gameplay in P5
 

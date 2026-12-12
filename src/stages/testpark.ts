@@ -1,6 +1,6 @@
 import {
   CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, Mesh, MeshBasicMaterial,
-  PerspectiveCamera, Scene, WebGLRenderer,
+  PerspectiveCamera, Scene, Texture, WebGLRenderer, type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -9,22 +9,29 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import flags from '../../data/flags.json' with { type: 'json' };
-import stages from '../../data/stages.json' with { type: 'json' };
-import { readGaps } from './gaps.ts';
 import { button, settings } from '../input/layouts.ts';
-import { createRun } from '../tricks/run.ts';
+import { prefs } from '../save/preferences.ts';
 import { runHud } from '../ui/run-hud.ts';
 import { assetUrl } from '../core/assets.ts';
 import { runPark } from '../input/controls.ts';
-import { createRide } from '../physics/ride.ts';
 import { loadSkater } from '../skater/player.ts';
 import { chaseCamera } from './chase.ts';
+import { freeCamera } from './free-camera.ts';
+import { createSession, type Stage, type StageHooks } from './session.ts';
 import { collisionWorld } from '../physics/world.ts';
 
-export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchParams) {
+export function mountPark(canvas: HTMLCanvasElement, params: URLSearchParams, hooks: StageHooks = {}) {
+  return mountStage('testpark', canvas, params, hooks);
+}
+
+type Wildlife = (park: Object3D, skater: Object3D) => (tick: number, rail: string, reduced: boolean) => void;
+
+export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params: URLSearchParams,
+  hooks: StageHooks, wildlife?: Wildlife) {
+  const wetland = stage === 'pantanal';
   const loader = new GLTFLoader();
   const [level, actor] = await Promise.all([
-    loader.loadAsync(assetUrl('art/stages/testpark/park.glb')), loadSkater(params),
+    loader.loadAsync(assetUrl(`art/stages/${stage}/park.glb`)), loadSkater(params),
   ]);
   const park = level.scene;
   const skater = actor.model;
@@ -32,17 +39,27 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
   const requested = params.get('flags')?.split(',') ?? [];
   const enabled = flags.flags.some(f => f.id === 'tricks' && f.enabled) ||
     requested.some(id => ['tricks','classic','combos','hud','gaps','specials'].includes(id));
-  const options = settings(params);
-  const gaps = readGaps(park, stages.stages[0]!.gaps!);
-  const run = createRun({ gaps, tapTicks:options.tapTicks });
-  const hud = enabled ? runHud(run, options, gaps, params.get('lang') === 'pt-BR') : undefined;
-  const ride = createRide(world, enabled && options.assisted);
-  const { state } = ride;
+  const options = settings(params, wetland ? prefs.bindings : undefined);
+  const portuguese = params.get('lang') === 'pt-BR';
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = () => document.body.dataset.motion === 'reduce' || prefersReduced.matches;
+  actor.reducedMotion = reducedMotion();
+  const update = wildlife?.(park, skater);
+  park.traverse(node => {
+    if (node.name.startsWith('letter_') || node.name === 'yuzu_golden') node.visible = false;
+  });
+  function start() {
+    const session = createSession(world, stage, options, params.get('seed') ?? stage, enabled);
+    const hud = enabled ? runHud(session.run, options, session.gaps, portuguese, hooks.onPause) : undefined;
+    return { ...session, hud, chase: chaseCamera(world, session.state) };
+  }
+  let session = start();
   const renderer = new WebGLRenderer({ canvas, powerPreference: 'low-power' });
-  const camera = new PerspectiveCamera(75, 1, 0.05, 110);
+  const camera = new PerspectiveCamera(75, 1, 0.05, wetland ? 170 : 110);
+  const free = freeCamera(camera, canvas);
   const scene = new Scene();
-  scene.background = new Color(0xa7d1dd);
-  scene.fog = new Fog(scene.background, 26, 85);
+  scene.background = new Color(wetland ? 0xffe9bf : 0xa7d1dd);
+  scene.fog = new Fog(scene.background, wetland ? 32 : 26, wetland ? 90 : 85);
   const sun = new DirectionalLight(0xfff2d8, 2.1);
   sun.position.set(-5, 7, 4);
   const shadow = new Mesh(new CircleGeometry(1, 20), new MeshBasicMaterial({
@@ -55,7 +72,8 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new OutputPass());
   composer.addPass(fxaa);
-  let scale = 0.85, sample = 0, frames = 0;
+  const tier = () => document.body.dataset.quality ?? 'low';
+  let scale = 0.85, sample = 0, frames = 0, quality = '';
   function resize() {
     const { clientWidth: w, clientHeight: h } = canvas;
     camera.aspect = w / h;
@@ -66,51 +84,89 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
     fxaa.uniforms.resolution!.value.set(1 / (w * scale), 1 / (h * scale));
     renderer.setSize(w, h, false);
   }
-  resize();
+  function configure() {
+    quality = tier();
+    scale = quality === 'low' ? 0.85 : 1;
+    fxaa.enabled = quality === 'low';
+    for (const target of [composer.renderTarget1, composer.renderTarget2]) {
+      target.dispose();
+      target.samples = fxaa.enabled ? 0 : 4;
+    }
+    frames = sample = 0;
+    resize();
+  }
+  configure();
   window.addEventListener('resize', resize);
 
-  const previous = state.position.clone(), current = previous.clone();
-  canvas.dataset.clip = actor.step(state, 0);
+  const previous = session.state.position.clone(), current = previous.clone();
+  canvas.dataset.clip = actor.step(session.state, 0);
+  update?.(0, '', reducedMotion());
   const rotation = skater.quaternion.clone(), prior = rotation.clone();
-  const chase = chaseCamera(world, state);
+  let splash = 0;
+  hooks.onReady?.({
+    resume() { session.hud?.resume(); },
+    showControls() { session.hud?.showControls(); },
+    freeCamera(value) { free.enable(value, current); },
+    restart() {
+      session.hud?.dispose();
+      session = start();
+      splash = 0;
+      actor.restart();
+      canvas.dataset.clip = actor.step(session.state, 0);
+      canvas.dataset.motion = 'idle';
+      update?.(0, '', reducedMotion());
+      current.copy(session.state.position);
+      previous.copy(current);
+      rotation.copy(skater.quaternion);
+      prior.copy(rotation);
+      session.hud?.resume();
+    },
+  });
   const stop = runPark(params, {
-    step(frame, _tick, streams) {
-      if (enabled) {
-        if (frame.pressed & button.pause) return hud?.pause();
-        if (state.grounded && options.classic) frame.pressed &= ~button.spinRight;
-        state.assisted = options.assisted;
-        run.tapThreshold = options.tapTicks;
-      }
+    step(frame) {
+      const { state, run, bonus, chase, hud } = session;
+      if (enabled && frame.pressed & button.pause) return hud?.pause();
       previous.copy(current);
       prior.copy(rotation);
-      ride.step(frame, streams.simulation);
-      if (enabled) {
-        run.step(frame, state);
-        state.boosted = run.score.boosted;
-        hud?.draw(state);
-      }
+      const events = session.step(frame);
+      splash = events.splash ? 12 : Math.max(0, splash - 1);
+      const award = bonus && events.taxi === 'complete' ? (portuguese ? bonus.ptBR : bonus.name)+' +'+bonus.points : '';
+      hud?.draw(state, award);
+      hooks.onTick?.(state, run, frame, state.surface, events);
+      const reduced = reducedMotion();
+      actor.reducedMotion = reduced;
       const clip = actor.step(state, frame.held, enabled ? run.active : undefined);
+      update?.(events.tick, state.rail, reduced);
       if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
       current.copy(skater.position);
       rotation.copy(skater.quaternion);
       // A lip return can reverse the reference frame in one tick. Avoid an extra half spin.
       if (state.grounded && rotation.angleTo(prior) > Math.PI / 2) prior.copy(rotation);
-      chase.step();
+      if (state.respawned) { previous.copy(current); prior.copy(rotation); }
+      chase.step(state.respawned);
+      free.step();
       canvas.dataset.motion = state.grounded ? state.speed > 0 ? 'rolling' : 'idle' : 'air';
     },
     render(alpha) {
+      if (quality !== tier()) configure();
+      const { state, chase } = session;
       const p = skater.position.lerpVectors(previous, current, alpha);
       skater.quaternion.slerpQuaternions(prior, rotation, alpha);
       shadow.position.copy(p);
       shadow.position.y = (state.grounded ? p.y : 0) + 0.016;
       shadow.rotation.copy(skater.rotation);
-      chase.render(camera, alpha);
+      shadow.visible = !wetland || (state.rail !== 'rail_caiman' && p.y >= -.01);
+      if (!free.render(p, options.paused)) {
+        chase.render(camera, alpha);
+        if (splash && !reducedMotion()) camera.position.y += Math.sin((splash-alpha)*1.7) * splash * .004;
+      }
       composer.render(0);
       if (!document.body.dataset.ready) document.body.dataset.ready = 'true';
       if (++frames >= 120) {
         const now = performance.now();
         const elapsed = (now - sample) / frames;
-        const next = elapsed > 18 ? 0.7 : elapsed < 16.8 ? 0.85 : scale;
+        const max = quality === 'low' ? 0.85 : 1;
+        const next = quality === 'high' ? 1 : elapsed > 18 ? max - 0.15 : elapsed < 16.8 ? max : scale;
         if (sample && next !== scale) { scale = next; resize(); }
         sample = now;
         frames = 0;
@@ -118,14 +174,18 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
     },
   }, enabled ? options : undefined);
   return () => {
-    hud?.dispose();
+    session.hud?.dispose();
+    free.dispose();
     stop?.();
     actor.dispose();
     window.removeEventListener('resize', resize);
     scene.traverse(node => {
       if (!(node instanceof Mesh)) return;
       node.geometry.dispose();
-      for (const mat of [node.material].flat()) mat.dispose();
+      for (const mat of [node.material].flat()) {
+        for (const prop of Object.values(mat)) if (prop instanceof Texture) prop.dispose();
+        mat.dispose();
+      }
     });
     world.bvh.geometry.dispose();
     for (const pass of composer.passes) pass.dispose();

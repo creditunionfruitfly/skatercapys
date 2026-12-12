@@ -4,7 +4,7 @@
 
 Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of Brasília, chaining flips, grabs, grinds and manuals into combos inside two-minute runs. Spike starts every run on all fours like a real capybara, stands up once he's rolling, and wipes out flat on his belly with his hair over his snout.
 
-> **Status:** pre-production; this README plans the prototype and the full game
+> **Status:** [P4 Sound](docs/sprints/P4.md), [P5 Pantanal Free Skate](docs/sprints/P5.md) and [P5.5 landscape touch](docs/sprints/P55.md). The full game roadmap continues below.
 >
 > **Playtest build:** <https://creditunionfruitfly.github.io/skatercapys/> (latest `main`, live from Sprint 0)
 >
@@ -12,7 +12,7 @@ Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of
 >
 > **Engine:** the capybara line's TypeScript engine on three.js `WebGLRenderer` (WebGL 2), seeded from the tuxedocafe baseline
 >
-> **Platforms:** desktop browsers with keyboard or gamepad first; phones and tablets in landscape later
+> **Platforms:** desktop browsers with keyboard or gamepad, phones and tablets in landscape
 >
 > **Look:** low-poly, flat-shaded capybaras in photo-textured environments with an early-2000s feel
 >
@@ -442,7 +442,7 @@ Never ship Google Maps, Google Earth or Street View imagery, stock photos withou
 | Stage ambience | One loop per stage: Pantanal birds and insects; school bell and whistles; surf and wordless beach chatter; hillside kites, dogs and distant music; dam roar and turbine hum; stadium crowd and surdo drums; airport chimes and rolling cases; Capy Casino's slot chorus; summit wind and cable hum; rainforest canopy and howler monkeys; plaza echo and fountains; onsen steam and water | 12 |
 | Extras | The bossa busker loop (an original arrangement), competition crowd walla and applause | 3 |
 
-That's about 102 files. **Spike's voice** reuses the capybara line's owner-made ElevenLabs set from Capy Casino (huffs for effort, happy chirps for big landings, a grumble on bails, a whistle taunt, the wet shake), pitched by `voicePitch` in `data/skater.json`, so the line's capybaras all sound like one species.
+That's about 102 files. **Spike's voice** uses new nonverbal performances made for Sk8r Capys on the owner’s paid ElevenLabs account (huffs for effort, happy chirps for big landings, a grumble on bails, a whistle taunt, the wet shake), pitched by `voicePitch` in `data/skater.json`, so the line's capybaras all sound like one species.
 
 **Mix.** Buses for music, effects, voice, ambience and UI, each with a volume. World sounds pan with their source (HRTF on desktop). Effects are leveled like the rest of the line (−20 LUFS maximum momentary, true peak at most −1 dBTP). Every gameplay-relevant sound has a caption, such as "[caiman snaps]" or "[toucan honks]".
 
@@ -458,7 +458,7 @@ The pitch's breakdown of *Tony Hawk's Pro Skater 3*'s screens is kept in `docs/r
 | Pop-ups | Gap names at the bottom; collected letters flash at the top; goal-complete banners; the "Now playing" card bottom left |
 | Pause | Letters collected and the stage's goal and gap lists |
 
-At launch the public title offers Controls, Credits and the Track 01 player. Reveal Replay Intro with the finished P3 film and Play with the reviewed Stage 1. The development park stays off the menu. The [filming sequence](docs/sprints/P05.md#filming-sequence) uses the same song across both cuts.
+In P5, Play leads directly to Pantanal Halfpipe in Free Skate. The title also offers Controls, Options, Credits, Replay Intro and the twelve-song player. Pause offers Continue, Restart, Gap List, Free Camera, settings, music and Quit. Later modes below remain hidden. The development park stays off the menu. The [filming sequence](docs/sprints/P05.md#filming-sequence) uses the same song across both cuts.
 
 **Main menu:** Career, Single Session, Free Skate, Skate School (the tutorial, in the test park with a capybara coach), Options (sound, controls, video, accessibility) and Extras (decks, unlocks, credits).
 
@@ -474,7 +474,7 @@ At launch the public title offers Controls, Credits and the Track 01 player. Rev
 
 ## Platforms and budgets
 
-Desktop browsers with keyboard or gamepad come first. Phones and tablets in landscape are a stretch goal for Sprint 19, with a touch layout (a virtual stick, plus Ollie and Smart Trick buttons).
+On a phone or tablet, rotate to landscape. Drag the left stick up to push, down to brake and sideways to steer. On the right, hold **S** and release to ollie. Slide from **S** to **W** to jump into a trick. Tap **W** to flip, hold it for a grab or grind, and spin with **A** or **D**. Tap **Ⅱ** to pause. Turning the device upright pauses an active run. Turn it back and tap Continue to resume.
 
 | Setting | Desktop high | Desktop default | Low (integrated graphics) |
 | --- | --- | --- | --- |
@@ -517,7 +517,7 @@ Changing one needs an ADR in `docs/decisions/`.
 | D13 | Assets | glTF (`.glb`) with KTX2 textures and meshopt compression | Small downloads, GPU-native textures |
 | D14 | Saves | IndexedDB `skatercapys-<channel>` with a localStorage fallback | As the rest of the line |
 | D15 | Hosting | GitHub Pages at `/skatercapys/` on the line's pipeline; snapshots only at phase gates, the last two live; one content-hashed asset pool shared by every build | A full build is roughly 400 MB, and Pages caps a site at 1 GB |
-| D16 | Input | Keyboard (Smart layout by default), the Gamepad API's standard mapping, full rebinding; touch later | Desktop first |
+| D16 | Input | Keyboard (Smart layout by default), the Gamepad API's standard mapping, full rebinding and a landscape touch pad | Smart actions shared across devices |
 | D17 | Planning | Phases by feature and one-week sprints, each reviewed on the live build | The owner plans by feature, not by token budget |
 
 ## Architecture
@@ -639,13 +639,14 @@ Work is planned by feature, in phases, and scheduled in one-week sprints that ov
 | P2 Spike | Model, rig, both stances, the hair swoop, the wallet chain | S1–S4 | Character Artist, Engine | Push on all fours, pop up, ride, bail, shake off and remount, with live hair and chain |
 | P3 Tricks and animation | The trick system, combos, specials, gaps; about 103 Spike clips and 40 board clips | S3–S7 | Engine, Character Artist | All 45 tricks perform, score and animate. Ship the [test park intro](docs/tasks/P3-film.md) after the animation review. |
 | P4 Sound | The effects inventory, the soundtrack, sound options, then one ambience per stage | S2–S6, then per stage | Sound Designer, Engine | All twelve songs stream with "Now playing", and every inventory effect is hooked up |
-| P5 Stage pipeline and Stage 1 | Export conventions, `levels:check`, dossiers, the photo-texture workflow, the Pantanal Halfpipe | S4–S6 | Environment Artist, Master | Stage 1 complete with all seven goals and the [Pantanal intro](docs/tasks/P5-film.md) after stage review |
+| P5 Stage pipeline and Stage 1 | Export conventions, `levels:check`, dossiers, the photo-texture workflow, the Pantanal Halfpipe | S4–S6 | Environment Artist, Master | Complete Free Skate and the [Pantanal intro](docs/tasks/P5-film.md) after stage review |
+| [P5.5 Landscape touch](docs/sprints/P55.md) | Portrait guard, radial joystick and WASD pad | After P5 | Engine, Master | Enter, skate, pause, adjust music and quit by touch |
 | **Prototype gate** | | End of S6 | All | `v0.1.0` freezes `/m1/`: Spike skates the Pantanal Halfpipe in Free Skate and Single Session with full physics, tricks, combos, specials, letters, goals, music and effects |
 | P6 Career and modes | Career goals and unlocks, menus, saves, results, competitions, Skate School, Portuguese | S7–S9 | Engine, Master | Career plays through Stage 3 with saves |
 | P7 Stages 2–12 | One stage per sprint | S7–S17 | Environment Artist leads; Character Artist (NPCs), Sound Designer (ambience), Master (goals and gaps) | Tier 1 gate at the end of S11 (`v0.2.0`); all stages at the end of S17 (`v0.3.0`) |
-| P8 Polish and release candidate | Performance tiers, accessibility, tuning, phones (stretch), legal and sensitivity review | S18–S20 | All | `v0.4.0`, the release candidate |
+| P8 Polish and release candidate | Performance tiers, accessibility, tuning, device testing, legal and sensitivity review | S18–S20 | All | `v0.4.0`, the release candidate |
 
-The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S00-2 through S00-8 after public verification. Retain the numbered sprints and overlapping assignments below. The initial production scope ends at the P3 film. P4 sound and P5 stage production keep their separate schedules. The S6 prototype date is a target subject to all exit checks, including Stage 1.
+The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S00-2 through S00-8 after public verification. Retain the numbered sprints and overlapping assignments below. P4 and P5 ship together after the film review. Defer the prototype gate until Single Session and all seven Stage 1 goals are complete.
 
 **Sprint calendar**
 
@@ -670,7 +671,7 @@ The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S
 | S16 | | Clerk | Brasília Concrete Utopia | Plaza ambience | Technical street lines |
 | S17 | Credits | Stone sages, Peak Chill | The Golden Yuzu Onsen | Onsen ambience | **All-stages gate** |
 | S18 | Performance tiers, budgets, gamepad polish | Animation polish | Stage polish | Mix pass | Every stage at its frame target |
-| S19 | Touch layout (stretch) | | Gap and goal tuning | Final mix | Phones in landscape |
+| S19 | Touch tuning | | Gap and goal tuning | Final mix | Phones in landscape |
 | S20 | Bug bash, release candidate | | Sensitivity and legal fixes | | **Release candidate** |
 
 **Sprint rituals.** On day one the Master writes `docs/sprints/S<nn>.md`: each role's goals and tasks and the playtest checklist. Work merges daily behind flags, so the live build always shows the sprint in progress. On the last day the Master runs the checklist on the live build, records the review and a short retro in the same file, and turns `playtest` issues into the next sprint's tasks.

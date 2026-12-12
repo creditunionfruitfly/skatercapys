@@ -1,3 +1,4 @@
+import { remember } from '../save/preferences.ts';
 import en from '../../data/strings/en.json' with { type: 'json' };
 import pt from '../../data/strings/pt-BR.json' with { type: 'json' };
 import { bindings, button, rebind, type Settings } from '../input/layouts.ts';
@@ -5,7 +6,8 @@ import type { createRun, Motion } from '../tricks/run.ts';
 import type { Gap } from '../tricks/gaps.ts';
 import './run.css';
 
-export function runHud(run: ReturnType<typeof createRun>, options: Settings, gaps: Gap[], portuguese: boolean) {
+export function runHud(run: ReturnType<typeof createRun>, options: Settings, gaps: Gap[], portuguese: boolean,
+  onPause?: (paused:boolean) => void) {
   const {menu:m, run:t} = portuguese ? pt : en;
   document.documentElement.lang = portuguese ? 'pt-BR' : 'en';
   const label = (gap: Gap) => portuguese ? gap.ptBR : gap.name;
@@ -75,20 +77,33 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
       }
     }
   }
-  function toggle() {
+  function showControls() {
     options.paused = true;
     get('dialog p').textContent = t.best+' '+run.score.best+' · '+t.gaps+' '+
       gaps.map(gap => (run.discovered.has(gap.id) ? '✓ ' : '○ ')+label(gap)).join(' / ');
     showBindings();
     pause.showModal();
   }
+  function toggle() {
+    options.paused = true;
+    if (onPause) onPause(true);
+    else showControls();
+  }
   get('.break').onclick = toggle;
   function resume() {
+    if (onPause && pause.open) remember(options);
     options.paused = false;
     pause.close();
+    onPause?.(false);
+  }
+  function back() {
+    if (onPause) remember(options);
+    pause.close();
+    if (onPause) onPause(true);
+    else resume();
   }
   get('.resume').onclick = resume;
-  pause.oncancel = resume;
+  pause.oncancel = back;
   pause.onkeydown = event => {
     if (!capture) return;
     event.preventDefault();
@@ -99,10 +114,12 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
     }
   };
   options.padInput = index => {
+    if (!pause.open) return;
     if (capture?.pad) {
       rebind(options.pad,capture.code,String(index));
       showBindings();
-    } else if (index === 9 || index === 1) resume();
+    } else if (index === 9) resume();
+    else if (index === 1) back();
     else if (index === 0 && document.activeElement instanceof HTMLElement) document.activeElement.click();
     else if (index === 12 || index === 13) {
       const items = [...pause.querySelectorAll<HTMLElement>('button,summary,select,input')].filter(node => node.offsetWidth);
@@ -129,11 +146,11 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
   tap.oninput = threshold;
   threshold();
 
-  let last = run.score, ticks = 0, vanish = 0;
-  function draw(state: Motion & {balance:number}) {
+  let last = run.score, ticks = 0, vanish = 0, bonusUntil = 0, bonus = '';
+  function draw(state: Motion & {balance:number;rail?:string}, award = '') {
     const { score } = run;
     if (++ticks % 60 === 0) time.textContent = Math.floor(ticks/3600)+':'+String(ticks/60%60).padStart(2,'0');
-    const show = state.mode === 'grind' || state.mode === 'manual' || state.mode === 'lip';
+    const show = (state.mode === 'grind' && state.rail !== 'rail_caiman') || state.mode === 'manual' || state.mode === 'lip';
     if (balance.hidden === show) balance.hidden = !show;
     if (show) {
       balance.classList.toggle('vertical',state.mode !== 'grind');
@@ -141,7 +158,8 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
       balance.setAttribute('aria-valuenow',String(Math.round(state.balance*100)));
     }
     if (ticks === vanish) { line.textContent = amount.textContent = ''; }
-    const gap = run.gap ? label(run.gap) : '';
+    if (award) { bonus = award; bonusUntil = ticks + 120; }
+    const gap = bonusUntil > ticks ? bonus : run.gap ? label(run.gap) : '';
     if (gapName.textContent !== gap) gapName.textContent = gap;
     if (score === last) return;
     if (last.points !== score.points) total.textContent = String(score.points);
@@ -160,5 +178,5 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
     }
     last = score;
   }
-  return {draw, pause:toggle, dispose() { root.remove(); if (old) old.hidden = false; }};
+  return {draw, pause:toggle, resume, showControls, dispose() { root.remove(); if (old) old.hidden = false; }};
 }

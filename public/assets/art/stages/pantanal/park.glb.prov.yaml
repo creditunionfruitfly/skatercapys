@@ -1,0 +1,10 @@
+source: art/stages/pantanal/build.py
+tool: Blender 5.3.1 glTF exporter and Cycles, Pillow and Basis Universal
+date: 2026-12-12
+license: original
+author_role: environment
+notes: >-
+  Original course geometry, collision, lettering and wildlife. Seven embedded WebP
+  diffuse variants of CC0 Poly Haven textures with matching KTX2 provenance in
+  art/stages/pantanal/textures, plus the original 2048px linear sun.webp lightmap.
+  See docs/references/pantanal.md for source URLs and licenses.

@@ -34,6 +34,15 @@
         "name": "The Marshmallow Hop",
         "points": 500
       },
+      "gaps": [
+        {"id":"the-marshmallow-hop","name":"The Marshmallow Hop","ptBR":"Salto do Marshmallow","points":500},
+        {"id":"warehouse-transfer","name":"Warehouse Transfer","ptBR":"Transfer no galpão","points":400},
+        {"id":"yuzu-express","name":"Yuzu Express","ptBR":"Expresso do yuzu","points":750},
+        {"id":"airboat-alley","name":"Airboat Alley","ptBR":"Beco dos aerobarcos","points":350},
+        {"id":"dock-skip","name":"Dock Skip","ptBR":"De píer em píer","points":300},
+        {"id":"over-the-reeds","name":"Over the Reeds","ptBR":"Sobre os juncos","points":250}
+      ],
+      "bonus": {"id":"unbothered","name":"Unbothered","ptBR":"De boa","points":500},
       "stageTask": "Grind the three yuzu crate stacks.",
       "gag": "The Friend-Shaped Taxi"
     },

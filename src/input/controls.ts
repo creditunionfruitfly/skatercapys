@@ -1,3 +1,4 @@
+import { bindTouch } from './touch.ts';
 import { fixedLoop, type Streams } from '../core/loop.ts';
 import { debugHud } from '../ui/debug-hud.ts';
 import type { Settings } from './layouts.ts';
@@ -17,8 +18,10 @@ export function runPark(params: URLSearchParams, scene?: Simulation, options?: S
   if (options) input.layout = options.keys;
   const events = new AbortController();
   const { signal } = events;
+  const resetTouch = options && document.body.dataset.touch
+    ? bindTouch(input,signal,params.get('lang') === 'pt-BR') : undefined;
   function key(event: KeyboardEvent) {
-    if (options?.paused) return;
+    if (options?.paused || document.body.hasAttribute('data-portrait')) return;
     if (options) input.layout = options.keys;
     if (event.type === 'keydown' && (event.altKey || event.ctrlKey || event.metaKey)) return;
     if (input.key(event.code, event.type === 'keydown')) event.preventDefault();
@@ -46,14 +49,15 @@ export function runPark(params: URLSearchParams, scene?: Simulation, options?: S
   function animate(now: number) {
     const elapsed = previous === undefined ? 0 : now - previous;
     previous = now;
-    const paused = !!options?.paused;
+    const portrait = document.body.hasAttribute('data-portrait');
+    const paused = !!options?.paused || portrait;
     if (paused !== wasPaused) {
-      if (paused) { input.clear(); input.read(count); }
+      if (paused) { resetTouch?.(); input.clear(); input.read(count); }
       if (options) input.layout = options.keys;
       wasPaused = paused;
       waitForRelease = !paused;
     }
-    if (document.hasFocus()) {
+    if (!portrait && document.hasFocus()) {
       try {
         const standard = Array.from(navigator.getGamepads?.() ?? []).find(pad => pad?.mapping === 'standard');
         const held = standard?.buttons.findIndex(b => b.pressed) ?? -1;

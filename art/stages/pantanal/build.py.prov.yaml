@@ -1,0 +1,5 @@
+source: 'Build the Pantanal course with Blender 5.3.1. See README.md for the three passes.'
+tool: Python 3, Blender 5.3.1 and Pillow
+date: 2026-12-12
+license: original
+author_role: environment

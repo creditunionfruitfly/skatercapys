@@ -1,6 +1,6 @@
-source: Original test park gameplay from art/films/testpark.json, rendered with tools/engine/capture.mjs
+source: Original Pantanal Halfpipe gameplay in art/films/pantanal.json rendered with tools/engine/capture.mjs
 tool: Three.js, Playwright Chromium and FFmpeg libx264
 date: 2026-12-12
 license: original
 author_role: engine
-notes: 1487 silent 1920x1080 frames at 30 fps. Spike and board perform the seeded 60 Hz replay. Track 01 streams separately.
+notes: 1581 silent 1920x1080 frames at 30 fps. Seeded 60 Hz replay, original wordmark and CC0 stage plates credited in art/stages/pantanal/textures. Track 01 streams separately.

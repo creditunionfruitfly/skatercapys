@@ -1,0 +1,10 @@
+source: ElevenLabs Sound Effects v3, commissioned on the owner’s paid Creator plan
+tool: ElevenLabs Sound Effects v3
+date: 2026-12-12
+license: elevenlabs-paid
+author_role: sound
+prompt: Indoor games arcade with distant musical bell chimes, coin jingles and
+  soft spinning reels. Seamless 10 second environmental field recording. No
+  intelligible speech or music.
+settings: Loop enabled, Auto duration, 30% prompt influence
+notes: Unedited WAV master for tools/audio/render.py

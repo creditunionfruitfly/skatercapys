@@ -70,9 +70,10 @@ describe('foundation data', () => {
   it('leaves unfinished features off by default', () => {
     checkIds(features.flags);
     expect(features.flags.filter(flag => flag.enabled).map(flag => flag.id).sort()).toEqual([
+      'ambience', 'captions', 'free-skate', 'gags', 'menus', 'mixer', 'sfx', 'stage-pantanal', 'tiers', 'voice',
       'assist', 'bails', 'balance', 'camera', 'chain', 'classic', 'combos', 'gaps', 'grinds', 'hair', 'hud', 'input',
       'intro-movie', 'music', 'physics', 'rebinding', 'reduced-motion', 'specials', 'spike', 'stances',
-      'testpark', 'title-screen', 'tricks', 'vert', 'wallrides',
-    ]);
+      'testpark', 'title-screen', 'touch', 'tricks', 'vert', 'wallrides',
+    ].sort());
   });
 });
