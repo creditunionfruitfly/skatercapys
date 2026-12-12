@@ -13,9 +13,39 @@ export function transitions(world: World, s: RideState) {
   let slope = 0, along = 0, revert = 0;
   let target: Ramp | undefined;
   let returnSpeed = 0;
+  let queued: Ramp | undefined;
+  let queueTicks = 0, queuedCharge = 0;
+  let pump = 0, popWork = 0, available = 0;
   const edge = (r: Ramp) => r.x + r.dir * r.height;
   const inside = (r: Ramp) => Math.abs(p.z - r.z) <= r.width / 2;
   const height = (r: Ramp, angle: number) => r.height * (1 - Math.cos(angle));
+  // Buffer a release on the last stretch of flat. The board still rolls and steers
+  // normally until it reaches this specific wall, rather than jumping into its face.
+  function bufferOllie() {
+    if (s.speed < rules.halfpipePumpStart) return false;
+    const forward = Math.cos(s.yaw);
+    for (const r of world.ramps) {
+      if (!r.halfpipe || forward * r.dir <= .65) continue;
+      const seconds = (r.x - p.x) / (s.speed * forward);
+      if (seconds < 0 || seconds > rules.halfpipeOllieLeadSeconds ||
+          Math.abs(p.z + s.speed * Math.sin(s.yaw) * seconds - r.z) > r.width / 2) continue;
+      queued = r;
+      queueTicks = Math.ceil(rules.halfpipeOllieLeadSeconds / dt);
+      queuedCharge = s.charge;
+      s.charge = 0;
+      return true;
+    }
+    return false;
+  }
+  function popUp(charge: number) {
+    const speed = rules.ollieSpeed * (1 + charge * rules.ollieChargeBonus);
+    if (!ramp?.halfpipe) along = Math.hypot(along, speed);
+    else if (!popWork) {
+      popWork = Math.min(available, speed * speed / 2);
+      along = Math.sqrt(along * along + 2 * popWork);
+    }
+    s.charge = 0;
+  }
   function lock(r: Ramp, angle: number, speed: number) {
     ramp = r;
     s.surface = r.material;
@@ -25,11 +55,15 @@ export function transitions(world: World, s: RideState) {
     s.mode = 'grounded';
     s.upright = true;
   }
-  function leave() { ramp = target = undefined; revert = 0; }
+  function leave() {
+    queued = ramp = target = undefined;
+    pump = popWork = available = revert = 0;
+  }
 
   function step({ pressed, held, released }: Frame) {
     const pop = pressed & (action.ollie | action.revert);
     if (!ramp) {
+      if (queued && --queueTicks < 0) queued = undefined;
       for (const r of world.ramps) {
         if (!inside(r)) continue;
         const distance = (p.x - r.x) * r.dir;
@@ -38,6 +72,17 @@ export function transitions(world: World, s: RideState) {
         const clearance = p.y - height(r, angle);
         if (s.grounded && s.speed > 0 && Math.cos(s.yaw) * r.dir > 0.65 && Math.abs(clearance) < 0.25) {
           lock(r, angle, s.speed);
+          if (r.halfpipe) {
+            // Specific work (J/kg) is bounded by the normal speed limit. Calculate
+            // it once on entry so repeated presses cannot stack within one ascent.
+            const limit = rules.maxSpeed * (s.boosted ? 1.1 : 1);
+            available = Math.max(0, (limit ** 2 - s.speed ** 2) / 2);
+            const effort = MathUtils.smoothstep(s.speed, rules.halfpipePumpStart, rules.halfpipePumpFull);
+            pump = Math.min(available, rules.halfpipePumpWork * effort);
+            available -= pump;
+            if (queued === r) popUp(queuedCharge);
+          }
+          queued = undefined;
           break;
         }
         if (pop && !s.grounded && clearance >= 0 && clearance <= rules.dropHeight) {
@@ -88,17 +133,21 @@ export function transitions(world: World, s: RideState) {
     } else {
       s.spin = 0;
       if (held & action.ollie) s.charge = Math.min(1, s.charge + dt / rules.chargeSeconds);
-      if (released & action.ollie && along > 0) {
-        along = Math.hypot(along, rules.ollieSpeed * (1 + s.charge * rules.ollieChargeBonus));
-        s.charge = 0;
-      }
-      const acceleration = -rules.gravity * Math.sin(slope) - Math.sign(along) * rules.friction;
+      if (released & action.ollie && along > 0) popUp(s.charge);
+      // Spread the pump over the arc. Compression on descent absorbs the pump
+      // and ollie work, keeping the entry speed (less drag) on the next flat.
+      const assist = (pump + (along < 0 ? popWork : 0)) / (ramp.height * launch);
+      const gravity = rules.gravity * Math.sin(slope);
+      // Near the flat, rolling resistance must not reverse a slow rollback every tick.
+      const drag = ramp.halfpipe && along < 0 && gravity <= rules.friction ? 0 : rules.friction;
+      const acceleration = assist - gravity - Math.sign(along) * drag;
       const previous = slope;
       slope += (along * dt + acceleration * dt * dt / 2) / ramp.height;
       // The last fractional step to the coping must not add energy on return.
       const next = MathUtils.clamp(slope, 0, launch);
       const climb = height(ramp, next) - height(ramp, previous);
-      const work = rules.gravity * climb + rules.friction * Math.abs(next - previous) * ramp.height;
+      const work = rules.gravity * climb + drag * Math.abs(next - previous) * ramp.height
+        - assist * (next - previous) * ramp.height;
       const updated = along + acceleration * dt;
       const squared = along * along - 2 * work;
       along = squared > 0 ? Math.sign(updated) * Math.sqrt(squared) : updated;
@@ -122,10 +171,11 @@ export function transitions(world: World, s: RideState) {
     if (slope >= launch && along > 0) {
       s.mode = 'vert';
       s.grounded = false;
+      if (ramp.halfpipe) s.charge = 0;
       returnSpeed = s.speed;
       v.set(0, s.speed, 0);
     }
     return true;
   }
-  return { step, leave };
+  return { step, leave, bufferOllie, get transferring() { return !!target; } };
 }

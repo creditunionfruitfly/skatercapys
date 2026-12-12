@@ -107,7 +107,7 @@ export function createRide(world: World, assisted = false) {
       if (state.idle >= rules.idleSeconds / dt) { state.upright = false; state.pushes = 0; }
       velocity.set(Math.cos(state.yaw) * state.speed, 0, Math.sin(state.yaw) * state.speed);
       if (held & action.ollie) state.charge = Math.min(1, state.charge + dt / rules.chargeSeconds);
-      if (released & action.ollie) {
+      if (released & action.ollie && !ramp.bufferOllie()) {
         state.grounded = false;
         state.upright = true;
         velocity.y = rules.ollieSpeed * (1 + rules.ollieChargeBonus * state.charge);
