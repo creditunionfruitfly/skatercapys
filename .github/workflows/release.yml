@@ -48,9 +48,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run check
       - run: npm run audio:check
       - run: npm run levels:check
       - run: npm run build
+      - run: node .github/scripts/assemble-site.mjs dist _site --no-snapshots
       - name: Fail on Git LFS pointers in the build
         run: if grep -rlI 'git-lfs.github.com/spec' dist; then exit 1; fi
       - run: npx playwright install --with-deps chromium

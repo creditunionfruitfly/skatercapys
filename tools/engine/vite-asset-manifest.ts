@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, relative, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import type { AssetManifest } from '../../src/core/asset-url.ts';
 
 const VIRTUAL_ID = 'virtual:asset-manifest';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
-/** A 12-hex-digit content hash for every file under `dir`, skipping dotfiles and sidecars. */
+/** A content-addressed pool path for every file under `dir`, skipping dotfiles and sidecars. */
 export function hashAssets(dir: string): AssetManifest {
   const found: [string, string][] = [];
   const walk = (folder: string): void => {
@@ -16,37 +16,60 @@ export function hashAssets(dir: string): AssetManifest {
       const path = join(folder, name);
       if (statSync(path).isDirectory()) walk(path);
       else if (!name.endsWith('.prov.yaml')) {
-        const hash = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 12);
-        found.push([relative(dir, path).split(sep).join('/'), hash]);
+        const bytes = readFileSync(path);
+        if (bytes.subarray(0, 64).toString().startsWith('version https://git-lfs.github.com/spec/')) {
+          throw new Error(`Unfetched Git LFS pointer at ${path}`);
+        }
+        const hash = createHash('sha256').update(bytes).digest('hex');
+        found.push([relative(dir, path).split(sep).join('/'), `pool/${hash}${extname(name).toLowerCase()}`]);
       }
     }
   };
-  try {
-    walk(dir);
-  } catch {
-    // No assets yet.
-  }
+  if (existsSync(dir)) walk(dir);
   found.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return Object.fromEntries(found);
 }
 
-/**
- * Bakes the hashes into the bundle as `virtual:asset-manifest`, so code and
- * cache-busters always ship together (README, Playtest builds and CI/CD).
- */
+/** Emit each blob once and use the same manifest in code and release validation. */
 export function assetManifest(options: { dir: string }): Plugin {
+  const dir = resolve(options.dir);
+  let manifest = hashAssets(dir);
+  const virtual = () => `export default ${JSON.stringify(manifest)};`;
   return {
     name: 'capy:asset-manifest',
     resolveId(id) {
       return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
     },
     load(id) {
-      return id === RESOLVED_ID ? `export default ${JSON.stringify(hashAssets(options.dir))};` : undefined;
+      return id === RESOLVED_ID ? virtual() : undefined;
+    },
+    buildStart() {
+      manifest = hashAssets(dir);
+    },
+    generateBundle() {
+      const emitted = new Set<string>();
+      for (const [path, fileName] of Object.entries(manifest)) {
+        if (emitted.has(fileName)) continue;
+        emitted.add(fileName);
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(join(dir, path)) });
+      }
+      this.emitFile({ type: 'asset', fileName: 'manifest.json', source: JSON.stringify(manifest, null, 2) });
     },
     configureServer(server) {
-      server.watcher.add(options.dir);
+      // Let Vite serve the original file, including range requests for streaming.
+      const base = server.config.base;
+      server.middlewares.use((request, _response, next) => {
+        const url = request.url?.split('?')[0];
+        if (url?.startsWith(base + 'pool/')) {
+          const path = Object.keys(manifest).find(key => base + manifest[key] === url);
+          if (path) request.url = base + 'assets/' + path;
+        }
+        next();
+      });
+      server.watcher.add(dir);
       const invalidate = (file: string): void => {
-        if (!file.split(sep).join('/').includes(options.dir)) return;
+        if (!resolve(file).startsWith(dir + sep)) return;
+        manifest = hashAssets(dir);
         const graph = server.environments.client.moduleGraph;
         const mod = graph.getModuleById(RESOLVED_ID);
         if (mod) {

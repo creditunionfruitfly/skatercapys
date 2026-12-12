@@ -1,20 +1,12 @@
-/** Content hashes of every file under public/assets/, keyed by path below it. */
+/** Runtime paths relative to the directory containing the shared pool. */
 export type AssetManifest = Readonly<Record<string, string>>;
 
-/**
- * The URL for a file in public/assets/, with its content hash as a cache-buster.
- * Pages sets its own cache headers, so `?v=<hash>` keeps a fresh load from
- * mixing new code with stale files until S00-3 introduces the pool (ADR 0002).
- *
- *   makeAssetUrl('/skatercapys/', manifest, 'art/characters/spike_lod0.glb')
- *   // → '/skatercapys/assets/art/characters/spike_lod0.glb?v=3f9c1a2b7d0e'
- */
-export function makeAssetUrl(base: string, manifest: AssetManifest, path: string): string {
+export function makeAssetUrl(base: string, manifest: AssetManifest, path: string, sharedGate = false): string {
   const clean = path.replace(/^(\.\/|\/)+/, '');
-  const hash = manifest[clean];
-  if (hash === undefined) {
+  if (!Object.hasOwn(manifest, clean)) {
     throw new Error(`Unknown asset "${clean}". Add it under public/assets/ and rebuild.`);
   }
   const prefix = base.endsWith('/') ? base : `${base}/`;
-  return `${prefix}assets/${clean}?v=${hash}`;
+  const root = sharedGate ? prefix.replace(/m\d+\/$/, '') : prefix;
+  return root + manifest[clean];
 }

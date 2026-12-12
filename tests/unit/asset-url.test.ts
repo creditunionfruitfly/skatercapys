@@ -1,27 +1,84 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
 import { makeAssetUrl } from '../../src/core/asset-url.ts';
+import { hashAssets } from '../../tools/engine/vite-asset-manifest.ts';
+// @ts-expect-error The Pages assembler runs as standalone JavaScript.
+import { assemble } from '../../.github/scripts/assemble-site.mjs';
 
-const manifest = { 'art/characters/spike_lod0.glb': '3f9c1a2b7d0e' };
+const scratch: string[] = [];
+function directory() {
+  const root = mkdtempSync(join(tmpdir(), 'pool-test-'));
+  scratch.push(root);
+  return root;
+}
+afterEach(() => {
+  for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
-describe('makeAssetUrl', () => {
-  it('prefixes the base path and appends the content hash', () => {
-    expect(makeAssetUrl('/skatercapys/', manifest, 'art/characters/spike_lod0.glb')).toBe(
-      '/skatercapys/assets/art/characters/spike_lod0.glb?v=3f9c1a2b7d0e',
-    );
+function fixture(channel: string, art: string) {
+  const dir = directory();
+  const assets = directory();
+  writeFileSync(join(assets, 'board.svg'), art);
+  writeFileSync(join(assets, 'music.mp3'), 'same song');
+  writeFileSync(join(assets, 'music.mp3.prov.yaml'), 'excluded');
+  const manifest = hashAssets(assets);
+  mkdirSync(join(dir, 'pool'));
+  for (const [name, path] of Object.entries(manifest)) writeFileSync(join(dir, path), readFileSync(join(assets, name)));
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
+  writeFileSync(join(dir, 'version.json'), JSON.stringify({ channel }));
+  writeFileSync(join(dir, 'index.html'), '<html lang="en"></html>');
+  return { dir, manifest };
+}
+
+describe('pool URLs and deployment', () => {
+  it('uses the full digest at main, decoy and isolated release bases', () => {
+    const { manifest } = fixture('main', 'abc');
+    expect(Object.keys(manifest)).toEqual(['board.svg', 'music.mp3']);
+    for (const base of ['/', '/game/', '/game/m3/', '/game/base-check/']) {
+      expect(makeAssetUrl(base, manifest, './board.svg')).toBe(
+        base + 'pool/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.svg');
+    }
+    expect(makeAssetUrl('/game', manifest, '/music.mp3')).toBe('/game/' + manifest['music.mp3']);
+    for (const bad of ['missing.glb', 'toString']) expect(() => makeAssetUrl('/', manifest, bad)).toThrow(/Unknown asset/);
   });
 
-  it('works under a snapshot or decoy base', () => {
-    expect(makeAssetUrl('/skatercapys/m3/', manifest, 'art/characters/spike_lod0.glb')).toMatch(/^\/skatercapys\/m3\/assets\//);
-    expect(makeAssetUrl('/skatercapys/base-check', manifest, 'art/characters/spike_lod0.glb')).toMatch(
-      /^\/skatercapys\/base-check\/assets\//,
-    );
+  it('combines the newest two numeric gates with main and rebuilds cleanly on rollback', () => {
+    const out = directory();
+    const main = fixture('main', 'fresh');
+    const gates = new Map([['v0.10.11', fixture('m10', 'prior')], ['v0.2.1', fixture('m2', 'prior')]]);
+    const tags = ['v0.0.0', 'v0.2.1', 'v0.10.11', 'v0.10.3', 'v0.1.0', 'preview'];
+    const { builds, bytes } = assemble(main.dir, out, tags, (tag: string) => gates.get(tag)!.dir);
+    expect(builds.map((b: {path: string}) => b.path)).toEqual(['./', 'm2/', 'm10/']);
+    expect(readdirSync(join(out, 'pool'))).toHaveLength(3);
+    for (const [tag, gate] of gates) {
+      const channel = 'm' + tag.split('.')[1];
+      expect(existsSync(join(out, channel, 'pool'))).toBe(false);
+      expect(readFileSync(join(out, channel, 'index.html'), 'utf8')).toContain('data-shared-pool');
+      expect(readFileSync(join(gate.dir, 'index.html'), 'utf8')).not.toContain('data-shared-pool');
+      const path = makeAssetUrl('/game/' + channel, gate.manifest, 'board.svg', true);
+      expect(readFileSync(join(out, path.slice('/game/'.length)), 'utf8')).toBe('prior');
+    }
+    const rollback = assemble(fixture('main', 'prior').dir, out, []);
+    expect(rollback.assets).toBe(2);
+    expect(existsSync(join(out, 'm10'))).toBe(false);
+    expect(existsSync(join(out, main.manifest['board.svg']!))).toBe(false);
+    console.log(`Two gates plus main: ${bytes} bytes, rollback: ${rollback.bytes} bytes`);
   });
 
-  it('ignores a leading slash or ./ in the asset path', () => {
-    expect(makeAssetUrl('/', manifest, '/art/characters/spike_lod0.glb')).toBe(makeAssetUrl('/', manifest, './art/characters/spike_lod0.glb'));
-  });
-
-  it('throws on a file that is not in public/assets/', () => {
-    expect(() => makeAssetUrl('/skatercapys/', manifest, 'art/missing.glb')).toThrow(/Unknown asset/);
+  it('rejects missing, corrupt or unfetched files, including a missing duplicate in a selected gate', () => {
+    const { dir } = fixture('main', 'a');
+    const out = directory();
+    const gate = fixture('m0', 'a');
+    const file = join(gate.dir, gate.manifest['music.mp3']!);
+    const run = () => assemble(dir, out, ['v0.0.0'], () => gate.dir);
+    writeFileSync(file, 'bad');
+    expect(run).toThrow(/digest/);
+    rmSync(file);
+    expect(run).toThrow(/ENOENT/);
+    writeFileSync(join(dir, 'index.html'), 'version https://git-lfs.github.com/spec/v1\n');
+    expect(() => assemble(dir, out, [])).toThrow(/LFS pointer/);
+    expect(() => hashAssets(dir)).toThrow(/LFS pointer/);
   });
 });
