@@ -69,6 +69,9 @@ describe('foundation data', () => {
 
   it('leaves unfinished features off by default', () => {
     checkIds(features.flags);
-    expect(features.flags.filter(flag => flag.enabled).map(flag => flag.id).sort()).toEqual(['bails', 'balance', 'camera', 'grinds', 'input', 'music', 'physics', 'testpark', 'title-screen', 'vert', 'wallrides']);
+    expect(features.flags.filter(flag => flag.enabled).map(flag => flag.id).sort()).toEqual([
+      'assist', 'bails', 'balance', 'camera', 'classic', 'combos', 'gaps', 'grinds', 'hud', 'input',
+      'music', 'physics', 'rebinding', 'specials', 'testpark', 'title-screen', 'tricks', 'vert', 'wallrides',
+    ]);
   });
 });
