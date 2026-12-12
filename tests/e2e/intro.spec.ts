@@ -39,7 +39,10 @@ test('returns to the menu when the movie fails and allows replay', async ({ page
   await expect(page.locator('video')).toHaveCount(0);
 });
 
-test('plays muted, syncs on input, keeps the song through Skip and replays to the end', async ({ page }, info) => {
+test('keeps music continuous through slow video, Skip and replay', async ({ page, isMobile }, info) => {
+  await page.addInitScript(downlink => {
+    Object.defineProperty(navigator, 'connection', { value: { downlink } });
+  }, isMobile ? 2.5 : 10);
   const errors: string[] = [];
   page.on('pageerror', err => errors.push(err.message));
   const sound: string[] = [];
@@ -51,19 +54,41 @@ test('plays muted, syncs on input, keeps the song through Skip and replays to th
   const music = () => audio.evaluate((el: HTMLAudioElement) => el.currentTime);
   await expect(video).toHaveJSProperty('muted', true);
   await expect.poll(time, { timeout: 15_000 }).toBeGreaterThan(1);
+  await expect(video).toHaveJSProperty('videoWidth', isMobile ? 1280 : 1920);
   expect(sound).toEqual([]);
   await page.screenshot({ path: info.outputPath('intro.png') });
   await page.keyboard.press('ArrowRight');
   await expect.poll(async () => Math.abs(await time() - await music()), { timeout: 15_000 }).toBeLessThan(0.25);
+  await audio.evaluate((el: HTMLAudioElement) => {
+    el.addEventListener('seeking', () => { el.dataset.repositioned = 'true'; });
+  });
+  // Simulate a stuck picture while audio is fully buffered. Only the picture may seek on recovery.
+  await video.evaluate((el: HTMLVideoElement) => el.pause());
+  const stalled = await music();
+  await expect.poll(music).toBeGreaterThan(stalled + 0.8);
+  await video.evaluate((el: HTMLVideoElement) => el.play());
+  await expect.poll(async () => Math.abs(await time() - await music()), { timeout: 15_000 }).toBeLessThan(0.25);
+  if (!isMobile) {
+    await video.evaluate((el: HTMLVideoElement) => {
+      el.dispatchEvent(new Event('waiting'));
+      el.dispatchEvent(new Event('waiting'));
+    });
+    await expect(video).toHaveJSProperty('videoWidth', 1280, { timeout: 15_000 });
+    await expect.poll(async () => Math.abs(await time() - await music()), { timeout: 15_000 }).toBeLessThan(0.25);
+  }
   const before = await music();
-  expect(before).toBeGreaterThan(0.5);
+  expect(before).toBeGreaterThan(stalled + 0.8);
+  await expect(audio).not.toHaveAttribute('data-repositioned', 'true');
   await page.keyboard.press('Escape');
   await expect(video).toHaveCount(0);
   await expect.poll(music).toBeGreaterThan(before);
   await page.locator('#replay').click();
   await expect.poll(time, { timeout: 15_000 }).toBeGreaterThan(0.1);
   await expect.poll(async () => Math.abs(await time() - await music())).toBeLessThan(0.25);
-  await video.evaluate((el: HTMLVideoElement) => { el.currentTime = el.duration - 0.8; });
+  // Advance both clocks to exercise the natural end without waiting for the entire cut.
+  await video.evaluate((el: HTMLVideoElement) => {
+    document.querySelector('audio')!.currentTime = el.currentTime = el.duration - 0.8;
+  });
   await expect(page.locator('#replay')).toBeFocused({ timeout: 15_000 });
   await expect(audio).toHaveJSProperty('paused', false);
   expect(errors).toEqual([]);
