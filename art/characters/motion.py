@@ -19,7 +19,7 @@ def offset(pose, bone, xyz=(0, 0, 0), rot=ID):
     pose[bone] = p+V(xyz), rot @ q
 
 
-def action(rig, name, keys, speed=0, only=None):
+def action(rig, name, keys, speed=0, only=None, rotations=False):
     """Store parent-relative channels. Board, accessories and body stay independent."""
     act = bpy.data.actions.new(name)
     act.use_fake_user = True
@@ -39,7 +39,8 @@ def action(rig, name, keys, speed=0, only=None):
             old[bone] = relative
             joint.location = (basis.inverted() @ (p-origin) - (REST[bone]-REST[parent]))/1000
             joint.rotation_quaternion = relative
-            joint.keyframe_insert('location', frame=frame)
+            if not rotations:
+                joint.keyframe_insert('location', frame=frame)
             joint.keyframe_insert('rotation_quaternion', frame=frame)
     rig.animation_data.action = None
 
@@ -148,12 +149,82 @@ def stances(rig):
     action(rig, 'spike.quadruped.pop-up-ollie', up[:3]+[(9, riding(42, 2, 34)), (12, riding(78, -3, 37))])
 
 
+def slide():
+    pose = quadruped()
+    for bone, y in [('Hips', 143), ('Spine', 139), ('Chest', 145), ('Neck', 169), ('Head', 173)]:
+        p, q = pose[bone]
+        pose[bone] = V((p.x, y, 0)), q
+    offset(pose, 'Head', rot=turn(Z, -12) @ turn(Y, -19))
+    for s, side in [(-1, 'L'), (1, 'R')]:
+        reach(pose, side, 'Thigh Shin Foot', [(-165, 140, 97*s), (-303, 109, 129*s),
+              (-431, 84, 169*s)], turn(Z, -15) @ turn(Y, -84))
+        reach(pose, side, 'Arm Forearm Paw', [(105, 132, 133*s), (213, 62, 221*s),
+              (311, 34, 229*s)], turn(Z, 85) @ RIDE.inverted())
+    return pose
+
+
+def falls(rig):
+    flat = slide()
+    for name, roll, pitch, yaw in [('forward-faceplant', 0, -40, 12), ('backward-slam', 9, 65, 60),
+                                    ('side-fall', 54, -4, -15), ('rail-straddle', -31, -17, 25),
+                                    ('water-splash', -48, -27, -36), ('piranha-nibble', 20, 33, -49)]:
+        start = riding(23, 0, 21)
+        spin = turn(X, roll) @ turn(Y, yaw) @ turn(Z, pitch)
+        thrown = riding(55, 0, 62)
+        for k, (p, q) in thrown.items():
+            thrown[k] = REST['Hips']+V((0, 116, 0))+spin @ (p-REST['Hips']), spin @ q
+        down = blend(thrown, flat, .69)
+        action(rig, 'spike.bail.'+name, [(0, start), (4, thrown), (8, down), (11, flat)])
+    impact = flat.copy()
+    offset(impact, 'Head', (0, 11, 0), turn(Y, -8))
+    offset(impact, 'Foot_R', (13, 41, 0), turn(Z, 6))
+    action(rig, 'spike.bail.slide', [(0, flat), (6, impact), (12, flat)], 4)
+    stand = quadruped()
+    recover = stand.copy()
+    for bone in recover:
+        offset(recover, bone, (0, -105, 0))
+    shake = [(0, flat)]
+    for frame, degrees in [(4, -24), (7, 31), (10, -34), (13, 28), (16, -15), (18, 0)]:
+        pose = recover.copy()
+        offset(pose, 'Head', (0, abs(degrees)*.45, 0), turn(X, degrees) @ turn(Y, degrees*.6))
+        offset(pose, 'Chest', rot=turn(X, degrees*.32))
+        shake.append((frame, pose))
+    action(rig, 'spike.recovery.shake-off', shake)
+    hop = blend(recover, stand, .8)
+    for bone in hop:
+        offset(hop, bone, (0, 106, 0))
+    action(rig, 'spike.recovery.remount', [(0, recover), (6, hop), (11, stand), (14, stand)])
+
+
+def gestures(rig):
+    def overlay(name, bone, keys):
+        poses = [(f, {bone: (REST[bone], rotation)}) for f, rotation in keys]
+        action(rig, 'spike.recovery.'+name, poses, rotations=True)
+    overlay('head-flick', 'Head', [(0, ID), (3, turn(Z, -17)), (6, turn(Y, -34) @ turn(Z, 29)),
+                                    (10, turn(Y, 8)), (15, ID)])
+    overlay('idle-hair-swoop', 'Head', [(0, ID), (8, turn(X, 16)), (14, turn(X, -8)), (23, ID)])
+    overlay('ear-flick', 'Ear_R', [(0, ID), (2, turn(X, 29)), (5, turn(X, -10)), (8, ID)])
+    # Retract both corneas behind the brow. The eye highlight shares each lid's skin.
+    blink = {}
+    for frame, depth in [(0, 0), (3, 32), (6, 32), (10, 0)]:
+        blink[frame] = {'Lid_'+side: (REST['Lid_'+side]+V((-depth, 0, -depth*s)), ID)
+                        for s, side in [(-1, 'L'), (1, 'R')]}
+    action(rig, 'spike.recovery.blink', list(blink.items()))
+    ready = riding()
+    action(rig, 'spike.recovery.celebrate', [(0, ready), (7, riding(61)), (15, riding(0, 0, 118)),
+                                             (22, riding(12, -3, 111)), (31, ready)])
+    action(rig, 'spike.recovery.taunt', [(0, ready), (9, riding(13, 18, 50, 26)),
+                                        (17, riding(18, -11, 67, -18)), (29, ready)])
+
+
 def export():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = 30
     rig = armature()
     four_legs(rig)
     stances(rig)
+    falls(rig)
+    gestures(rig)
     out = OUT/'motion.glb'
     bpy.ops.export_scene.gltf(filepath=str(out.absolute()), export_format='GLB',
                               export_yup=True, export_force_sampling=False,

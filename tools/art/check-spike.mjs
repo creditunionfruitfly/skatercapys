@@ -43,6 +43,14 @@ for (const lod of [0, 1]) {
         assert.ok(Math.abs(shoe.y - height) < .01, clip.name + ' ' + bone);
       }
     }
+    if (clip.name.startsWith('spike.bail.') || clip.name.startsWith('spike.recovery.')) {
+      assert.ok(clip.tracks.every(t => !t.name.startsWith('Board.')));
+      if (clip.name.endsWith('.remount')) {
+        mixer.setTime(clip.duration - .001);
+        const hips = scene.getObjectByName('Hips').getWorldPosition(new Vector3());
+        assert.ok(hips.distanceTo(new Vector3(-.178, .378, 0)) < .001);
+      }
+    }
     mixer.stopAllAction();
   }
   console.log('Spike LOD', lod, triangles, 'triangles,', animations.length, 'actions');
