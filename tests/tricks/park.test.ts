@@ -15,10 +15,12 @@ import lines from '../physics/lines-replay.json' with { type: 'json' };
 import transitions from '../physics/transition-replay.json' with { type: 'json' };
 import table from '../../data/tricks.json' with { type: 'json' };
 import { directions, sequences } from './inputs.ts';
+import { loadLevel } from '../../tools/levels/pantanal.ts';
 
 const bytes = readFileSync('public/assets/art/stages/testpark/park.glb');
 const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
 const world = collisionWorld(scene);
+const wetland = collisionWorld(await loadLevel());
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const load = (id: string) => loader.parseAsync(
@@ -28,10 +30,12 @@ const clips = new Set(animations.map(c => c.name));
 const models = await Promise.all([load('spike_lod0'), load('spike_lod1')]);
 
 /** Start at measured fixtures. From tick zero only keyboard input drives contacts and scoring. */
-function park(id: string, family: string, classic: boolean, actor: ReturnType<typeof animateSkater>) {
+function park(id: string, family: string, classic: boolean, actor: ReturnType<typeof animateSkater>, level: typeof world) {
   const input = new Actions();
   const rng = createRng('catalog').fork('simulation');
-  const ride = createRide(world);
+  const ride = createRide(level);
+  const pantanal = level === wetland;
+  const wallZ = pantanal ? -28.6 : -7;
   const {state} = ride;
   if (classic) input.layout = classicKeys;
   const run = createRun({initialMeter: family === 'special' ? 100 : 0});
@@ -53,8 +57,8 @@ function park(id: string, family: string, classic: boolean, actor: ReturnType<ty
     const move = run.active;
     const clip = actor.step(state, controls.held, move);
     if (move?.id === 'wallride' && move.ticks >= 3) {
-      expect(actor.model.position.z).toBeCloseTo(-7 + 0.135, 3);
-      expect(state.position.z).toBeCloseTo(-6.65, 3);
+      expect(actor.model.position.z).toBeCloseTo(wallZ + 0.135, 3);
+      expect(state.position.z).toBeCloseTo(wallZ + 0.35, 3);
     }
     if (move) {
       seen.add(move.id);
@@ -76,7 +80,8 @@ function park(id: string, family: string, classic: boolean, actor: ReturnType<ty
 
   if (family === 'grind' || family === 'lip' || id === 'hot-spring-darkslide') {
     const spec = family === 'lip' ? lines.lip : lines.rail;
-    start(spec.position,spec.speed);
+    const fixture = family === 'lip' ? [27.85,1.8,0] : [1,0,19.2];
+    start(pantanal ? fixture : spec.position,spec.speed);
     if (id === 'boardslide' || id === 'lipslide') state.yaw = Math.PI/2;
     state.backwards = id === 'lipslide';
     if (id === 'hot-spring-darkslide') { frame(grind); sequence(); frame(grind); }
@@ -84,13 +89,13 @@ function park(id: string, family: string, classic: boolean, actor: ReturnType<ty
     coast(12);
     if (family === 'lip') frame(ollie);
   } else if (family === 'manual' || id === 'lily-pad-hop') {
-    start([-16,0,0],5);
+    start([pantanal ? -10 : -16,0,0],5);
     if (family === 'manual') sequence();
     else { frame('ArrowDown'); frame('ArrowUp'); frame(flip); }
     coast(12);
     frame(ollie);
   } else if (family === 'wall') {
-    start(lines.wall.position,lines.wall.speed,true);
+    start(pantanal ? [8,1.2,wallZ+.35] : lines.wall.position,lines.wall.speed,true);
     frame(grind);
     frame(grind);
     if (id === 'wallie') frame(grind,ollie);
@@ -98,7 +103,8 @@ function park(id: string, family: string, classic: boolean, actor: ReturnType<ty
   } else if (family === 'transition') {
     if (id === 'acid-drop') { start([27,1.2,0],10,true); frame(ollie); }
     else {
-      const spec = id === 'revert' ? transitions.quarter : transitions.spine;
+      const ramps = pantanal ? {quarter:{x:26,z:0,speed:10,press:56}, spine:{x:-6.5,z:-25,speed:9,press:14}} : transitions;
+      const spec = id === 'revert' ? ramps.quarter : ramps.spine;
       start([spec.x,0,spec.z],spec.speed);
       coast(spec.press);
       frame(classic && id === 'revert' ? 'KeyE' : ollie);
@@ -147,12 +153,12 @@ function expectedPoints(id: string, family: string, base: number, classic: boole
   return base;
 }
 
-for (const {id,family,basePoints} of table.tricks) {
-  it(`performs and lands ${id} on the physical test park`, () => {
+for (const level of [world, wetland]) for (const {id,family,basePoints} of table.tricks) {
+  it(`performs and lands ${id} on ${level === wetland ? 'Pantanal' : 'the physical test park'}`, () => {
     for (const classic of [false,true]) {
       const [line, repeat] = models.map(({ scene }) => {
         const actor = animateSkater(clone(scene), animations, 'catalog', false);
-        const result = park(id, family, classic, actor);
+        const result = park(id, family, classic, actor, level);
         const chain = actor.model.getObjectByName('Chain_Sim') as InstancedMesh;
         expect(chain.instanceMatrix.array.every(Number.isFinite)).toBe(true);
         actor.dispose();

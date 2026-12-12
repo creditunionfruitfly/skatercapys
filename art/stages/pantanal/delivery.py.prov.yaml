@@ -1,0 +1,5 @@
+source: 'GLB postprocess. One shared embedded copy of each diffuse plate and UV1 irradiance.'
+tool: Python 3, Blender 5.3.1 and Pillow
+date: 2026-12-12
+license: original
+author_role: environment
