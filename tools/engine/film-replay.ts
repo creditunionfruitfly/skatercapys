@@ -1,18 +1,23 @@
 import film from '../../art/films/testpark.json' with { type: 'json' };
+import pantanal from '../../art/films/pantanal.json' with { type: 'json' };
+import { createSession } from '../../src/stages/session.ts';
+import { settings } from '../../src/input/layouts.ts';
 import { createRng } from '../../src/core/rng.ts';
 import { createRide } from '../../src/physics/ride.ts';
 import type { World } from '../../src/physics/world.ts';
 import { createRun } from '../../src/tricks/run.ts';
 
-export { film };
+export { film, pantanal };
 export type Shot = typeof film.shots[number];
 
 /** Each take is an independent 60 Hz run. Warm-up advances both rig and physics before the first exposure. */
 export function replayShot(world: World, shot: Shot) {
-  const ride = createRide(world);
+  const session = world.water && createSession(world, 'pantanal', settings(new URLSearchParams()),
+    pantanal.seed, true, shot.meter);
+  const ride = session?.ride ?? createRide(world);
   const streams = createRng(film.seed);
   const rng = streams.fork('simulation');
-  const run = createRun({ initialMeter: shot.meter });
+  const run = session?.run ?? createRun({ initialMeter: shot.meter });
   const s = ride.state;
   s.position.fromArray(shot.spawn);
   s.yaw = shot.yaw;
@@ -28,9 +33,12 @@ export function replayShot(world: World, shot: Shot) {
     const held = inputs[t++];
     if (held === undefined) throw new RangeError(`End of shot: ${shot.name}`);
     const frame = { held, pressed: held & ~previous, released: previous & ~held };
-    ride.step(frame, rng);
-    run.step(frame, s);
-    s.boosted = run.score.boosted;
+    if (session) session.step(frame);
+    else {
+      ride.step(frame, rng);
+      run.step(frame, s);
+      s.boosted = run.score.boosted;
+    }
     return frame;
   }
   return { ride, run, tick, length: inputs.length, frames };

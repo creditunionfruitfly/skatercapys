@@ -16,6 +16,8 @@ Run `npm run check` to verify exact repeats, the 1,487 camera rays, all featured
 
 ## Capture
 
+These commands describe the historical test park revision. See [Pantanal Halfpipe](pantanal.md) for the current capture tools and release files.
+
 Use a clean checkout of this cut with Git LFS runtime files present, the lockfile dependencies installed, Playwright Chromium and FFmpeg with libx264. Use a new destination for each encode. The server listens on local port 4782 and stops when capture ends.
 
 ```sh

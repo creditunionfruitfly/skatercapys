@@ -1,6 +1,6 @@
-source: public/assets/art/films/intro.mp4 from the original test park gameplay capture
-tool: FFmpeg libx264, see art/films/testpark.md
+source: public/assets/art/films/intro.mp4 from the original Pantanal Halfpipe gameplay capture
+tool: FFmpeg libx264, see art/films/pantanal.md
 date: 2026-12-12
 license: original
 author_role: engine
-notes: Silent 1280x720 bandwidth fallback with the same 1487 frames at 30 fps. Track 01 streams separately.
+notes: Silent 1280x720 streaming fallback with the same 1581 frames at 30 fps. Track 01 streams separately.
