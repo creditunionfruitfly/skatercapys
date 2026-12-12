@@ -40,3 +40,17 @@ Substitute the local Python interpreters for `python-bpy` and `python-pillow`. T
 | halfpipe | A three-metre transition at either end of the main wooden bowl | Practice |
 
 The two 55 cm tables on the west loop provide a low-speed alternative. Free Skate hides the letter and golden fruit roots. See [the replay tests](../../../tests/physics/pantanal.test.ts) for deterministic routes over the exported geometry.
+
+## Production checks
+
+The final stage GLB is 10,353,984 bytes. Its 99,204 visible triangles, 2,412 collision triangles and single 2048² lightmap fit the stage limits. The collision kit includes a 3 m halfpipe, two 2 m metal quarters, a paired 1 m spine and the 55 cm practice banks. The cut at the dock is 3 m across. The gap through the reeds is 2.5 m across. The caiman carries the rider at 8 m/s, dipping to the water visually while the simulation remains on its authored line.
+
+[Full circuit tests](../../../tests/physics/circuits.test.ts) drive keyboard input from the default four-legged start using both Smart and Classic. Each lap finishes rolling upright in the original direction within 12 cm of the roll-in. No test teleports, assigns speed or skips a turn.
+
+| Lap | Ticks at 60 Hz | Required course features |
+| --- | ---: | --- |
+| Beginner | 392 | Ride onto the north practice table, roll off and round the packing area |
+| Technical | 1,200 | Complete Warehouse Transfer and grind the shed rail |
+| Wetlands | 1,729 | Clear The Marshmallow Hop, Dock Skip and Over the Reeds and return by the west bridge |
+
+The Engine production preview measured 300 animation-frame intervals across push, pop-up, taxi and landing on Apple M5 Metal. Low rendered a 1366 × 768 view at 1161 × 652 internally. The sample averaged 60.00 fps, with 16.7 ms p95 and 16.8 ms p99. The representative frame used 35 draw calls and 103,024 triangles including Spike and postprocessing. First play transferred 15,855,836 bytes excluding music. This measurement covers the tested device and route.
