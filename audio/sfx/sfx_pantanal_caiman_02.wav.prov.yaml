@@ -1,0 +1,7 @@
+source: "Original mix using audio/sfx/sources/caiman.wav"
+tool: "tools/audio/render.py"
+date: "2026-12-12"
+license: "elevenlabs-paid"
+author_role: "sound"
+settings: "48000 Hz PCM16, measured offline with FFmpeg EBU R128"
+notes: "Seeded by filename. Detailed measurements and dependencies in audio/sfx/analysis.json."
