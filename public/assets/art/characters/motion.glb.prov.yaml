@@ -1,0 +1,6 @@
+source: art/characters/spike.py, stance.py, rig.py and motion.py based on the owner's Spike concept
+tool: Blender 5.3.1 Python API
+date: 2026-12-12
+license: original
+author_role: character
+notes: Original motion export with the shared armature from art/characters/rig/skeleton.json.
