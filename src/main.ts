@@ -26,8 +26,8 @@ if (params.get('stage') === 'testpark') {
 } else {
   park.remove();
   const { mountTitle } = await import('./ui/title.ts');
-  mountTitle(params);
-  body.dataset.ready = 'true';
+  mountTitle(params, park);
+  body.dataset.ready ??= 'true';
 }
 
 /** Proves version.json resolves under the base path. */
