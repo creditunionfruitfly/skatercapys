@@ -17,6 +17,9 @@ export function chaseCamera(world: World, state: RideState) {
     const distance = rules.chaseDistance;
     desired.set(p.x - distance * x, p.y + rules.chaseHeight, p.z - distance * z);
     if (state.mode === 'vert') desired.y -= 1;
+    if (state.mode === 'grind') {
+      desired.set(p.x - x * 2.8 - z * 2, p.y + 1.1, p.z - z * 2.8 + x * 2);
+    }
     if (state.mode === 'bail' && state.bailTicks <= 24) desired.copy(eye);
     lastTarget.copy(target);
     target.set(p.x + 2 * x, p.y + 0.3, p.z + 2 * z);

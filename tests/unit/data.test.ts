@@ -69,6 +69,6 @@ describe('foundation data', () => {
 
   it('leaves unfinished features off by default', () => {
     checkIds(features.flags);
-    expect(features.flags.filter(flag => flag.enabled).map(flag => flag.id).sort()).toEqual(['bails', 'camera', 'input', 'music', 'physics', 'testpark', 'title-screen', 'vert']);
+    expect(features.flags.filter(flag => flag.enabled).map(flag => flag.id).sort()).toEqual(['bails', 'balance', 'camera', 'grinds', 'input', 'music', 'physics', 'testpark', 'title-screen', 'vert', 'wallrides']);
   });
 });
