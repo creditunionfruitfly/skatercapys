@@ -17,7 +17,7 @@ export function createRide(world: World, assisted = false) {
     position, velocity, yaw: world.yaw, upright: false, grounded: true, pushes: 0,
     charge: 0, spin: 0, idle: 0, backwards: false, nollie: false, boosted: false,
     mode: 'grounded' as 'grounded' | 'air' | 'vert' | 'bail' | 'manual' | 'grind' | 'lip' | 'wallride',
-    rail: '', approach: 0, balance: 0, noseManual: false, wallie: false, wallSide: 0,
+    rail: '', approach: 0, balance: 0, noseManual: false, wallie: false, wallSide: 0, wallContact: new Vector3(),
     recoveryPhase: 'none' as 'none' | 'fall' | 'slide' | 'shake' | 'remount',
     bailTicks: 0, recoveryTick: 0, boardPosition: position.clone(), boardAngle: 0,
     reverted: false, transfer: false, acidDrop: false, flick: false,

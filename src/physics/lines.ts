@@ -67,6 +67,8 @@ export function skateLines(world: World, s: RideState) {
       if (degrees < rules.wallrideMinAngle || degrees > rules.wallrideMaxAngle) continue;
       wallNormal.copy(hit.face.normal);
       if (wallNormal.dot(ray.direction) > 0) wallNormal.negate();
+      // Surface displacement for the visual rig. The collision capsule keeps its clearance.
+      s.wallContact.copy(wallNormal).multiplyScalar(wallNormal.dot(ray.direction) * hit.distance);
       s.wallSide = side;
       return true;
     }

@@ -17,19 +17,17 @@ import { runHud } from '../ui/run-hud.ts';
 import { assetUrl } from '../core/assets.ts';
 import { runPark } from '../input/controls.ts';
 import { createRide } from '../physics/ride.ts';
+import { loadSkater } from '../skater/player.ts';
 import { chaseCamera } from './chase.ts';
 import { collisionWorld } from '../physics/world.ts';
 
 export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchParams) {
   const loader = new GLTFLoader();
-  const [level, capsule] = await Promise.all(['art/stages/testpark/park.glb', 'art/characters/capsule.glb']
-    .map(path => loader.loadAsync(assetUrl(path))));
-  const park = level!.scene;
-  const skater = capsule!.scene;
-  const low = skater.getObjectByName('Quadruped')!;
-  const high = skater.getObjectByName('Biped')!;
-  const board = skater.getObjectByName('Board')!;
-  const rest = board.position.clone(), orientation = board.quaternion.clone();
+  const [level, actor] = await Promise.all([
+    loader.loadAsync(assetUrl('art/stages/testpark/park.glb')), loadSkater(params),
+  ]);
+  const park = level.scene;
+  const skater = actor.model;
   const world = collisionWorld(park);
   const requested = params.get('flags')?.split(',') ?? [];
   const enabled = flags.flags.some(f => f.id === 'tricks' && f.enabled) ||
@@ -71,8 +69,9 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
   resize();
   window.addEventListener('resize', resize);
 
-  const previous = state.position.clone();
-  let angle = state.yaw;
+  const previous = state.position.clone(), current = previous.clone();
+  canvas.dataset.clip = actor.step(state, 0);
+  const rotation = skater.quaternion.clone(), prior = rotation.clone();
   const chase = chaseCamera(world, state);
   const stop = runPark(params, {
     step(frame, _tick, streams) {
@@ -82,37 +81,26 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
         state.assisted = options.assisted;
         run.tapThreshold = options.tapTicks;
       }
-      previous.copy(state.position);
-      angle = state.yaw;
+      previous.copy(current);
+      prior.copy(rotation);
       ride.step(frame, streams.simulation);
       if (enabled) {
         run.step(frame, state);
         state.boosted = run.score.boosted;
         hud?.draw(state);
       }
+      const clip = actor.step(state, frame.held, enabled ? run.active : undefined);
+      if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
+      current.copy(skater.position);
+      rotation.copy(skater.quaternion);
+      // A lip return can reverse the reference frame in one tick. Avoid an extra half spin.
+      if (state.grounded && rotation.angleTo(prior) > Math.PI / 2) prior.copy(rotation);
       chase.step();
       canvas.dataset.motion = state.grounded ? state.speed > 0 ? 'rolling' : 'idle' : 'air';
     },
     render(alpha) {
-      const yaw = angle + (state.yaw - angle) * alpha;
-      const p = skater.position.lerpVectors(previous, state.position, alpha);
-      skater.rotation.set(0, -yaw - (state.grounded ? 0 : state.spin * Math.PI / 180)
-        - (state.backwards ? Math.PI : 0), state.backwards ? -state.pitch : state.pitch, 'YXZ');
-      skater.scale.y = 1 - state.charge * 0.16;
-      if (state.mode === 'manual') skater.rotation.z += state.noseManual ? -0.16 : 0.16;
-      if (state.mode === 'grind') skater.rotation.x += state.balance * 0.3;
-      if (state.mode === 'wallride') skater.rotation.x += state.wallSide * 1.2;
-      low.visible = !state.upright;
-      high.visible = state.upright;
-      if (state.mode === 'bail') {
-        if (board.parent !== scene) scene.add(board);
-        board.position.copy(state.boardPosition);
-        board.rotation.set(state.boardAngle, -yaw, 0);
-      } else if (board.parent === scene) {
-        skater.add(board);
-        board.position.copy(rest);
-        board.quaternion.copy(orientation);
-      }
+      const p = skater.position.lerpVectors(previous, current, alpha);
+      skater.quaternion.slerpQuaternions(prior, rotation, alpha);
       shadow.position.copy(p);
       shadow.position.y = (state.grounded ? p.y : 0) + 0.016;
       shadow.rotation.copy(skater.rotation);
@@ -132,6 +120,7 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
   return () => {
     hud?.dispose();
     stop?.();
+    actor.dispose();
     window.removeEventListener('resize', resize);
     scene.traverse(node => {
       if (!(node instanceof Mesh)) return;
