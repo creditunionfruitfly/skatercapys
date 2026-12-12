@@ -1,0 +1,118 @@
+import { readFileSync } from 'node:fs';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { expect, it } from 'vitest';
+import { Actions } from '../../src/input/actions.ts';
+import { classicKeys } from '../../src/input/layouts.ts';
+import { createRun } from '../../src/tricks/run.ts';
+import { createRide } from '../../src/physics/ride.ts';
+import { collisionWorld } from '../../src/physics/world.ts';
+import { createRng } from '../../src/core/rng.ts';
+import lines from '../physics/lines-replay.json' with { type: 'json' };
+import transitions from '../physics/transition-replay.json' with { type: 'json' };
+import table from '../../data/tricks.json' with { type: 'json' };
+import { directions, sequences } from './inputs.ts';
+
+const bytes = readFileSync('public/assets/art/stages/testpark/park.glb');
+const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
+const world = collisionWorld(scene);
+
+/** Start at measured fixtures. From tick zero only keyboard input drives contacts and scoring. */
+function park(id: string, family: string, classic: boolean) {
+  const input = new Actions();
+  const rng = createRng('catalog').fork('simulation');
+  const ride = createRide(world);
+  const {state} = ride;
+  if (classic) input.layout = classicKeys;
+  const run = createRun({initialMeter: family === 'special' ? 100 : 0});
+  const grab = classic ? 'KeyK' : 'KeyW';
+  const flip = classic ? 'KeyJ' : 'KeyW';
+  const grind = classic ? 'KeyL' : 'KeyW';
+  const ollie = classic ? 'Space' : 'KeyS';
+  const dir = [...(sequences[id.replace(/^(double|triple)-/, '')] ?? '')].map(k => directions[k]!);
+  let tick = 0;
+  const seen = new Set<string>();
+  const previous = new Set<string>();
+  function frame(...keys: string[]) {
+    for (const key of previous) if (!keys.includes(key)) { input.key(key, false); previous.delete(key); }
+    for (const key of keys) if (!previous.has(key)) { input.key(key, true); previous.add(key); }
+    const controls = input.read(tick++);
+    ride.step(controls,rng);
+    run.step(controls,state);
+    state.boosted = run.score.boosted;
+    if (run.active) seen.add(run.active.id);
+  }
+  function coast(n: number) { for (let i = 0; i < n; ++i) frame(); }
+  function sequence() {
+    for (const key of dir) { frame(key); frame(); }
+  }
+  function start(position: number[], speed: number, airborne = false) {
+    state.position.fromArray(position);
+    state.velocity.x = state.speed = speed;
+    state.upright = true;
+    if (airborne) { state.mode = 'air'; state.grounded = false; }
+  }
+
+  if (family === 'grind' || family === 'lip' || id === 'hot-spring-darkslide') {
+    const spec = family === 'lip' ? lines.lip : lines.rail;
+    start(spec.position,spec.speed);
+    if (id === 'boardslide' || id === 'lipslide') state.yaw = Math.PI/2;
+    state.backwards = id === 'lipslide';
+    if (id === 'hot-spring-darkslide') { frame(grind); sequence(); frame(grind); }
+    else frame(grind,...dir);
+    coast(12);
+    if (family === 'lip') frame(ollie);
+  } else if (family === 'manual' || id === 'lily-pad-hop') {
+    start([-16,0,0],5);
+    if (family === 'manual') sequence();
+    else { frame('ArrowDown'); frame('ArrowUp'); frame(flip); }
+    coast(12);
+    frame(ollie);
+  } else if (family === 'wall') {
+    start(lines.wall.position,lines.wall.speed,true);
+    frame(grind);
+    frame(grind);
+    if (id === 'wallie') frame(grind,ollie);
+  } else if (family === 'transition') {
+    if (id === 'acid-drop') { start([27,1.2,0],10,true); frame(ollie); }
+    else {
+      const spec = id === 'revert' ? transitions.quarter : transitions.spine;
+      start([spec.x,0,spec.z],spec.speed);
+      coast(spec.press);
+      frame(classic && id === 'revert' ? 'KeyE' : ollie);
+    }
+  } else {
+    frame(ollie);
+    frame();
+    if (family === 'grab') {
+      for (let i = 0; i < 22; i++) frame(grab,...dir);
+    } else if (family === 'flip') {
+      const count = id.startsWith('double-') ? 2 : id.startsWith('triple-') ? 3 : 1;
+      for (let i = 0; i < count; i++) { frame(flip,...dir); frame(); }
+    } else { sequence(); frame(id === 'yuzu-900' ? grab : flip); }
+  }
+  coast(135);
+  return { points:run.score.points, seen:[...seen], position:state.position.toArray() };
+}
+
+// These fixture durations start counting on the first locked or held tick.
+function expectedPoints(id: string, family: string, base: number, classic: boolean) {
+  if (id === 'wallie') return (200 + base) * 2;
+  if (id === 'hot-spring-darkslide') return (100 + Math.floor(5 * 50 / 60) + base) * 2;
+  if (id === 'lily-pad-hop') return (50 + base) * 2;
+  if (family === 'grab') return base + Math.floor((classic ? 22 : 7) * 100 / 60);
+  if (family === 'grind') return base + Math.floor(99 * 50 / 60);
+  if (family === 'lip') return base + Math.floor(13 * 75 / 60);
+  if (family === 'manual') return base + Math.floor(15 * 50 / 60);
+  return base;
+}
+
+for (const {id,family,basePoints} of table.tricks) {
+  it(`performs and lands ${id} on the physical test park`, () => {
+    for (const classic of [false,true]) {
+      const line = park(id,family,classic);
+      expect(line.seen).toContain(id);
+      expect(line.points).toBe(expectedPoints(id,family,basePoints,classic));
+      expect(park(id,family,classic)).toEqual(line);
+    }
+  });
+}

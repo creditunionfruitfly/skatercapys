@@ -60,3 +60,12 @@ it('gives buffered rail contact priority over the initial Smart tap', () => {
   }
   expect(run.score.combo.map(x => x.id)).toEqual(['50-50']);
 });
+
+it('counts each spin threshold once when the player reverses rotation', () => {
+  const run = createRun();
+  const empty = {pressed:0, released:0, held:0};
+  run.step({...empty, pressed:button.flip, released:button.flip},motion);
+  for (const spin of [180,168,180,192,360]) run.step(empty, {...motion,spin});
+  run.step(empty, {...motion,mode:'grounded'});
+  expect(run.score.points).toBe(300);
+});

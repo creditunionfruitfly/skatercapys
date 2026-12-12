@@ -77,7 +77,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
   let clock = 0, linkUntil = 0, index = -1, spin = 0;
   let first = 0, last = 0, arrowTick = -100;
   let heldSince = -1, direction = 0, taps = 0, tapped = '', tapTick = -100;
-  let transitions = 0, graceUntil = 0;
+  let transitions = 0, graceUntil = initialMeter === 100 ? 9 : 0;
   let pending = '', resolveAt = 0, replace = false;
 
   function flush() {
@@ -176,7 +176,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
     const holding = mode === 'grind' || mode === 'lip' || mode === 'manual' ||
       !!(airborne && active?.phase !== 'exit' && (held & (trick | grab)) && tricks.get(active?.id ?? '')?.family === 'grab');
     score = extend(score, index, holding, Math.max(0, turns - spin));
-    spin = airborne && index >= 0 ? turns : 0;
+    spin = airborne && index >= 0 ? Math.max(spin, turns) : 0;
     if (m.position) crossings(m.position, score.combo.length > 0);
     if (mode === 'grounded' && clock > linkUntil) {
       if (m.position && score.combo.length) crossings(m.position, false);
@@ -184,7 +184,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
         score = bank(score);
         graceUntil = clock + 9;
       } else if (clock > graceUntil && !(held & b.ollie)) score = idle(score);
-      active = undefined;
+      if (active?.id !== 'acid-drop') active = undefined;
       index = -1;
     }
   }
