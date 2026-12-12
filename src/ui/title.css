@@ -142,3 +142,21 @@ dialog td:not(:first-child) { text-align: center; font-weight: bold; }
   #title nav { animation-delay: .12s; }
   .playing .record { animation: spin 4s linear infinite; }
 }
+#intro { position: fixed; inset: 0; background: black; }
+#intro video { width: 100%; height: 100%; object-fit: contain; }
+#intro button {
+  position: absolute;
+  bottom: max(5vmin, env(safe-area-inset-bottom));
+  right: max(5vmin, env(safe-area-inset-right));
+  border: 2px solid var(--paper);
+  background: #111e;
+  color: var(--paper);
+  font: italic 900 clamp(18px, 3vmin, 32px) var(--display);
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  padding: .55em 1.5em;
+  cursor: pointer;
+}
+#intro button:hover { background: var(--red); }
+#title nav:has(#replay) img { max-height: 22vmin; }
+#title #replay { transform: rotate(-2deg); }

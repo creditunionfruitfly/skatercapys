@@ -1,0 +1,6 @@
+{
+  "rail": {"position":[-10,0,4.1],"speed":4,"frames":120},
+  "lateRail": {"position":[-12.6,0,4.1],"speed":4,"frames":9},
+  "lip": {"position":[28.85,2.5,0],"speed":4},
+  "wall": {"position":[-9,1.2,-6.65],"speed":6}
+}
