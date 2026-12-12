@@ -27,7 +27,10 @@ test('boots the test park with no console errors', async ({ page }, testInfo) =>
   });
   page.on('pageerror', (error) => problems.push(String(error)));
 
-  await page.goto('./?stage=testpark');
+  const media: string[] = [];
+  page.on('request', request => { if (/\.(mp3|mp4|svg)(\?|$)/.test(request.url())) media.push(request.url()); });
+  const suffix = testInfo.project.name === 'desktop' ? '&flags=debug-hud' : '';
+  await page.goto('./?stage=testpark' + suffix);
   await expect(page).toHaveTitle('Sk8r Capys');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await expect(page.locator('body')).toHaveAttribute('data-live-version', /^(ok|newer)$/);
@@ -35,6 +38,9 @@ test('boots the test park with no console errors', async ({ page }, testInfo) =>
 
   await page.screenshot({ path: testInfo.outputPath('testpark.png') });
   expect(problems).toEqual([]);
+  expect(media).toEqual([]);
+  await expect(page.locator('#title')).toHaveCount(0);
+  expect(page.url()).toContain('?stage=testpark' + suffix);
 });
 
 test.describe('site files', () => {
@@ -52,4 +58,68 @@ test.describe('site files', () => {
     const response = await request.get(new URL('no-such-stage/', baseURL).href);
     expect(response.status()).toBe(404);
   });
+});
+
+test('opens a silent title, then streams Track 01 and remembers manual pause', async ({ page }, info) => {
+  const issues: string[] = [];
+  page.on('pageerror', error => issues.push(error.message));
+  page.on('console', msg => { if (msg.type() === 'error') issues.push(msg.text()); });
+  const media: string[] = [];
+  page.on('request', req => { if (/\.(mp3|mp4)(\?|$)/.test(req.url())) media.push(req.url()); });
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Sk8r Capys' })).toBeVisible();
+  await expect(page.locator('#park, video, [href*="testpark"]')).toHaveCount(0);
+  await expect(page.locator('nav button')).toHaveText(['Controls', 'Credits']);
+  await expect(page.locator('#player')).toContainText('Capy Levine');
+  await page.screenshot({ path: info.outputPath('title.png'), animations: 'disabled' });
+  expect(media).toEqual([]);
+  await page.getByRole('button', { name: 'Controls' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Ollie');
+  await expect.poll(() => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+  expect(media[0]).toMatch(/\.mp3/);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Pause music' }).click();
+  await page.getByRole('button', { name: 'Mute' }).click();
+  await page.getByRole('button', { name: 'Unmute' }).click();
+  await page.getByRole('slider').press('ArrowLeft');
+  await expect(page.getByRole('slider')).toHaveValue('60');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toContainText('Music by');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('audio')).toHaveJSProperty('paused', true);
+  await page.getByRole('button', { name: 'Play music' }).click();
+  await expect(page.locator('audio')).toHaveJSProperty('paused', false);
+  expect(issues).toEqual([]);
+});
+
+test('allows retry after a failed music request', async ({ page }) => {
+  await page.route(/\.mp3(\?|$)/, route => route.abort(), { times: 1 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Play music' }).click();
+  await expect(page.getByRole('status')).toContainText('Track unavailable');
+  await page.getByRole('button', { name: 'Play music' }).click();
+  await expect.poll(() => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+  await expect(page.getByRole('status')).toBeEmpty();
+});
+
+test('navigates in Portuguese by gamepad with motion reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [{
+      mapping: 'standard', axes: [0, 0],
+      buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: document.body?.dataset.key === String(i) })),
+    }] });
+  });
+  await page.goto('./?lang=pt-BR');
+  await expect(page.locator('#controls')).toHaveText('Controles');
+  const key = (index: number) => page.evaluate(i => { document.body.dataset.key = String(i); }, index);
+  await key(13);
+  await expect(page.locator('#controls')).toBeFocused();
+  await key(0);
+  await expect(page.getByRole('dialog')).toContainText('Remar');
+  await key(1);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#2B211D" />
+    <meta name="theme-color" content="#121212" />
     <title>Sk8r Capys</title>
     <link
       rel="icon"
@@ -22,10 +22,11 @@
       body {
         margin: 0;
         overflow: hidden;
-        background: var(--shoe);
+        background: #111;
         color: var(--hair);
         font: 16px/1.4 system-ui, sans-serif;
       }
+      #park { background: var(--shoe); }
       #view {
         display: block;
         width: 100vw;
@@ -45,13 +46,13 @@
         border-bottom: 0.13em solid var(--wheel);
         font-size: clamp(24px, 5vmin, 48px);
       }
-      h1 {
+      #hud h1 {
         margin: 0;
         font: 1000 1em/1 system-ui, sans-serif;
         text-transform: uppercase;
         letter-spacing: -0.06em;
       }
-      h1 span { color: var(--fur); }
+      #hud h1 span { color: var(--fur); }
       #hud p {
         margin: 0.5em 0 0;
         color: var(--chain);
@@ -76,15 +77,17 @@
     </style>
   </head>
   <body>
-    <canvas id="view" aria-label="Test park preview with a single quarter-pipe"></canvas>
-    <header id="hud">
-      <h1>Sk8r <span>Capys</span></h1>
-      <p>Test park preview</p>
-    </header>
-    <span id="build-stamp"></span>
-    <div id="unsupported" hidden>
-      <p>Sk8r Capys needs WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari.</p>
-    </div>
+    <main id="park" hidden>
+      <canvas id="view" aria-label="Test park preview with a single quarter-pipe"></canvas>
+      <header id="hud">
+        <h1>Sk8r <span>Capys</span></h1>
+        <p>Test park preview</p>
+      </header>
+      <span id="build-stamp"></span>
+      <div id="unsupported" hidden>
+        <p>Sk8r Capys needs WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari.</p>
+      </div>
+    </main>
     <noscript>Sk8r Capys needs JavaScript.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
