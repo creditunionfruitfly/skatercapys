@@ -1,14 +1,8 @@
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
 import { formatStamp, isNewerBuild, parseBuildInfo } from './core/build-info.ts';
-import { mountPlaceholderPark } from './stages/placeholder-park.ts';
-
-// S00-2 adds the fixed-step loop, input and debug HUD.
-
 const body = document.body;
-
-const stamp = document.querySelector<HTMLElement>('#build-stamp');
-if (stamp) stamp.textContent = formatStamp(buildInfo);
+const params = new URLSearchParams(location.search);
 
 function supportsWebGL2(): boolean {
   try {
@@ -18,14 +12,24 @@ function supportsWebGL2(): boolean {
   }
 }
 
-const canvas = document.querySelector<HTMLCanvasElement>('#view');
-if (canvas && supportsWebGL2()) {
-  mountPlaceholderPark(canvas, () => {
-    body.dataset.ready = 'true';
-  });
+const park = document.querySelector<HTMLElement>('#park')!;
+if (params.get('stage') === 'testpark') {
+  park.hidden = false;
+  park.querySelector('#build-stamp')!.textContent = formatStamp(buildInfo);
+  if (supportsWebGL2()) {
+    const { mountPlaceholderPark } = await import('./stages/placeholder-park.ts');
+    mountPlaceholderPark(park.querySelector('canvas')!, () => {
+      body.dataset.ready = 'true';
+    });
+  } else {
+    park.querySelector('#unsupported')!.removeAttribute('hidden');
+    body.dataset.ready = 'unsupported';
+  }
 } else {
-  document.querySelector<HTMLElement>('#unsupported')?.removeAttribute('hidden');
-  body.dataset.ready = 'unsupported';
+  park.remove();
+  const { mountTitle } = await import('./ui/title.ts');
+  mountTitle(params);
+  body.dataset.ready = 'true';
 }
 
 /** Proves version.json resolves under the base path. */
