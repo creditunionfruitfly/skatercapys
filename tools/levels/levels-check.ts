@@ -1,5 +1,5 @@
-// S00-1 checks dossiers only. Stage geometry and budget checks follow the export work.
 import { existsSync, readdirSync, statSync } from 'node:fs';
+import { checkPark } from './testpark.ts';
 import { extname, parse, relative, sep } from 'node:path';
 import { ASSET_EXTENSIONS } from '../provenance/sidecar.ts';
 
@@ -22,3 +22,5 @@ for (const stage of stages) {
   }
 }
 if (!process.exitCode) console.log(`Stage dossiers OK (${stages.size} stages with art).`);
+
+if (stages.has('testpark')) await checkPark('public/assets/art/stages/testpark/park.glb');
