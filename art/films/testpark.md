@@ -31,3 +31,13 @@ ffmpeg -hide_banner -i /tmp/skater-intro.mp4 -f null -
 Proof mode saves the first, middle and last frame of each take at 640 × 360. The full run renders at 1920 × 1080 with shadows and streams frames to the encoder. Review the entire edit, including the wheel and shoe close-ups, both specials and the final head flick. Rendering on different GPUs can change pixels while preserving the inputs and camera positions.
 
 Publish the reviewed MP4 as `public/assets/art/films/intro.mp4` with its provenance sidecar. The build writes a new content hash to the shared manifest. Never mux the song into this file. Verify Skip before playback, music continuity and the separate park route on both base paths before release. Follow [the replacement brief](../../docs/tasks/P5-film.md) for Stage 1.
+
+## Slow connections
+
+Keep the 1080p master. Generate a second silent rendition from that exact file for data saver, connections below 4 Mbps and repeated buffering. The playback position carries across the switch. Both renditions follow the uninterrupted Track 01 stream. Release both together whenever the edit changes, including the P5 replacement.
+
+```sh
+ffmpeg -n -i public/assets/art/films/intro.mp4 -map 0:v:0 -an -vf scale=1280:720:flags=lanczos -c:v libx264 -preset slow -crf 23 -maxrate 1050k -bufsize 1200k -g 30 -pix_fmt yuv420p -movflags +faststart public/assets/art/films/intro-720p.mp4
+```
+
+Run `npm run check` to compare the sample counts and durations with the original timeline. Update both provenance sidecars.

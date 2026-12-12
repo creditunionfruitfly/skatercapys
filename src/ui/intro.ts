@@ -4,10 +4,12 @@ import { assetUrl } from '../core/assets.ts';
 import type { createMusic } from '../audio/music.ts';
 
 const film = 'art/films/intro.mp4';
+const smaller = 'art/films/intro-720p.mp4';
+type Connection = { saveData?: boolean; downlink?: number };
 export const hasIntro = flags.flags.some(flag => flag.id === 'intro-movie' && flag.enabled)
   && Object.hasOwn(manifest, film);
 
-/** The muted video is the clock. The same streaming audio element continues on the title. */
+/** The song sets the pace once unlocked and keeps playing into the title. */
 export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusic>, label: string, replay = false) {
   if (!hasIntro || (!replay && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   const screen = document.createElement('section');
@@ -24,12 +26,27 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
   const { audio } = music;
   const listeners = new AbortController();
   const { signal } = listeners;
-  let timer = 0;
+  let timer = 0, stalls = 0;
+  const connection = (navigator as Navigator & { connection?: Connection }).connection;
+  // The full cut needs about 3.33 Mbps plus the song and some headroom.
+  const hasSmaller = Object.hasOwn(manifest, smaller);
+  let compact = hasSmaller && (connection?.saveData || (connection?.downlink ?? Infinity) < 4);
+
+  function start(at = 0) {
+    video.src = assetUrl(compact ? smaller : film);
+    if (at > 0) video.currentTime = at;
+    void video.play().catch(finish);
+  }
+
+  // Cue the song once, before it is audible. Never restart it to compensate for a slow frame.
+  function cue() {
+    if (music.playing && video.currentTime > 0.05) audio.currentTime = video.currentTime;
+  }
 
   function finish() {
     if (signal.aborted) return;
     // Preserve the playhead even when Skip was the first gesture and metadata is still loading.
-    if (music.playing && !audio.readyState && video.currentTime) audio.currentTime = video.currentTime;
+    if (!audio.readyState) cue();
     listeners.abort();
     clearTimeout(timer);
     video.pause();
@@ -41,8 +58,17 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
   }
 
   function sync() {
-    if (signal.aborted || !music.playing || !audio.readyState || audio.seeking) return;
-    if (Math.abs(video.currentTime - audio.currentTime) > 0.18) audio.currentTime = video.currentTime;
+    if (!music.playing || audio.seeking || audio.readyState < 3 || video.seeking || video.paused) return;
+    const time = audio.currentTime;
+    if (Math.abs(video.currentTime - time) < 0.25 || time >= video.duration) return;
+    // Seeking beyond the buffered range would cancel useful downloads and cause more stalls.
+    const ranges = video.buffered;
+    for (let i = 0; i < ranges.length; ++i) {
+      if (ranges.start(i) <= time && ranges.end(i) >= Math.min(time + 0.35, video.duration)) {
+        video.currentTime = time;
+        break;
+      }
+    }
   }
 
   function progress() {
@@ -51,9 +77,16 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
     sync();
   }
 
+  // Some browsers give no connection hint. Switch at most once, at the same point in the edit.
+  video.addEventListener('waiting', () => {
+    if (compact || !hasSmaller || video.seeking || video.currentTime < 0.1 || ++stalls < 2) return;
+    compact = true;
+    start(music.playing && audio.readyState >= 3 ? audio.currentTime : video.currentTime);
+  }, { signal });
   video.addEventListener('ended', finish, { signal });
   video.addEventListener('error', finish, { signal });
   video.addEventListener('timeupdate', progress, { signal });
+  if (!audio.readyState) audio.addEventListener('loadedmetadata', cue, { signal, once: true });
   audio.addEventListener('playing', sync, { signal });
   skip.addEventListener('click', finish, { signal });
   window.addEventListener('keydown', event => {
@@ -63,8 +96,10 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
       finish();
     }
   }, { signal, capture: true });
-  if (replay) music.play();
+  if (replay) {
+    if (audio.currentTime) audio.currentTime = 0;
+    music.play();
+  }
   progress();
-  video.src = assetUrl(film);
-  void video.play().catch(finish);
+  start();
 }
