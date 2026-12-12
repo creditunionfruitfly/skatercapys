@@ -60,34 +60,38 @@ for (const lod of [0, 1]) {
 
 const byName = new Map(animations.map(clip => [clip.name, clip]));
 assert.equal(byName.size, animations.length);
+assert.equal(tricks.length, 45);
 for (const trick of tricks) {
-  if (!['flip', 'grab', 'grind', 'lip', 'manual'].includes(trick.family)) continue;
   const phases = [''];
   if (['grab', 'grind', 'lip'].includes(trick.family)) phases.push('-enter');
   if (trick.family === 'grab') phases.push('-exit');
+  if (trick.family === 'wall') phases.push('-right');
   for (const suffix of phases) {
     const spike = byName.get(trick.spikeClip + suffix);
     const board = byName.get(trick.boardClip + suffix);
     assert.ok(spike && board, trick.id + suffix);
     assert.equal(spike.duration, board.duration);
-    if (suffix) assert.equal(Math.round(board.duration * 30), 5);
+    const frames = Math.round(board.duration * 30);
+    if (suffix === '-enter' || suffix === '-exit' || trick.id === 'revert') assert.equal(frames, 5);
+    else if (trick.family === 'special') assert.equal(frames, 18);
+    else if (['transition', 'wall'].includes(trick.family)) assert.equal(frames, 12);
     assert.ok(spike.tracks.every(t => !t.name.startsWith('Board.')));
     assert.ok(board.tracks.every(t => t.name.startsWith('Board.')));
   }
-  if (trick.family === 'flip') {
+  if (trick.family === 'flip' || ['yuzu-900', 'swoop-flip', 'frontflip', 'backflip'].includes(trick.id)) {
     const clip = byName.get(trick.boardClip);
-    assert.equal(Math.round(clip.duration * 30), 12);
+    if (trick.family === 'flip') assert.equal(Math.round(clip.duration * 30), 12);
     const track = clip.tracks.find(t => t.name === 'Board.quaternion');
     const sample = track.createInterpolant();
     const rotation = new Quaternion().fromArray(sample.evaluate(0));
     let arc = 0;
-    for (let f = 1; f <= 24; ++f) {
+    for (let f = 1; f <= Math.round(clip.duration * 60); ++f) {
       const next = new Quaternion().fromArray(sample.evaluate(f/60));
       arc += next.angleTo(rotation);
       rotation.copy(next);
     }
     const count = trick.id.startsWith('triple') ? 3 : trick.id.startsWith('double') ? 2 : 1;
-    const degrees = trick.id.includes('shove') ? 180 : 360;
+    const degrees = trick.id === 'yuzu-900' ? 900 : trick.id.includes('shove') ? 180 : 360;
     assert.ok(arc * 180 / Math.PI > count * degrees - 4, trick.id);
   }
 }

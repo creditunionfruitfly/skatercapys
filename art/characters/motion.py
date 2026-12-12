@@ -225,9 +225,10 @@ def export():
     stances(rig)
     falls(rig)
     gestures(rig)
-    from trick_motion import air, holds
+    from trick_motion import air, holds, transitions
     air(rig)
     holds(rig)
+    transitions(rig)
     out = OUT/'motion.glb'
     bpy.ops.export_scene.gltf(filepath=str(out.absolute()), export_format='GLB',
                               export_yup=True, export_force_sampling=False,

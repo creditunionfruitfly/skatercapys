@@ -151,3 +151,70 @@ def holds(rig):
                 pair(rig, trick, incoming, '-enter')
                 if family == 'grab':
                     pair(rig, trick, [(0, *main), (5, neutral, (PIVOT, ID))], '-exit')
+
+
+def signature(name, t):
+    """Author the six specials around an airborne center with matching grip contacts."""
+    arc = sin(pi*t)
+    q = ID
+    center = V((0, 418, 0))
+    body = riding(32+56*arc, 0, 23+arc*30)
+    board = PIVOT
+    if name == 'swoop-flip':
+        body = tuck(arc, 1, -arc*12, 47*arc)
+        offset(body, 'Head', rot=turn(Y, 33*sin(t*2*pi)) @ turn(Z, arc*11))
+        return body, (board+V((0, 21*arc, 0)), turn(X, t*360))
+    if name == 'yuzu-900':
+        q = turn(Y, 900*t)
+        body = riding(24+85*arc, 7*arc, 27-60*arc, 24*sin(2*pi*t))
+        offset(body, 'Head', rot=turn(Y, 30*arc))
+    elif name in ('frontflip', 'backflip'):
+        sign = -1 if name == 'frontflip' else 1
+        q = turn(Z, sign*360*t)
+        body = riding(28+89*arc, 11*arc, 28-54*arc, -sign*18*arc)
+        offset(body, 'Head', rot=turn(Z, sign*19*arc))
+    elif name == 'hot-spring-darkslide':
+        slide = min(1, t*4, (1-t)*4)
+        tip = min(1, t*4)+max(0, t*4-3)
+        q = turn(Y, 90*slide)
+        body = transform(riding(29+31*slide, -8*slide, 21+26*arc, -20*slide), q)
+        for side in ('L', 'R'):
+            offset(body, 'Foot_'+side, (0, 131*abs(sin(pi*tip)), 0))
+        return body, (board, q @ turn(X, 180*tip))
+    elif name == 'lily-pad-hop':
+        hop = abs(sin(t*2*pi))
+        q = turn(Z, 18*sin(t*2*pi))
+        center = PIVOT
+        body = riding(79-50*hop, 0, 22+32*hop, 11*sin(t*2*pi))
+        return transform(body, q, V((0, 193*hop, 0))), (board+V((0, 193*hop, 0)), q)
+    return transform(body, q, center=center), (center+q @ (board-center), q)
+
+
+def transitions(rig):
+    for trick in TRICKS:
+        name = trick['id']
+        if trick['family'] == 'special':
+            pair(rig, trick, [(f, *signature(name, f/18)) for f in range(19)])
+        elif name in ('revert', 'spine-transfer', 'acid-drop', 'wallride', 'wallie'):
+            length = 5 if name == 'revert' else 12
+            keys = []
+            mirrored = []
+            for frame in range(length+1):
+                t = frame/length
+                arc = sin(pi*t)
+                # Wallride mirrors by approach side in the runtime.
+                yaw, pitch, bank = {
+                    'revert': (180*t, 8*arc, 0), 'spine-transfer': (0, -33*sin(2*pi*t), arc*37),
+                    'acid-drop': (0, -44*arc, 7*arc), 'wallride': (0, 4*arc, 67+arc*4),
+                    'wallie': (0, arc*17, 67*(1-t)),
+                }[name]
+                pose = riding(35+43*arc, -bank*.45, 16+arc*24, -yaw*.15)
+                rot = turn(Y, yaw) @ turn(Z, pitch) @ turn(X, bank)
+                keys.append((frame, transform(pose, rot), (PIVOT, rot)))
+                if name in ('wallride', 'wallie'):
+                    opposite = turn(Z, pitch) @ turn(X, -bank)
+                    posture = riding(35+43*arc, bank*.45, 16+arc*24)
+                    mirrored.append((frame, transform(posture, opposite), (PIVOT, opposite)))
+            pair(rig, trick, keys)
+            if mirrored:
+                pair(rig, trick, mirrored, '-right')
