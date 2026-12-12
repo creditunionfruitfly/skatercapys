@@ -1,6 +1,6 @@
 import {
   CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, Mesh, MeshBasicMaterial,
-  PerspectiveCamera, Scene, Vector3, WebGLRenderer,
+  PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -11,6 +11,7 @@ import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { assetUrl } from '../core/assets.ts';
 import { runPark } from '../input/controls.ts';
 import { createRide } from '../physics/ride.ts';
+import { chaseCamera } from './chase.ts';
 import { collisionWorld } from '../physics/world.ts';
 
 export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchParams) {
@@ -57,25 +58,27 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
 
   const previous = state.position.clone();
   let angle = state.yaw;
-  const look = new Vector3();
+  const chase = chaseCamera(world, state);
   const stop = runPark(params, {
     step(frame) {
       previous.copy(state.position);
       angle = state.yaw;
       ride.step(frame);
+      chase.step();
       canvas.dataset.motion = state.grounded ? state.speed > 0 ? 'rolling' : 'idle' : 'air';
     },
     render(alpha) {
       const yaw = angle + (state.yaw - angle) * alpha;
       const p = skater.position.lerpVectors(previous, state.position, alpha);
-      skater.rotation.set(0, -yaw, state.pitch, 'YXZ');
+      skater.rotation.set(0, -yaw - (state.grounded ? 0 : state.spin * Math.PI / 180)
+        - (state.backwards ? Math.PI : 0), state.backwards ? -state.pitch : state.pitch, 'YXZ');
+      skater.scale.y = 1 - state.charge * 0.16;
       low.visible = !state.upright;
       high.visible = state.upright;
       shadow.position.copy(p);
       shadow.position.y = (state.grounded ? p.y : 0) + 0.016;
       shadow.rotation.copy(skater.rotation);
-      camera.position.set(p.x - 4 * Math.cos(yaw), p.y + 1.8, p.z - 4 * Math.sin(yaw));
-      camera.lookAt(look.set(p.x + 2 * Math.cos(yaw), p.y + 0.3, p.z + 2 * Math.sin(yaw)));
+      chase.render(camera, alpha);
       composer.render(0);
       if (!document.body.dataset.ready) document.body.dataset.ready = 'true';
       if (++frames >= 120) {

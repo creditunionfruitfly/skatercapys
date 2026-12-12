@@ -5,7 +5,7 @@
     {"id": "debug-hud", "enabled": false, "description": "Input and frame timing display"},
     {"id": "testpark", "enabled": true, "description": "Load the measured test park"},
     {"id": "physics", "enabled": true, "description": "Capsule movement and collision"},
-    {"id": "camera", "enabled": false, "description": "Chase and trick cameras"},
+    {"id": "camera", "enabled": true, "description": "Chase and trick cameras"},
     {"id": "vert", "enabled": false, "description": "Vert air and transitions"},
     {"id": "grinds", "enabled": false, "description": "Rail and ledge grinds"},
     {"id": "balance", "enabled": false, "description": "Grind, lip and manual balance"},
