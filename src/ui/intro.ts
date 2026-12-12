@@ -59,9 +59,19 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
   }
 
   function sync() {
-    if (!music.playing || audio.seeking || audio.readyState < 3 || video.seeking || video.paused) return;
+    if (video.seeking || video.paused) return;
     const time = audio.currentTime;
-    if (Math.abs(video.currentTime - time) < 0.25 || time >= video.duration) return;
+    const clock = music.playing && !audio.seeking && audio.readyState >= 3 && time < video.duration;
+    const drift = clock ? time - video.currentTime : 0;
+    // WebKit can settle a few frames off after the song starts. Ease only the silent
+    // picture back into step, without another seek or a change in the song's pitch.
+    const offset = Math.abs(drift);
+    // Start outside two film frames, finish inside half a frame. Decoder jitter
+    // near the target should never keep changing the playback rate.
+    const correcting = (video.playbackRate - 1) * drift > 0;
+    const rate = offset > (correcting ? 1/60 : 2/30) && offset < .25 ? 1 + .04 * Math.sign(drift) : 1;
+    if (video.playbackRate !== rate) video.playbackRate = rate;
+    if (offset < .25) return;
     // Seeking beyond the buffered range would cancel useful downloads and cause more stalls.
     const ranges = video.buffered;
     for (let i = 0; i < ranges.length; ++i) {

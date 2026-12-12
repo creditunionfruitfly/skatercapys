@@ -62,6 +62,14 @@ test('keeps music continuous through slow video, Skip and replay', async ({ page
   await audio.evaluate((el: HTMLAudioElement) => {
     el.addEventListener('seeking', () => { el.dataset.repositioned = 'true'; });
   });
+  // A small decoder offset should converge to within two frames without moving the music.
+  await video.evaluate((el: HTMLVideoElement) => {
+    el.currentTime = document.querySelector('audio')!.currentTime + .15;
+  });
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) =>
+    Math.abs(el.currentTime - document.querySelector('audio')!.currentTime)), { timeout: 15_000 }).toBeLessThan(2/30);
+  await expect(audio).toHaveJSProperty('playbackRate',1);
+  await expect(video).toHaveJSProperty('playbackRate',1);
   // Simulate a stuck picture while audio is fully buffered. Only the picture may seek on recovery.
   await video.evaluate((el: HTMLVideoElement) => el.pause());
   const stalled = await music();
