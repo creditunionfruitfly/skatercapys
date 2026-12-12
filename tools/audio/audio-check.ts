@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { validateMusic, validateEffects } from './validate.ts';
+import { checkSongs, checkEffects } from './quality.ts';
 
-const read = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
-validateMusic(read('audio/music/tracks.json'));
-console.log('Soundtrack OK. Twelve songs, Track 01 for intro and title.');
-const { total, delivered } = validateEffects(read('audio/sfx/manifest.json'));
-console.log(`Inventory OK. ${total} files, ${delivered} delivered, ${total-delivered} planned.`);
+checkSongs();
+console.log('Music OK. Twelve byte-identical tracks with R128 gains and pool hashes.');
+const { total, files, loops, maxLufs, maxPeak, masters } = checkEffects();
+console.log(`Audio OK. ${total} inventory files, ${files-total} voice and wildlife cues, ${masters} licensed layers, ${loops} loops.`);
+console.log(`Maximum momentary ${maxLufs.toFixed(2)} LUFS, true peak ${maxPeak.toFixed(1)} dBTP.`);
