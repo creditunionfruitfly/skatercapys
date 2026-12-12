@@ -3,7 +3,7 @@
 #session .tally { left:var(--inset); font-size:.8em; }
 #session strong { float:right; font-size:1.65em; line-height:.9; margin-left:1em; }
 #session .tally label { display:flex; font-size:.8em; margin-top:.9em; gap:.6em; align-items:center; }
-#session progress { width:10em; height:.9em; appearance:none; background:#5c5854; border:0; transform:skew(-6deg); }
+#session progress { width:10em; height:.9em; appearance:none; accent-color:#ff6047; background:#5c5854; border:0; transform:skew(-6deg); }
 #session progress::-webkit-progress-bar { background:#5c5854; }
 #session progress::-webkit-progress-value { background:#ff6047; }
 #session progress[value="100"] { outline:2px solid #ffcf51; }

@@ -41,7 +41,7 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
   const old = document.getElementById('hud');
   if (old) old.hidden = true;
   let capture: { pad: boolean; code: string } | undefined;
-  const padNames = ['A','B','X','Y','LB','RB','LT','RT','◀','Start','L3','R3','↑','↓','←','→'];
+  const padNames = ['A','B','X','Y','LB','RB','LT','RT','◀',m.start,'L3','R3','↑','↓','←','→'];
   const controls: Record<number,string> = {
     [button.push]:m.push,[button.brake]:m.brake,[button.left]:m.steer+' ←',[button.right]:m.steer+' →',
     [button.spinLeft]:m.spin+' ←',[button.spinRight]:m.spin+' →',[button.pause]:m.pause,[button.trick]:m.smartTrick,
@@ -52,10 +52,13 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
     capture = undefined;
     const list = get('section');
     list.replaceChildren();
-    for (const [key,mask] of Object.entries(options.keys)) {
+    for (const [maskText,title] of Object.entries(controls)) {
+      const mask = Number(maskText);
+      const key = Object.keys(options.keys).find(k => options.keys[k] === mask);
+      if (!key) continue;
       const pad = Object.keys(options.pad).find(k => options.pad[k] === mask);
       const name = document.createElement('span');
-      name.textContent = controls[mask]!;
+      name.textContent = title;
       list.append(name);
       for (const [isPad,code] of [[false,key],[true,pad]] as const) {
         const change = document.createElement('button');
@@ -80,8 +83,12 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
     pause.showModal();
   }
   get('.break').onclick = toggle;
-  get('.resume').onclick = () => pause.close();
-  pause.onclose = () => { options.paused = false; };
+  function resume() {
+    options.paused = false;
+    pause.close();
+  }
+  get('.resume').onclick = resume;
+  pause.oncancel = resume;
   pause.onkeydown = event => {
     if (!capture) return;
     event.preventDefault();
@@ -95,7 +102,7 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
     if (capture?.pad) {
       rebind(options.pad,capture.code,String(index));
       showBindings();
-    } else if (index === 9 || index === 1) pause.close();
+    } else if (index === 9 || index === 1) resume();
     else if (index === 0 && document.activeElement instanceof HTMLElement) document.activeElement.click();
     else if (index === 12 || index === 13) {
       const items = [...pause.querySelectorAll<HTMLElement>('button,summary,select,input')].filter(node => node.offsetWidth);
@@ -127,7 +134,7 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
     const { score } = run;
     if (++ticks % 60 === 0) time.textContent = Math.floor(ticks/3600)+':'+String(ticks/60%60).padStart(2,'0');
     const show = state.mode === 'grind' || state.mode === 'manual' || state.mode === 'lip';
-    if (show !== !balance.hidden) balance.hidden = !show;
+    if (balance.hidden === show) balance.hidden = !show;
     if (show) {
       balance.classList.toggle('vertical',state.mode !== 'grind');
       balance.style.setProperty('--needle', (50+state.balance*45)+'%');
@@ -145,7 +152,8 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
       line.textContent = score.combo.slice(-6).map(({id,turns}) =>
         (turns ? turns*180+'° ' : '')+(names.get(id) ?? id.replace(/([a-z])-/g,'$1 '))).join(' + ');
       amount.textContent = score.subtotal+' × '+score.combo.length;
-    } else if (!score.combo.length && last.combo.length) {
+    } else if (!score.combo.length && (last.combo.length || last.points !== score.points)) {
+      if (!last.combo.length) line.textContent = run.active?.id.replaceAll('-', ' ') ?? '';
       feed.className = 'feed '+(score.bailed ? 'lost' : 'bank');
       amount.textContent = score.bailed ? t.bail : '+'+score.latest;
       vanish = ticks + 90;

@@ -19,6 +19,7 @@ export function runPark(params: URLSearchParams, scene?: Simulation, options?: S
   const { signal } = events;
   function key(event: KeyboardEvent) {
     if (options?.paused) return;
+    if (options) input.layout = options.keys;
     if (event.type === 'keydown' && (event.altKey || event.ctrlKey || event.metaKey)) return;
     if (input.key(event.code, event.type === 'keydown')) event.preventDefault();
   }
@@ -47,8 +48,7 @@ export function runPark(params: URLSearchParams, scene?: Simulation, options?: S
     previous = now;
     const paused = !!options?.paused;
     if (paused !== wasPaused) {
-      input.clear();
-      input.read(count);
+      if (paused) { input.clear(); input.read(count); }
       if (options) input.layout = options.keys;
       wasPaused = paused;
       waitForRelease = !paused;
