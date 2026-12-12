@@ -1,0 +1,147 @@
+{
+  "audio/sfx/sources/amazon.wav": {
+    "sha256": "dea50727bec36ec767b2e1d444362819f11f527496b33aedd29b01ad51797f6f",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/applause.wav": {
+    "sha256": "1099b5e423f44a7d7c3188586e528a9509c584ecb62ee19ef06d8754cad58f4c",
+    "bytes": 768078,
+    "frames": 192000
+  },
+  "audio/sfx/sources/bird.wav": {
+    "sha256": "c0dc3ffebfe435a1406f683e5f537dd16eb02c19eb03030adbdd8f1ff159d32e",
+    "bytes": 384078,
+    "frames": 96000
+  },
+  "audio/sfx/sources/brasilia.wav": {
+    "sha256": "304624194816ad20dccb5b128abf204893b090d74ecb5dd6f3cb0f1cd6330726",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/caiman.wav": {
+    "sha256": "f6d6cbced8c35674ab00fefa90ed7d9e5edbf3e99cec3f8e7a2b02e20843e33c",
+    "bytes": 384078,
+    "frames": 96000
+  },
+  "audio/sfx/sources/capivarao.wav": {
+    "sha256": "1a2a88789b2676404fd3c00979887842e23c7e0096cdd5511f8b7527670aeede",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/chain.wav": {
+    "sha256": "95851de760dc655982dd8e12fd99dc0a4b4ec87f7a7e18618b5e36f87184714f",
+    "bytes": 960078,
+    "frames": 240000
+  },
+  "audio/sfx/sources/chirp.wav": {
+    "sha256": "1459c644cbe457cfb3a514730c46f2017a7b2c78a7aade29bc1459a5fcfd2caf",
+    "bytes": 576078,
+    "frames": 144000
+  },
+  "audio/sfx/sources/clatter.wav": {
+    "sha256": "34356f0b1c66a8de59afd13e6bbff7cbe1835b8b87b8ea7dd51b23da5bf97e5f",
+    "bytes": 576078,
+    "frames": 144000
+  },
+  "audio/sfx/sources/copacabana.wav": {
+    "sha256": "44e2519a6fcd26c148974d07a7e780c6819d154ac05d58c9e0c7dbd9ab1397b4",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/crowd.wav": {
+    "sha256": "54222976a755be2ad87c47e6eb0f0b69c73351123dbbe89d7f3c806dcb042074",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/grind.wav": {
+    "sha256": "068e1d4af411bb88c8fed1f79b815415a55d3a2931f4bb80979724f913bb4f73",
+    "bytes": 768078,
+    "frames": 192000
+  },
+  "audio/sfx/sources/grumble.wav": {
+    "sha256": "08df902cfe3aeb133289c76c9f198322b2c321ec59301ba21c90ce5c6a3f0b9e",
+    "bytes": 960078,
+    "frames": 240000
+  },
+  "audio/sfx/sources/huff.wav": {
+    "sha256": "a24f2d212e185fc12bbc84b38bbe8c66561dc71bab38a3f882bfe7e6d16b687c",
+    "bytes": 192078,
+    "frames": 48000
+  },
+  "audio/sfx/sources/itaipu.wav": {
+    "sha256": "0f5cf6f94d8cd45ce7df4e81493a89dce75e6bd39704c27989fa1295dfc5e6fa",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/morro.wav": {
+    "sha256": "b73ed6a0323049d787c95308420d56783542d63928bbe12e5fe92c9a354c8802",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/neon_lounge.wav": {
+    "sha256": "4a7943fedd39d3746313b3c69b765e04a5e16c3230380130c9032aa2bd9b549b",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/onsen.wav": {
+    "sha256": "7757dde12c3965aa8a51c3718e2342740d511665719c930a80f3d8359c267863",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/pantanal.wav": {
+    "sha256": "6b9b46978771a96bf80420c5ff8953da13d5da618f580a748dd4814ade0af03d",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/pop.wav": {
+    "sha256": "8cab0a4c095208161bddccc4cde875c8d0006ca83f3f76406d29872da18b2a81",
+    "bytes": 284238,
+    "frames": 71040
+  },
+  "audio/sfx/sources/rio_airport.wav": {
+    "sha256": "dab2f30a6927d206cb8d3a7b6f22632624cb3e3f4f7d9a92266c9165c0e4ed70",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/sao_paulo.wav": {
+    "sha256": "ae9e178a60b38d89cc93a9b897f20802c48f4ba9c25187b914c79441fae7727c",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/shake.wav": {
+    "sha256": "d9239939590103589e45d52bb9683157047424d08cdc11ec7cafeae84053a515",
+    "bytes": 768078,
+    "frames": 192000
+  },
+  "audio/sfx/sources/splash.wav": {
+    "sha256": "abd2e0a3fb8bd438548e77d7b2b3a5a28c7e04b4d68823e954ba5c733a3629cc",
+    "bytes": 576078,
+    "frames": 144000
+  },
+  "audio/sfx/sources/sugarloaf.wav": {
+    "sha256": "71dbb8e2734426e9e585baa9ec50da81ab8dc586a496da30a7103de601dbb6bf",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/taxi.wav": {
+    "sha256": "342f483c10a0b2cf74235bda7a570dc4c44d62268c8bdb4e4e67b20f7c2416e2",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/wheels.wav": {
+    "sha256": "8c2174677109a801b48fe040259d0545774da2266f75a8ba9d25b21dc5c5fe78",
+    "bytes": 1920078,
+    "frames": 480000
+  },
+  "audio/sfx/sources/whistle.wav": {
+    "sha256": "96fe8bcf3f58e4a85cc0ef74dfbaeded6dff65e651806b945d210137b0ea8d26",
+    "bytes": 576078,
+    "frames": 144000
+  },
+  "audio/sfx/sources/wings.wav": {
+    "sha256": "26fbfd52a0c852b762431c33f586cb2e2584c65c131b79beff497447349b17ac",
+    "bytes": 384078,
+    "frames": 96000
+  }
+}

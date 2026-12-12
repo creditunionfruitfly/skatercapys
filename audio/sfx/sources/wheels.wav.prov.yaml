@@ -1,0 +1,10 @@
+source: ElevenLabs Sound Effects v3, commissioned on the owner’s paid Creator plan
+tool: ElevenLabs Sound Effects v3
+date: 2026-12-12
+license: elevenlabs-paid
+author_role: sound
+prompt: Skateboard hard wheels rolling over weathered wooden planks. Isolated
+  close dry natural field sound effect. No voices, speech, music, reverb or
+  background noise.
+settings: Auto duration, 30% prompt influence
+notes: Unedited WAV master for tools/audio/render.py
