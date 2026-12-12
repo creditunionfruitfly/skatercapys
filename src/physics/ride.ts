@@ -1,0 +1,110 @@
+import { MathUtils, Vector3 } from 'three';
+import rules from '../../data/physics.json' with { type: 'json' };
+import { action, type Frame } from '../input/actions.ts';
+import { dt } from '../core/loop.ts';
+import { recovery } from './bail.ts';
+import { transitions } from './transitions.ts';
+import { landing } from './landing.ts';
+import type { World } from './world.ts';
+
+export type RideState = ReturnType<typeof createRide>['state'];
+
+export function createRide(world: World, assisted = false) {
+  const position = world.spawn.clone(), velocity = new Vector3();
+  const state = {
+    position, velocity, yaw: world.yaw, upright: false, grounded: true, pushes: 0,
+    charge: 0, spin: 0, idle: 0, backwards: false, nollie: false, boosted: false,
+    mode: 'grounded' as 'grounded' | 'air' | 'vert' | 'bail',
+    recoveryPhase: 'none' as 'none' | 'fall' | 'slide' | 'shake' | 'remount',
+    bailTicks: 0, recoveryTick: 0, boardPosition: position.clone(), boardAngle: 0,
+    reverted: false, transfer: false, acidDrop: false, flick: false,
+    landed: false, landedSpeed: 0, missed: false, assisted,
+    speed: 0, pitch: 0, cooldown: 0, impact: 0, substeps: 1,
+  };
+
+  const bail = recovery(world, state);
+  const ramp = transitions(world, state);
+  function step(frame: Frame) {
+    const { held, pressed, released } = frame;
+    state.reverted = state.transfer = state.acidDrop = state.flick = false;
+    state.landed = state.missed = false;
+    const { min, max } = world.area;
+    if (position.y < -3 || position.x < min.x || position.x > max.x || position.z < min.z || position.z > max.z) {
+      ramp.leave();
+      return bail.reset(true);
+    }
+    if (state.mode === 'bail') return bail.step();
+    if (!state.grounded) {
+      const turn = Number(!!(held & action.spinRight)) - Number(!!(held & action.spinLeft));
+      state.spin += turn * rules.airSpin * dt;
+    }
+    if (ramp.step(frame)) {
+      if (state.missed) { ramp.leave(); bail.start(); }
+      state.flick = state.landed && state.landedSpeed >= rules.heavyLandingSpeed;
+      return;
+    }
+    const limit = rules.maxSpeed * (state.boosted ? 1.1 : 1);
+    if (state.grounded) {
+      state.cooldown = Math.max(0, state.cooldown - 1);
+      if ((held & action.push) && !state.cooldown && state.speed < rules.maxPush) {
+        state.cooldown = Math.round(rules.pushInterval / dt);
+        state.speed = Math.min(rules.maxPush, state.speed + (state.upright ? rules.pushStanding : rules.pushLow));
+        if (++state.pushes >= rules.popUpMinPushes && state.speed >= rules.maxPush * rules.popUpFraction) state.upright = true;
+      }
+      if (pressed & action.spinLeft) state.backwards = !state.backwards;
+      if (pressed & action.spinRight) state.nollie = !state.nollie;
+      state.spin = 0;
+      const steer = Number(!!(held & action.right)) - Number(!!(held & action.left));
+      const rate = rules.turnRateSlow + (rules.turnRateAtMaxSpeed - rules.turnRateSlow) * state.speed / rules.maxSpeed;
+      state.yaw += steer * rate * dt * Math.PI / 180;
+      const slope = Math.sin(state.pitch);
+      state.speed -= rules.gravity * slope * dt;
+      if (state.speed < 0) {
+        state.speed *= -1;
+        state.yaw += Math.PI;
+        state.pitch *= -1;
+        state.backwards = !state.backwards;
+      }
+      state.speed = MathUtils.clamp(state.speed - ((held & action.brake) ? rules.brake : rules.friction) * dt, 0, limit);
+      state.idle = state.speed || (held & action.ollie) ? 0 : state.idle + 1;
+      if (state.idle >= rules.idleSeconds / dt) { state.upright = false; state.pushes = 0; }
+      velocity.set(Math.cos(state.yaw) * state.speed, 0, Math.sin(state.yaw) * state.speed);
+      if (held & action.ollie) state.charge = Math.min(1, state.charge + dt / rules.chargeSeconds);
+      if (released & action.ollie) {
+        state.grounded = false;
+        state.upright = true;
+        velocity.y = rules.ollieSpeed * (1 + rules.ollieChargeBonus * state.charge);
+        state.charge = 0;
+      }
+    }
+    state.substeps = velocity.length() > 10 ? 2 : 1;
+    const h = dt / state.substeps;
+    state.impact = 0;
+    for (let i = 0; i < state.substeps; i++) {
+      velocity.y -= rules.gravity * h * 0.5;
+      state.impact = Math.max(state.impact, world.sweep(position, velocity, h, state.yaw, state.upright));
+      velocity.y -= rules.gravity * h * 0.5;
+      const surface = world.ground(position, state.yaw);
+      const onGround = velocity.y <= 0 && position.y <= surface.height + (state.grounded ? 0.18 : 1e-6);
+      if (onGround) {
+        if (!state.grounded) {
+          const result = landing(surface.normal, state.pitch, state.yaw, state.spin, state.assisted);
+          state.missed = !result.ok;
+          state.landed = true;
+          state.landedSpeed = -velocity.y;
+          if (result.fakie) state.backwards = !state.backwards;
+        }
+        position.y = surface.height;
+        velocity.y = 0;
+        const n = surface.normal;
+        state.pitch = Math.atan2(-n.x * Math.cos(state.yaw) - n.z * Math.sin(state.yaw), n.y);
+      }
+      state.grounded = onGround;
+    }
+    state.speed = Math.hypot(velocity.x, velocity.z);
+    state.mode = state.grounded ? 'grounded' : 'air';
+    state.flick = state.landed && state.landedSpeed >= rules.heavyLandingSpeed;
+    if (state.missed || state.impact >= rules.bailImpactSpeed) bail.start();
+  }
+  return { state, step };
+}
