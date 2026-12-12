@@ -60,3 +60,35 @@ it('bails at the wall, slides, shakes, remounts on all fours and finds a safe sp
   step(coast);
   expect(state.position.toArray()).toEqual([-14, 0, -17]);
 });
+
+it('rolls back from a low-energy spine approach without teleporting through the deck', () => {
+  const { step, state } = line('spine');
+  state.speed = 8;
+  let peak = 0;
+  for (let i = 0; i < 100; ++i) {
+    const x = state.position.x;
+    step({ ...coast, pressed: i === 28 ? 16 : 0 });
+    expect(Math.abs(state.position.x - x)).toBeLessThan(0.15);
+    expect(state.transfer).toBe(false);
+    peak = Math.max(peak, state.position.y);
+  }
+  expect(peak).toBeGreaterThan(1.6);
+  expect(peak).toBeLessThan(2);
+  expect(state.position.x).toBeLessThan(6);
+});
+
+it.each([false, true])('crosses the center line from rest and returns with charged=%s', charged => {
+  const { state, step } = createRide(world);
+  let apex = 0, vert = false, start = Infinity;
+  for (let t = 0; t < 600; ++t) {
+    if (charged && state.position.x > 23.4) start = Math.min(start, t);
+    step({ held: t >= start && t < start + 24 ? 17 : 1, pressed: t === start ? 16 : 0,
+      released: t === start + 24 ? 16 : 0 });
+    apex = Math.max(apex, state.position.y);
+    vert ||= state.mode === 'vert';
+  }
+  expect(vert).toBe(charged);
+  expect(apex).toBeCloseTo(charged ? 3.29 : 1.73, 1);
+  expect(state.velocity.x).toBeLessThan(0);
+  expect(state.grounded).toBe(true);
+});

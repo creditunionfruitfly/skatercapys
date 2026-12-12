@@ -49,8 +49,12 @@ export function transitions(world: World, s: RideState) {
     }
     if (s.mode === 'vert') {
       if (pop && !target) {
-        target ??= world.ramps.find(r => inside(r) && ramp && r.dir === -ramp.dir
-          && Math.abs(edge(r) - edge(ramp)) <= rules.transferDistance);
+        // A pair of nearby copings is not enough if the board cannot clear the deck.
+        const ascent = Math.max(0, v.y);
+        const apex = p.y + ascent * ascent / (2 * rules.gravity);
+        target = world.ramps.find(r => inside(r) && ramp && r.dir === -ramp.dir
+          && Math.abs(edge(r) - edge(ramp)) <= rules.transferDistance
+          && v.y >= 0 && apex > Math.max(r.height, ramp.height) + 0.035);
         if (target) s.transfer = true;
         else revert = Math.round(rules.revertSeconds / dt);
       }
