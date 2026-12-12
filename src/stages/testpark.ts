@@ -22,6 +22,8 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
   const skater = capsule!.scene;
   const low = skater.getObjectByName('Quadruped')!;
   const high = skater.getObjectByName('Biped')!;
+  const board = skater.getObjectByName('Board')!;
+  const rest = board.position.clone(), orientation = board.quaternion.clone();
   const world = collisionWorld(park);
   const ride = createRide(world);
   const { state } = ride;
@@ -75,6 +77,15 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
       skater.scale.y = 1 - state.charge * 0.16;
       low.visible = !state.upright;
       high.visible = state.upright;
+      if (state.mode === 'bail') {
+        if (board.parent !== scene) scene.add(board);
+        board.position.copy(state.boardPosition);
+        board.rotation.set(state.boardAngle, -yaw, 0);
+      } else if (board.parent === scene) {
+        skater.add(board);
+        board.position.copy(rest);
+        board.quaternion.copy(orientation);
+      }
       shadow.position.copy(p);
       shadow.position.y = (state.grounded ? p.y : 0) + 0.016;
       shadow.rotation.copy(skater.rotation);
