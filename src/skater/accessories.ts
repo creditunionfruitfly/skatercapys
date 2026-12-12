@@ -37,7 +37,7 @@ export function accessories(model: Object3D, reduced: boolean) {
   const belt = node('BeltPin'), pocket = node('PocketPin');
   const hip = node('Thigh_R'), knee = node('Shin_R');
   const a = new Vector3(), b = new Vector3();
-  const leg = [{ a, b, radius: 0.085 }];
+  const leg = [{ a, b, radius: 0.117 }];
   const count = spec.chain.links;
   const pins = Array.from({ length: count + 1 }, () => new Vector3());
   const start = pins[0]!, end = pins[count]!;
@@ -80,10 +80,10 @@ export function accessories(model: Object3D, reduced: boolean) {
     for (const { bones, solver, pose } of clusters) {
       bones.forEach((bone, i) => {
         const target = bone.getWorldPosition(pose[i]!);
-        if (swoop && i) target.sub(skull).applyAxisAngle(up, Math.PI * 2 * swoop).add(skull);
+        if (!reduced && swoop && i) target.sub(skull).applyAxisAngle(up, Math.PI * 2 * swoop).add(skull);
       });
       if (reset || reduced) solver.reset();
-      else solver.step(wind, face, swoop ? 0.7 : flop ? 0.018 : 0.065);
+      else solver.step(wind, face, swoop ? 0.7 : flop ? 0.04 : 0.165);
       bones.forEach((bone, i) => {
         if (i) bone.position.copy(bone.parent!.worldToLocal(p.copy(solver.particles[i]!)));
       });
