@@ -369,9 +369,12 @@ Twelve stages remix the genre's classic locations into Brazil. They come from th
 | [Poly Haven](https://polyhaven.com/license) | Photoscanned materials (asphalt, concrete, wood, metal, stone) and HDRI skies; every asset is CC0, commercial use included | `CC0-1.0` |
 | [ambientCG](https://www.patreon.com/ambientcg) | More public-domain materials | `CC0-1.0` |
 | The owner's own photos | Signature surfaces, shot on location or supplied by the owner | `original` |
+| Original `image_gen` textures | Environment Artist agents may generate tileable, photographic surfaces informed by locality references in the stage dossier | `original` |
 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | Only files marked CC0, public domain or CC BY, credited in `CREDITS.md`. Each file carries its own license; CC BY-SA files are reference only | `CC0-1.0` or `CC-BY-4.0` |
 
 Never ship Google Maps, Google Earth or Street View imagery, stock photos without a license, or textures taken from other games.
+
+For a generated texture, describe the local materials, color and weathering in the prompt. Record the dossier link, tool (`image_gen`), prompt, date and `author_role: environment` in the texture's `.prov.yaml`. Use `license: original` for the newly generated surface. Keep licenses and credits for third-party sources. Google imagery is for visual research only and must stay out of generation inputs.
 
 **Texture workflow.** De-light the photo (remove baked shadows and highlights), make it tile, scale it to 1024² (2048² for hero surfaces on desktop), match it to the stage's color grade and compress it to KTX2. Lighting is then baked in Blender (Cycles) into lightmaps on the second UV set: photo diffuse plus baked light is the look. Normal maps are optional, on desktop, for close-up surfaces.
 
@@ -695,7 +698,7 @@ The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S
 
 **Real places.** Stages are stylized parodies built from public references. Landmark, stadium and attraction names can be trademarks, and some monuments carry image rights, so the game uses fictional names where the plan says so, keeps Christ the Redeemer out of view, and gives no operator, airline or club its branding. Check the final stage names with counsel before a commercial release. This README is not legal advice.
 
-**References and textures.** Google Maps, Earth and Street View are for looking only. Shipped textures are CC0, owner-made, or CC BY with credit, each with a `.prov.yaml` sidecar.
+**References and textures.** Google Maps, Earth and Street View are for looking only. Shipped textures may be CC0, CC BY with credit, owner-made or original `image_gen` surfaces inspired by local references. Each has a `.prov.yaml` sidecar.
 
 **Music.** The owner supplies the twelve songs and warrants the right to stream them publicly; each ships with a sidecar under `owner-licensed`.
 
