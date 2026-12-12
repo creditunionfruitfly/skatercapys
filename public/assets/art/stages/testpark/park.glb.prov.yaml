@@ -1,0 +1,6 @@
+source: art/stages/testpark/build.py
+tool: Blender 5.3.1 glTF exporter
+date: 2026-12-12
+license: original
+author_role: environment
+notes: Original metric grey box with vertex colors and authored gameplay markers.
