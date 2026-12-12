@@ -1,4 +1,6 @@
 [
+  {"spawn":"rails","trace":[[108,1],[24,17],[26,0],[1,32],[106,0]],"position":[-5.2067055556,0,6],"flags":[],"modes":["grounded","air","grind"],"tricks":["50-50"],"rails":["ledge_yuzu_1"],"gaps":[],"points":150},
+  {"spawn":"rails","trace":[[108,1],[24,17],[26,0],[1,1],[106,0]],"position":[-5.2067055556,0,6],"flags":[],"modes":["grounded","air","grind"],"tricks":["nosegrind"],"rails":["ledge_yuzu_1"],"gaps":[],"points":175},
   {"spawn":"start","trace":[[112,1],[24,17],[60,0]],"position":[-11.139549999999998,1.3877787807814457e-17,0],"flags":[],"modes":["grounded","air"],"tricks":[],"rails":[],"gaps":["the-marshmallow-hop"],"points":500},
   {"spawn":"start","trace":[[144,1],[1,32],[175,0]],"position":[-16,0,22.328783333333327],"flags":["start","complete"],"modes":["grounded","grind","air"],"tricks":["boardslide"],"rails":["rail_caiman"],"gaps":[],"points":769},
   {"spawn":"warehouse","trace":[[197,1],[1,16],[58,0]],"position":[-2.335364946380991,1.3877787807814457e-17,-25],"flags":[],"modes":["grounded","vert"],"tricks":["spine-transfer"],"rails":[],"gaps":["warehouse-transfer"],"points":1400},

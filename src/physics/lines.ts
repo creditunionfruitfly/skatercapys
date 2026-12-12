@@ -24,27 +24,58 @@ export function skateLines(world: World, s: RideState) {
   const ray = new Ray(), wallNormal = new Vector3();
   const fallback = createRng('testpark').fork('simulation');
   let buffer = 0, elapsed = 0, lastArrow = 0, arrowAge = 0, manual = 0, immunity = 0;
+  let airTap = false, upTap = false, chord = 0;
   let drift = 0, ferry = false;
   function reset() {
     buffer = elapsed = lastArrow = arrowAge = manual = 0;
+    airTap = upTap = s.railPending = false;
     s.balance = 0;
     s.rail = '';
     ferry = false;
   }
 
-  function snap() {
+  function snap(held: number) {
     let selected: typeof rails[number] | undefined;
     let range = rules.railSnapRadius;
+    const x = Math.cos(s.yaw), z = Math.sin(s.yaw);
     for (const rail of rails) {
-      const d = rail.line.closestPointToPoint(p, true, nearest).distanceTo(p);
+      rail.line.closestPointToPoint(p, true, nearest);
       // Only the basking animal is solid. The rest of the spline is its swim path.
       if (rail.boardingLength && nearest.distanceTo(rail.line.start) > rail.boardingLength) continue;
+      let d = nearest.distanceTo(p);
+      if (airTap) {
+        // The ferry is a gag with its own boarding zone. Keep it on explicit grip.
+        if (rail.ferrySpeed) {
+          if (upTap || buffer <= rules.railAirBufferTicks - rules.railBufferTicks) continue;
+        } else {
+          const dx = nearest.x - p.x, dz = nearest.z - p.z;
+          const ahead = dx * x + dz * z;
+          if (ahead < -1e-6) continue;
+          // Forgive sideways aim while retaining the original vertical and forward reach.
+          const side = (dz * x - dx * z) * rules.railSnapRadius / rules.railAirWidth;
+          d = Math.hypot(ahead, side, nearest.y - p.y);
+          if (d <= rules.railSnapRadius + s.speed * buffer * dt) s.railPending = true;
+          // On a parallel descent wait for the board to reach rail height so
+          // the player can finish an Up–Down manual before touchdown.
+          if (upTap && s.mode === 'air' && v.y < 0 && buffer > 1 &&
+              p.y + v.y * dt > nearest.y && ahead < s.speed * dt) continue;
+        }
+      }
       if (d <= range) { range = d; selected = rail; }
     }
     if (!selected) return false;
     selected.line.closestPointToPoint(p, true, p);
     selected.line.delta(tangent).normalize();
-    const dot = selected.ferrySpeed ? 0 : tangent.x * Math.cos(s.yaw) + tangent.z * Math.sin(s.yaw);
+    let dot = selected.ferrySpeed ? 0 : tangent.x * x + tangent.z * z;
+    // Vert locks yaw perpendicular to the wall. Carve along the coping on Up,
+    // or a neutral W on the way down. W on ascent and W + arrows still plant.
+    const arrows = held & (action.push | action.brake | action.left | action.right) || chord;
+    const carve = upTap || (s.mode === 'vert' && v.y < 0 && !arrows);
+    if (carve && selected.name.startsWith('coping_') && Math.abs(dot) < Math.SQRT1_2) {
+      const steer = Number(!!(arrows & action.right)) - Number(!!(arrows & action.left));
+      dot = steer ? steer * (tangent.z * x - tangent.x * z)
+        : p.distanceToSquared(selected.line.end) >= p.distanceToSquared(selected.line.start) ? 1 : -1;
+    }
     s.approach = MathUtils.radToDeg(Math.acos(Math.min(1, Math.abs(dot))));
     end.copy(dot < 0 ? selected.line.start : selected.line.end);
     if (dot < 0) tangent.negate();
@@ -56,7 +87,8 @@ export function skateLines(world: World, s: RideState) {
     s.mode = lip ? 'lip' : 'grind';
     s.grounded = s.upright = true;
     s.spin = s.pitch = s.balance = 0;
-    buffer = elapsed = 0;
+    buffer = elapsed = manual = lastArrow = 0;
+    airTap = upTap = s.railPending = false;
     if (lip) v.setScalar(0);
     else {
       s.yaw = Math.atan2(tangent.z, tangent.x);
@@ -107,10 +139,11 @@ export function skateLines(world: World, s: RideState) {
     if (pop) v.y = rules.ollieSpeed;
   }
 
-  function step(frame: Frame, rng: Rng = fallback) {
+  function step(frame: Frame, rng: Rng = fallback, transferring = false) {
     const { held, pressed, released } = frame;
     immunity = Math.max(0, immunity - 1);
-    buffer = pressed & grip ? 9 : Math.max(0, buffer - 1);
+    s.railPending = false;
+    buffer = Math.max(0, buffer - 1);
     const edge = pressed & (action.push | action.brake);
     if (edge) {
       if (lastArrow && edge !== lastArrow && arrowAge <= rules.manualSeconds / dt) {
@@ -137,7 +170,17 @@ export function skateLines(world: World, s: RideState) {
       }
       return 'locked';
     }
-    if (!immunity && buffer && s.speed >= rules.railMinSpeed && snap()) return 'locked';
+    const airborne = s.mode === 'air' || s.mode === 'vert';
+    if ((airTap && !airborne) || (upTap && (manual || transferring))) buffer = 0;
+    // Only a fresh push while aloft requests a line. A completed manual chord wins.
+    const request = airborne && !manual && !transferring && !(held & grip) && (pressed & action.push);
+    if ((pressed & grip) || request) {
+      airTap = airborne;
+      upTap = !(pressed & grip);
+      chord = (held | pressed) & (action.push | action.brake | action.left | action.right);
+      buffer = airTap ? rules.railAirBufferTicks : rules.railBufferTicks;
+    }
+    if (!immunity && buffer && s.speed >= rules.railMinSpeed && snap(held)) return 'locked';
     if (!s.grounded && s.mode !== 'vert' && !immunity && (held & grip) &&
         s.speed >= rules.wallrideMinSpeed && wall()) {
       if (s.mode !== 'wallride') elapsed = 0;
