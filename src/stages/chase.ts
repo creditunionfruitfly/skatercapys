@@ -9,18 +9,26 @@ export function chaseCamera(world: World, state: RideState) {
   const eye = new Vector3(), previous = new Vector3(), velocity = new Vector3();
   const target = new Vector3(), lastTarget = new Vector3();
   const desired = new Vector3(), offset = new Vector3();
+  let bearing = state.yaw;
   function step(initial = false) {
     const { position: p } = state;
     const orbit = state.mode === 'bail' ? Math.max(0, state.bailTicks - 24) * dt * 0.75 : 0;
-    const yaw = state.yaw + orbit;
+    // When rollback reverses the board in a tick, follow an arc instead of crossing through Spike.
+    const delta = Math.atan2(Math.sin(state.yaw - bearing), Math.cos(state.yaw - bearing));
+    const turn = 2 * Math.PI * dt;
+    bearing += Math.max(-turn, Math.min(turn, delta));
+    const yaw = bearing + orbit;
     const x = Math.cos(yaw), z = Math.sin(yaw);
     const distance = rules.chaseDistance;
     desired.set(p.x - distance * x, p.y + rules.chaseHeight, p.z - distance * z);
     if (state.mode === 'vert') desired.y -= 1;
+    if (state.mode === 'grind') {
+      desired.set(p.x - x * 2.8 - z * 2, p.y + 1.1, p.z - z * 2.8 + x * 2);
+    }
     if (state.mode === 'bail' && state.bailTicks <= 24) desired.copy(eye);
     lastTarget.copy(target);
     target.set(p.x + 2 * x, p.y + 0.3, p.z + 2 * z);
-    if (state.mode === 'vert' || state.mode === 'bail') target.copy(p).y += 0.6;
+    if (state.mode === 'vert' || state.mode === 'bail' || Math.abs(delta) > turn) target.copy(p).y += 0.6;
     if (initial || desired.distanceToSquared(eye) > 100) {
       eye.copy(desired);
       velocity.setScalar(0);

@@ -62,10 +62,10 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
   let angle = state.yaw;
   const chase = chaseCamera(world, state);
   const stop = runPark(params, {
-    step(frame) {
+    step(frame, _tick, streams) {
       previous.copy(state.position);
       angle = state.yaw;
-      ride.step(frame);
+      ride.step(frame, streams.simulation);
       chase.step();
       canvas.dataset.motion = state.grounded ? state.speed > 0 ? 'rolling' : 'idle' : 'air';
     },
@@ -75,6 +75,9 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
       skater.rotation.set(0, -yaw - (state.grounded ? 0 : state.spin * Math.PI / 180)
         - (state.backwards ? Math.PI : 0), state.backwards ? -state.pitch : state.pitch, 'YXZ');
       skater.scale.y = 1 - state.charge * 0.16;
+      if (state.mode === 'manual') skater.rotation.z += state.noseManual ? -0.16 : 0.16;
+      if (state.mode === 'grind') skater.rotation.x += state.balance * 0.3;
+      if (state.mode === 'wallride') skater.rotation.x += state.wallSide * 1.2;
       low.visible = !state.upright;
       high.visible = state.upright;
       if (state.mode === 'bail') {
