@@ -5,7 +5,8 @@ from pathlib import Path
 import bpy
 from mathutils import Vector as V, Quaternion as Q
 
-ROOT = Path("test-results")
+ROOT = Path('test-results')
+low = False
 RIDE = Q((0, 1, 0), radians(-90))
 LOOK = Q((0, 1, 0), radians(-21))
 ID = Q()
@@ -42,6 +43,8 @@ class Mesh:
 
     def hull(self, bone, paint, rows, n=8, phase=0, center=V(), rot=ID):
         """Join a stack of elliptical cross sections. Each row can override the bone."""
+        if low and n != 4:
+            n = max(3, round(n*.62))
         for j, (y, x, z, a, b, *weight) in enumerate(rows):
             ring = []
             for i in range(n):
@@ -58,6 +61,8 @@ class Mesh:
 
     def bead(self, bone, paint, c, r, n=7, rings=4, rot=ID):
         x, y, z = r
+        if low:
+            rings = 3
         angles = (pi*(i+.1)/(rings-.8) for i in range(rings))
         self.hull(bone, paint, [(-y*cos(t), 0, 0, x*sin(t), z*sin(t)) for t in angles],
                   n, center=V(c), rot=rot)
@@ -112,11 +117,13 @@ def face(m):
         ear, lid = 'Ear_'+side, 'Lid_'+side
         m.bead(ear, EARTH, (-50, 109, 123*s), (31, 49, 39), 7)
         m.bead(ear, MUZZLE, (-31, 112, 126*s), (17, 35, 28), 6)
-        m.bead(ear, 'a56754', (-22, 109, 130*s), (10, 24, 17), 5, 3)
+        if not low:
+            m.bead(ear, 'a56754', (-22, 109, 130*s), (10, 24, 17), 5, 3)
         # Cheek, brow and chestnut eyes. White facets sit forward of the cornea.
         tilt = Q((0, 1, 0), -.83*s)
         m.bead(b, GOLD, (93, 25, 102*s), (26, 58, 46), 8, 4, tilt)
-        m.bead(lid, MUZZLE, (102, 30, 117*s), (13, 27, 26), 8, 4, tilt)
+        if not low:
+            m.bead(lid, MUZZLE, (102, 30, 117*s), (13, 27, 26), 8, 4, tilt)
         m.bead(lid, '231719', (108, 28, 122*s), (12, 21, 21), 8, 4, tilt)
         m.bead(lid, 'fff6ec', (112, 35, 131*s), (6, 6, 6), 5, 3)
         m.rod(b, EARTH, (122, 47, 99*s), (80, 71, 129*s), 8, 2)
@@ -147,7 +154,8 @@ def clothing(m, jacket):
         jacket.hull(chest, HEM, [(441, -2, s*108, 113, 73, mid), (483, 9, s*105, 125, 86, mid),
                                  (597, 14, s*105, 134, 74, 'Spine'), (717, 18, s*98, 119, 85),
                                  (744, 16, s*89, 86, 70)], 9)
-        jacket.rod('Spine', SEAM, (122, 508, 94*s), (81, 543, 160*s), 6)
+        if not low:
+            jacket.rod('Spine', SEAM, (122, 508, 94*s), (81, 543, 160*s), 6)
         jacket.rod(chest, SEAM, (136, 674, 86*s), (130, 737, 74*s), 10)
         jacket.rod(chest, RIM, (142, 697, s*85), (158, 609, s*91), 3, n=4)
         jacket.rod(chest, SILVER, (158, 609, s*91), (159, 590, s*91), 5, n=4)
@@ -171,11 +179,11 @@ def limbs(m, s, side):
     m.hull(knee, HEM, [(252, 30, 176*s, 91, 90), (275, 35, 174*s, 97, 94)])
     m.box(thigh, HEM, (18, 360, 245*s), (57, 51, 12))
     m.box(thigh, SEAM, (18, 390, 257*s), (61, 18, 8))
-    m.rod(shin, EARTH, (-25, 129, 190*s), (38, 304, 168*s), 37, 54, 7)
+    m.rod(shin, EARTH, (-20, 150, 190*s), (38, 304, 168*s), 32, 54, 7)
     for paint, rows in [(LACE, [(105, 102), (129, 106)]), (SHOE, [(128, 106), (152, 99), (196, 58)])]:
         m.hull(foot, paint, [(y, 6 if y < 196 else -24, 190*s, r, 51 if y < 196 else 46)
                              for y, r in rows], 10)
-    for i in range(3):
+    for i in range(0 if low else 3):
         m.rod(foot, LACE, (19+i*16, 199-i*11, 190*s-32), (19+i*16, 199-i*11, 190*s+32), 5, n=4)
     m.rod(foot, RIM, (-55, 159, 231*s), (3, 150, 240*s), 7, n=4)
 
@@ -202,6 +210,8 @@ def board(m):
         for s in (-1, 1):
             m.rod(bone, RED, (x, 37, s*85), (x, 37, s*127), 37, n=12)
             m.rod(bone, HEM, (x, 37, s*127), (x, 37, s*130), 18, n=8)
+            if low:
+                continue
             m.rod(bone, SILVER, (x, 37, s*130), (x, 37, s*132), 10, n=6)
             for dx in (-20, 20):
                 m.rod(b, SEAM, (x+dx, 105, s*28), (x+dx, 107, s*28), 5, n=4)
@@ -237,6 +247,8 @@ def hair(m):
     blade('Bang', STRANDS['Bang'], [42, 62, 51, 3], (1, 1, -.5), GLEAM)
     blade('Lock', STRANDS['Lock'], [36, 44, 28, 1], (.4, .3, 1), LOCK)
     blade('Back', STRANDS['Back'], [84, 122, 115, 18], (-1, .4, 0), LOCK)
+    if low:
+        return
     blade('Bang', [(74, 144, 50), (112, 140, -38), (112, 100, -127), (73, 32, -194)],
           [41, 54, 47, 1], (1, 1, -1), LOCK)
     blade('Bang', [(88, 138, 67), (148, 117, 49), (175, 85, 8), (188, 49, -36)],

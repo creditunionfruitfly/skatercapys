@@ -2,6 +2,8 @@ import { MathUtils, Vector3 } from 'three';
 import rules from '../../data/physics.json' with { type: 'json' };
 import { action, type Frame } from '../input/actions.ts';
 import { dt } from '../core/loop.ts';
+import { recovery } from './bail.ts';
+import { transitions } from './transitions.ts';
 import { landing } from './landing.ts';
 import type { World } from './world.ts';
 
@@ -12,12 +14,35 @@ export function createRide(world: World, assisted = false) {
   const state = {
     position, velocity, yaw: world.yaw, upright: false, grounded: true, pushes: 0,
     charge: 0, spin: 0, idle: 0, backwards: false, nollie: false, boosted: false,
+    mode: 'grounded' as 'grounded' | 'air' | 'vert' | 'bail',
+    recoveryPhase: 'none' as 'none' | 'fall' | 'slide' | 'shake' | 'remount',
+    bailTicks: 0, recoveryTick: 0, boardPosition: position.clone(), boardAngle: 0,
+    reverted: false, transfer: false, acidDrop: false, flick: false,
     landed: false, landedSpeed: 0, missed: false, assisted,
     speed: 0, pitch: 0, cooldown: 0, impact: 0, substeps: 1,
   };
 
-  function step({ held, pressed, released }: Frame) {
+  const bail = recovery(world, state);
+  const ramp = transitions(world, state);
+  function step(frame: Frame) {
+    const { held, pressed, released } = frame;
+    state.reverted = state.transfer = state.acidDrop = state.flick = false;
     state.landed = state.missed = false;
+    const { min, max } = world.area;
+    if (position.y < -3 || position.x < min.x || position.x > max.x || position.z < min.z || position.z > max.z) {
+      ramp.leave();
+      return bail.reset(true);
+    }
+    if (state.mode === 'bail') return bail.step();
+    if (!state.grounded) {
+      const turn = Number(!!(held & action.spinRight)) - Number(!!(held & action.spinLeft));
+      state.spin += turn * rules.airSpin * dt;
+    }
+    if (ramp.step(frame)) {
+      if (state.missed) { ramp.leave(); bail.start(); }
+      state.flick = state.landed && state.landedSpeed >= rules.heavyLandingSpeed;
+      return;
+    }
     const limit = rules.maxSpeed * (state.boosted ? 1.1 : 1);
     if (state.grounded) {
       state.cooldown = Math.max(0, state.cooldown - 1);
@@ -51,9 +76,6 @@ export function createRide(world: World, assisted = false) {
         velocity.y = rules.ollieSpeed * (1 + rules.ollieChargeBonus * state.charge);
         state.charge = 0;
       }
-    } else {
-      const turn = Number(!!(held & action.spinRight)) - Number(!!(held & action.spinLeft));
-      state.spin += turn * rules.airSpin * dt;
     }
     state.substeps = velocity.length() > 10 ? 2 : 1;
     const h = dt / state.substeps;
@@ -80,11 +102,9 @@ export function createRide(world: World, assisted = false) {
       state.grounded = onGround;
     }
     state.speed = Math.hypot(velocity.x, velocity.z);
-    if (position.y < -3) {
-      position.copy(world.spawn);
-      velocity.setScalar(0);
-      Object.assign(state, { speed: 0, pushes: 0, yaw: world.yaw, upright: false, grounded: true, pitch: 0 });
-    }
+    state.mode = state.grounded ? 'grounded' : 'air';
+    state.flick = state.landed && state.landedSpeed >= rules.heavyLandingSpeed;
+    if (state.missed || state.impact >= rules.bailImpactSpeed) bail.start();
   }
   return { state, step };
 }
