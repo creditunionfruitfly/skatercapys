@@ -48,9 +48,7 @@ export function makeConfig(options: { live: boolean }): PlaywrightTestConfig {
             command: `npm run preview -- --host 127.0.0.1 --port ${PREVIEW_PORT}`,
             url: baseURL,
             reuseExistingServer: !process.env.CI,
-            // The hosted runner shares software WebGL across workers. Keep one live canvas at a time.
-    workers: process.env.CI ? 1 : undefined,
-    timeout: 90_000,
+            timeout: 60_000,
           },
         }),
   });
