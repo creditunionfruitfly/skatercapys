@@ -8,6 +8,12 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import flags from '../../data/flags.json' with { type: 'json' };
+import stages from '../../data/stages.json' with { type: 'json' };
+import { readGaps } from './gaps.ts';
+import { button, settings } from '../input/layouts.ts';
+import { createRun } from '../tricks/run.ts';
+import { runHud } from '../ui/run-hud.ts';
 import { assetUrl } from '../core/assets.ts';
 import { runPark } from '../input/controls.ts';
 import { createRide } from '../physics/ride.ts';
@@ -25,7 +31,14 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
   const board = skater.getObjectByName('Board')!;
   const rest = board.position.clone(), orientation = board.quaternion.clone();
   const world = collisionWorld(park);
-  const ride = createRide(world);
+  const requested = params.get('flags')?.split(',') ?? [];
+  const enabled = flags.flags.some(f => f.id === 'tricks' && f.enabled) ||
+    requested.some(id => ['tricks','classic','combos','hud','gaps','specials'].includes(id));
+  const options = settings(params);
+  const gaps = readGaps(park, stages.stages[0]!.gaps!);
+  const run = createRun({ gaps, tapTicks:options.tapTicks });
+  const hud = enabled ? runHud(run, options, gaps, params.get('lang') === 'pt-BR') : undefined;
+  const ride = createRide(world, enabled && options.assisted);
   const { state } = ride;
   const renderer = new WebGLRenderer({ canvas, powerPreference: 'low-power' });
   const camera = new PerspectiveCamera(75, 1, 0.05, 110);
@@ -63,9 +76,20 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
   const chase = chaseCamera(world, state);
   const stop = runPark(params, {
     step(frame, _tick, streams) {
+      if (enabled) {
+        if (frame.pressed & button.pause) return hud?.pause();
+        if (state.grounded && options.classic) frame.pressed &= ~button.spinRight;
+        state.assisted = options.assisted;
+        run.tapThreshold = options.tapTicks;
+      }
       previous.copy(state.position);
       angle = state.yaw;
       ride.step(frame, streams.simulation);
+      if (enabled) {
+        run.step(frame, state);
+        state.boosted = run.score.boosted;
+        hud?.draw(state);
+      }
       chase.step();
       canvas.dataset.motion = state.grounded ? state.speed > 0 ? 'rolling' : 'idle' : 'air';
     },
@@ -104,8 +128,9 @@ export async function mountPark(canvas: HTMLCanvasElement, params: URLSearchPara
         frames = 0;
       }
     },
-  });
+  }, enabled ? options : undefined);
   return () => {
+    hud?.dispose();
     stop?.();
     window.removeEventListener('resize', resize);
     scene.traverse(node => {

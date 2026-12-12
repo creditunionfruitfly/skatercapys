@@ -1,6 +1,6 @@
 import { action, defaultPad, smartKeys, type Layout } from './actions.ts';
 
-export const button = { ...action, grind: 512, revert: 1024, flip: 2048, grab: 4096, nollie: 8192 };
+export const button = { ...action, flip: 2048, grab: 4096 };
 export const classicKeys: Layout = {
   ArrowUp: action.push, ArrowDown: action.brake, ArrowLeft: action.left, ArrowRight: action.right,
   Space: action.ollie, KeyJ: button.flip, KeyK: button.grab, KeyL: button.grind,
