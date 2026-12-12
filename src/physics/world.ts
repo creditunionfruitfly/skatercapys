@@ -3,7 +3,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import rig from '../../art/characters/rig/skeleton.json' with { type: 'json' };
 
-export interface Ramp { x: number; z: number; width: number; height: number; dir: number; material: string }
+export interface Ramp {
+  x: number; z: number; width: number; height: number; dir: number; material: string; halfpipe: boolean;
+}
 
 /** Build in world coordinates, independently of the visible geometry and its materials. */
 export function collisionWorld(scene: Object3D) {
@@ -80,7 +82,9 @@ export function collisionWorld(scene: Object3D) {
     return { height: count ? height / count : -Infinity, normal: normal.normalize(), material };
   }
 
-  const ramps = colliders.filter(mesh => mesh.name.startsWith('col_ramp_')).map(mesh => mesh.userData as Ramp);
+  const ramps = colliders.filter(mesh => mesh.name.startsWith('col_ramp_')).map(mesh => ({
+    ...mesh.userData as Ramp, halfpipe: mesh.name.startsWith('col_ramp_half_'),
+  }));
   const floor = scene.getObjectByName('col_floor')!;
   const area = new Box3().setFromObject(floor);
   const hazard = scene.getObjectByName('hazard_water');
