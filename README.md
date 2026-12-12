@@ -458,6 +458,8 @@ The pitch's breakdown of *Tony Hawk's Pro Skater 3*'s screens is kept in `docs/r
 | Pop-ups | Gap names at the bottom; collected letters flash at the top; goal-complete banners; the "Now playing" card bottom left |
 | Pause | Letters collected and the stage's goal and gap lists |
 
+At launch the public title offers Controls, Credits and the Track 01 player. Reveal Replay Intro with the finished P3 film and Play with the reviewed Stage 1. The development park stays off the menu. The [filming sequence](docs/sprints/P05.md#filming-sequence) uses the same song across both cuts.
+
 **Main menu:** Career, Single Session, Free Skate, Skate School (the tutorial, in the test park with a capybara coach), Options (sound, controls, video, accessibility) and Extras (decks, unlocks, credits).
 
 **Pause menu:** Continue, Retry, End Run, Goals, Sound Options, Controls and Quit (with a save prompt).
@@ -631,16 +633,19 @@ Work is planned by feature, in phases, and scheduled in one-week sprints that ov
 
 | Phase | Feature | Sprints | Roles | Done when |
 | --- | --- | --- | --- | --- |
+| [P0.5 Public title](docs/sprints/P05.md) | After S00-1, before the rest of Foundation | Within S0 | Master, Engine, Character, Sound | Live title streams Track 01, and the unlisted park opens directly. No gate tag. |
 | P0 Foundation | Repository, pipeline, asset pool, test park, input, 60 Hz loop | S0 | Master, Engine | The site is live, the test park runs at 60 fps, keyboard and gamepad read, `/m0/` is frozen |
 | P1 Skate physics | Pushing, carving, ollies, vert, reverts, rails, balance, lips, manuals, wallrides, bails | S1–S3 | Engine | The physics tests pass and the test park skates in lines |
 | P2 Spike | Model, rig, both stances, the hair swoop, the wallet chain | S1–S4 | Character Artist, Engine | Push on all fours, pop up, ride, bail, shake off and remount, with live hair and chain |
-| P3 Tricks and animation | The trick system, combos, specials, gaps; about 103 Spike clips and 40 board clips | S3–S7 | Engine, Character Artist | Every trick in the table performs, scores and animates |
+| P3 Tricks and animation | The trick system, combos, specials, gaps; about 103 Spike clips and 40 board clips | S3–S7 | Engine, Character Artist | All 45 tricks perform, score and animate. Ship the [test park intro](docs/tasks/P3-film.md) after the animation review. |
 | P4 Sound | The effects inventory, the soundtrack, sound options, then one ambience per stage | S2–S6, then per stage | Sound Designer, Engine | All twelve songs stream with "Now playing", and every inventory effect is hooked up |
-| P5 Stage pipeline and Stage 1 | Export conventions, `levels:check`, dossiers, the photo-texture workflow, the Pantanal Halfpipe | S4–S6 | Environment Artist, Master | Stage 1 complete with all seven goals |
+| P5 Stage pipeline and Stage 1 | Export conventions, `levels:check`, dossiers, the photo-texture workflow, the Pantanal Halfpipe | S4–S6 | Environment Artist, Master | Stage 1 complete with all seven goals and the [Pantanal intro](docs/tasks/P5-film.md) after stage review |
 | **Prototype gate** | | End of S6 | All | `v0.1.0` freezes `/m1/`: Spike skates the Pantanal Halfpipe in Free Skate and Single Session with full physics, tricks, combos, specials, letters, goals, music and effects |
 | P6 Career and modes | Career goals and unlocks, menus, saves, results, competitions, Skate School, Portuguese | S7–S9 | Engine, Master | Career plays through Stage 3 with saves |
 | P7 Stages 2–12 | One stage per sprint | S7–S17 | Environment Artist leads; Character Artist (NPCs), Sound Designer (ambience), Master (goals and gaps) | Tier 1 gate at the end of S11 (`v0.2.0`); all stages at the end of S17 (`v0.3.0`) |
 | P8 Polish and release candidate | Performance tiers, accessibility, tuning, phones (stretch), legal and sensitivity review | S18–S20 | All | `v0.4.0`, the release candidate |
+
+The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S00-2 through S00-8 after public verification. Retain the numbered sprints and overlapping assignments below. The initial production scope ends at the P3 film. P4 sound and P5 stage production keep their separate schedules. The S6 prototype date is a target subject to all exit checks, including Stage 1.
 
 **Sprint calendar**
 
