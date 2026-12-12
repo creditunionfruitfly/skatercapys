@@ -6,7 +6,7 @@
     {"ticks": 100, "buttons": ["ArrowUp"]}
   ],
   "takeoff": 80,
-  "landing": 119,
-  "peak": 1,
-  "finish": [-11.0035, 0, 0]
+  "landing": 124,
+  "peak": 1.2191,
+  "finish": [-11.364, 0, 0]
 }

@@ -52,3 +52,35 @@ it('takes two substeps at 14 m/s and cannot cross a 5 cm rail', () => {
   }
   expect(impact).toBeGreaterThan(10);
 });
+
+it.each([[0, 1], [24, 1.5625], [45, 1.5625]])('charges for %i ticks up to the velocity cap', (ticks, goal) => {
+  const { step, state } = createRide(park);
+  for (let i = 0; i < ticks; i++) step({ held: 16, pressed: 0, released: 0 });
+  step({ held: 0, pressed: 0, released: 16 });
+  expect(state.upright).toBe(true);
+  let apex = 0;
+  for (let i = 0; i < 60; i++) {
+    step({ held: 0, pressed: 0, released: 0 });
+    apex = Math.max(apex, state.position.y);
+  }
+  expect(Math.abs(apex / goal - 1)).toBeLessThan(0.05);
+  expect(state.grounded).toBe(true);
+});
+
+it('pushes every 27 ticks, stands after sufficient speed and carves more slowly at speed', () => {
+  const { step, state } = createRide(park);
+  const push = () => step({ held: 1, pressed: 0, released: 0 });
+  for (let i = 0; i < 54; i++) push();
+  expect(state.pushes).toBe(2);
+  expect(state.upright).toBe(false);
+  push();
+  expect(state.upright).toBe(true);
+  step({ held: 8, pressed: 0, released: 0 });
+  const slow = state.yaw;
+  state.speed = 12;
+  step({ held: 8, pressed: 0, released: 0 });
+  expect(state.yaw - slow).toBeLessThan(slow);
+  for (let i = 0; i < 240; i++) step({ held: 2, pressed: 0, released: 0 });
+  expect(state.upright).toBe(false);
+  expect(state.speed).toBe(0);
+});

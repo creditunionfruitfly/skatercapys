@@ -1,17 +1,24 @@
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import rules from '../../data/physics.json' with { type: 'json' };
 import { action, type Frame } from '../input/actions.ts';
 import { dt } from '../core/loop.ts';
+import { landing } from './landing.ts';
 import type { World } from './world.ts';
 
-export function createRide(world: World) {
+export type RideState = ReturnType<typeof createRide>['state'];
+
+export function createRide(world: World, assisted = false) {
   const position = world.spawn.clone(), velocity = new Vector3();
   const state = {
     position, velocity, yaw: world.yaw, upright: false, grounded: true, pushes: 0,
+    charge: 0, spin: 0, idle: 0, backwards: false, nollie: false, boosted: false,
+    landed: false, landedSpeed: 0, missed: false, assisted,
     speed: 0, pitch: 0, cooldown: 0, impact: 0, substeps: 1,
   };
 
-  function step({ held, released }: Frame) {
+  function step({ held, pressed, released }: Frame) {
+    state.landed = state.missed = false;
+    const limit = rules.maxSpeed * (state.boosted ? 1.1 : 1);
     if (state.grounded) {
       state.cooldown = Math.max(0, state.cooldown - 1);
       if ((held & action.push) && !state.cooldown && state.speed < rules.maxPush) {
@@ -19,16 +26,34 @@ export function createRide(world: World) {
         state.speed = Math.min(rules.maxPush, state.speed + (state.upright ? rules.pushStanding : rules.pushLow));
         if (++state.pushes >= rules.popUpMinPushes && state.speed >= rules.maxPush * rules.popUpFraction) state.upright = true;
       }
+      if (pressed & action.spinLeft) state.backwards = !state.backwards;
+      if (pressed & action.spinRight) state.nollie = !state.nollie;
+      state.spin = 0;
       const steer = Number(!!(held & action.right)) - Number(!!(held & action.left));
       const rate = rules.turnRateSlow + (rules.turnRateAtMaxSpeed - rules.turnRateSlow) * state.speed / rules.maxSpeed;
       state.yaw += steer * rate * dt * Math.PI / 180;
-      state.speed = Math.max(0, state.speed - ((held & action.brake) ? rules.brake : rules.friction) * dt);
+      const slope = Math.sin(state.pitch);
+      state.speed -= rules.gravity * slope * dt;
+      if (state.speed < 0) {
+        state.speed *= -1;
+        state.yaw += Math.PI;
+        state.pitch *= -1;
+        state.backwards = !state.backwards;
+      }
+      state.speed = MathUtils.clamp(state.speed - ((held & action.brake) ? rules.brake : rules.friction) * dt, 0, limit);
+      state.idle = state.speed || (held & action.ollie) ? 0 : state.idle + 1;
+      if (state.idle >= rules.idleSeconds / dt) { state.upright = false; state.pushes = 0; }
       velocity.set(Math.cos(state.yaw) * state.speed, 0, Math.sin(state.yaw) * state.speed);
+      if (held & action.ollie) state.charge = Math.min(1, state.charge + dt / rules.chargeSeconds);
       if (released & action.ollie) {
         state.grounded = false;
         state.upright = true;
-        velocity.y = rules.ollieSpeed;
+        velocity.y = rules.ollieSpeed * (1 + rules.ollieChargeBonus * state.charge);
+        state.charge = 0;
       }
+    } else {
+      const turn = Number(!!(held & action.spinRight)) - Number(!!(held & action.spinLeft));
+      state.spin += turn * rules.airSpin * dt;
     }
     state.substeps = velocity.length() > 10 ? 2 : 1;
     const h = dt / state.substeps;
@@ -40,6 +65,13 @@ export function createRide(world: World) {
       const surface = world.ground(position, state.yaw);
       const onGround = velocity.y <= 0 && position.y <= surface.height + (state.grounded ? 0.18 : 1e-6);
       if (onGround) {
+        if (!state.grounded) {
+          const result = landing(surface.normal, state.pitch, state.yaw, state.spin, state.assisted);
+          state.missed = !result.ok;
+          state.landed = true;
+          state.landedSpeed = -velocity.y;
+          if (result.fakie) state.backwards = !state.backwards;
+        }
         position.y = surface.height;
         velocity.y = 0;
         const n = surface.normal;
