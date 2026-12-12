@@ -1,0 +1,6 @@
+source: art/characters/rig.py and art/characters/motion.py
+tool: Blender 5.3.1 and three.js r186, Chromium
+date: 2026-12-12
+license: original
+author_role: character
+notes: Weighted s02-push inspection at the test park scale on a ten centimeter grid.
