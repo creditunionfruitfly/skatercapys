@@ -71,7 +71,7 @@ describe('foundation data', () => {
     checkIds(features.flags);
     expect(features.flags.filter(flag => flag.enabled).map(flag => flag.id).sort()).toEqual([
       'assist', 'bails', 'balance', 'camera', 'chain', 'classic', 'combos', 'gaps', 'grinds', 'hair', 'hud', 'input',
-      'music', 'physics', 'rebinding', 'reduced-motion', 'specials', 'spike', 'stances',
+      'intro-movie', 'music', 'physics', 'rebinding', 'reduced-motion', 'specials', 'spike', 'stances',
       'testpark', 'title-screen', 'tricks', 'vert', 'wallrides',
     ]);
   });
