@@ -77,6 +77,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
   let clock = 0, linkUntil = 0, index = -1, spin = 0;
   let first = 0, last = 0, arrowTick = -100;
   let heldSince = -1, direction = 0, taps = 0, tapped = '', tapTick = -100;
+  let gripDirection = 0, gripUntil = 0;
   let transitions = 0, graceUntil = initialMeter === 100 ? 9 : 0;
   let pending = '', resolveAt = 0, replace = false;
 
@@ -107,7 +108,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
       active = undefined;
       pending = '';
       index = heldSince = -1;
-      first = last = spin = transitions = linkUntil = 0;
+      first = last = spin = transitions = linkUntil = gripUntil = 0;
       return;
     }
     if (active) active = nextPhase(active, mode, held);
@@ -122,7 +123,16 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
       last = arrows;
       arrowTick = clock;
     }
-    const dir = (held | pressed) & directions;
+    let dir = (held | pressed) & directions;
+    if (pressed & (trick | grind)) {
+      gripDirection = dir;
+      gripUntil = clock + 9;
+    }
+    // A fresh arrow at contact overrides the chord that armed the rail snap.
+    if (entered && (mode === 'grind' || mode === 'lip') && clock < gripUntil) {
+      dir ||= gripDirection;
+      gripUntil = 0;
+    }
     const single = dir & -dir;
     const move = score.meter === 100 && special(first, last, pressed, mode);
     const flags = Number(m.wallie) | Number(m.transfer) * 2 | Number(m.acidDrop) * 4 | Number(m.reverted) * 8;
