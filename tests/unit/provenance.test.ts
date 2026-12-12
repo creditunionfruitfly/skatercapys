@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkSidecar } from '../../tools/provenance/sidecar.ts';
 
@@ -13,6 +14,14 @@ const valid = [
 ].join('\n');
 
 describe('checkSidecar', () => {
+  it('accepts original stage textures generated from locality references', () => {
+    const template = readFileSync('docs/references/_template.md','utf8');
+    const surface = template.split('```yaml')[1]!.split('```')[0]!;
+    expect(surface).toContain('tool: image_gen');
+    expect(surface).toContain('license: original');
+    expect(checkSidecar(surface, licenses, 'planks.png')).toEqual([]);
+  });
+
   it('accepts a complete sidecar', () => {
     expect(checkSidecar(valid, licenses)).toEqual([]);
   });
