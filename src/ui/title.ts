@@ -3,6 +3,7 @@ import pt from '../../data/strings/pt-BR.json' with { type: 'json' };
 import { createMusic } from '../audio/music.ts';
 import { assetUrl } from '../core/assets.ts';
 import { menuInput } from './menu-input.ts';
+import { hasIntro, showIntro } from './intro.ts';
 import './title.css';
 
 const icons = {
@@ -88,5 +89,13 @@ export function mountTitle(params: URLSearchParams) {
     <small>↑ ↓ ← → &nbsp; ${m.stick} / ${m.dpad}</small>`);
   find('#credits').onclick = () => show(m.credits,
     `<p>${m.creditLine}</p><p>${m.musicBy} <b>${track.artist}</b></p>`);
+  if (hasIntro) {
+    const replay = document.createElement('button');
+    replay.id = 'replay';
+    replay.innerHTML = `${icon('play')}<span>${m.replayIntro}</span>`;
+    replay.onclick = () => showIntro(root, music, m.skip, true);
+    find('nav').append(replay);
+    showIntro(root, music, m.skip);
+  }
   menuInput(dialog, () => music.interact());
 }

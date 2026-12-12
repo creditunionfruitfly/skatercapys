@@ -3,6 +3,11 @@ export function menuInput(dialog: HTMLDialogElement, interact: () => void) {
   const items = [...document.querySelectorAll<HTMLElement>('#title button, #title input')];
 
   function navigate(key: string) {
+    const skip = document.querySelector<HTMLElement>('#intro button');
+    if (skip) {
+      if (key === 'Enter' || key === 'Escape') skip.click();
+      return;
+    }
     const current = document.activeElement;
     if (key === 'Escape') {
       dialog.close();
@@ -23,6 +28,7 @@ export function menuInput(dialog: HTMLDialogElement, interact: () => void) {
   }
 
   window.addEventListener('keydown', event => {
+    if (document.querySelector('#intro')) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key.startsWith('Arrow') || (event.key === 'Enter' && document.activeElement === document.body)) {
       event.preventDefault();
