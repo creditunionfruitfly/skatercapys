@@ -1,0 +1,5 @@
+source: 'Pantanal pontoon kit, all authoring in metres with Y up and +X down the roll-in.'
+tool: Python 3, Blender 5.3.1 and Pillow
+date: 2026-12-12
+license: original
+author_role: environment

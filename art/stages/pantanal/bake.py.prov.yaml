@@ -1,0 +1,5 @@
+source: 'One shared Cycles irradiance atlas for all riding decks, curves and quarter tops.'
+tool: Python 3, Blender 5.3.1 and Pillow
+date: 2026-12-12
+license: original
+author_role: environment
