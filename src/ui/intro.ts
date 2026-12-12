@@ -28,6 +28,8 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
 
   function finish() {
     if (signal.aborted) return;
+    // Preserve the playhead even when Skip was the first gesture and metadata is still loading.
+    if (music.playing && !audio.readyState && video.currentTime) audio.currentTime = video.currentTime;
     listeners.abort();
     clearTimeout(timer);
     video.pause();
