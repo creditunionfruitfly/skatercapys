@@ -37,6 +37,15 @@ test('boots the test park with no console errors', async ({ page }, testInfo) =>
   await expect(page.locator('#build-stamp')).toHaveText(/\S+ · \S+/);
 
   await page.screenshot({ path: testInfo.outputPath('testpark.png') });
+  const view = page.locator('#view');
+  await page.keyboard.down('ArrowUp');
+  await expect(view).toHaveAttribute('data-motion', 'rolling');
+  await page.keyboard.down('s');
+  await page.keyboard.up('s');
+  await expect(view).toHaveAttribute('data-motion', 'air');
+  await page.screenshot({ path: testInfo.outputPath('ollie.png') });
+  await expect(view).toHaveAttribute('data-motion', 'rolling');
+  await page.keyboard.up('ArrowUp');
   expect(problems).toEqual([]);
   expect(media).toEqual([]);
   await expect(page.locator('#title')).toHaveCount(0);

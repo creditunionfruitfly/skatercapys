@@ -16,7 +16,7 @@ export function runPark(params: URLSearchParams, scene?: Simulation) {
   const events = new AbortController();
   const { signal } = events;
   function key(event: KeyboardEvent) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.type === 'keydown' && (event.altKey || event.ctrlKey || event.metaKey)) return;
     if (input.key(event.code, event.type === 'keydown')) event.preventDefault();
   }
   window.addEventListener('keydown', key, { signal });
