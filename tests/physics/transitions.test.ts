@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { DoubleSide, PerspectiveCamera, Ray, Vector3 } from 'three';
+import { action } from '../../src/input/actions.ts';
 import { chaseCamera } from '../../src/stages/chase.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { expect, it } from 'vitest';
@@ -106,5 +107,39 @@ it.each([false, true])('crosses the center line from rest and returns with charg
   expect(vert).toBe(charged);
   expect(apex).toBeCloseTo(charged ? 3.29 : 1.73, 1);
   expect(state.velocity.x).toBeLessThan(0);
+  expect(state.grounded).toBe(true);
+});
+
+it('keeps the deck visible past the second coping throughout the spine landing', () => {
+  const { state, step } = createRide(world);
+  const chase = chaseCamera(world, state);
+  const camera = new PerspectiveCamera(75, 16 / 9, 0.05, 110);
+  const sight = new Ray();
+  let previous = 0, transferred = false, ticks = 0;
+  // Reproduce the approach from spawn, then inspect every frame through the rollout.
+  const { push, left, right, ollie } = action;
+  const route = [
+    [224, push], [38, push | right], [38, push], [38, push | left],
+    [24, push | ollie], [15, 0], [1, ollie], [70, 0],
+  ] as const;
+  for (const [count, held] of route) {
+    for (let i = 0; i < count; i++) {
+      step({ held, pressed: held & ~previous, released: previous & ~held });
+      previous = held;
+      chase.step();
+      transferred ||= state.transfer;
+      if (!transferred) continue;
+      chase.render(camera, 1);
+      camera.updateMatrixWorld();
+      sight.origin.copy(state.position).y += 0.07;
+      sight.direction.subVectors(camera.position, sight.origin).normalize();
+      const distance = camera.position.distanceTo(sight.origin);
+      expect(world.bvh.raycastFirst(sight, DoubleSide, 0, distance)).toBeNull();
+      const screen = sight.origin.project(camera);
+      expect(Math.max(Math.abs(screen.x), Math.abs(screen.y), Math.abs(screen.z))).toBeLessThan(1);
+      ++ticks;
+    }
+  }
+  expect(ticks).toBe(71);
   expect(state.grounded).toBe(true);
 });
