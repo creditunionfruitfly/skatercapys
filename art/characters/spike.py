@@ -173,7 +173,7 @@ def limbs(m, s, side):
     for i in range(4):
         m.rod(paw, MUZZLE, (36+i*21, 449, 350*s), (38+i*23, 398+8*abs(i-1), 364*s), 14, 6, 5)
     thigh, shin, foot = [k+'_'+side for k in ('Thigh', 'Shin', 'Foot')]
-    knee = {thigh: .55, shin: .45}
+    knee = {thigh: .82, shin: .18}
     m.hull(thigh, DENIM, [(257, 30, 176*s, 88, 87, knee), (316, 38, 168*s, 106, 97),
                            (429, -16, 101*s, 114, 100), (464, -13, 91*s, 98, 86, {'Hips': .5, thigh: .5})])
     m.hull(knee, HEM, [(252, 30, 176*s, 91, 90), (275, 35, 174*s, 97, 94)])
@@ -182,7 +182,7 @@ def limbs(m, s, side):
     # Anchor the shoe cuff even when the pushing leg is fully extended.
     m.hull(shin, EARTH, [(174, -20, 190*s, 31, 31, foot),
                          (239, 9, 179*s, 41, 40, {foot: .36, shin: .64}),
-                         (304, 38, 168*s, 54, 53)], 7)
+                         (304, 38, 168*s, 42, 41, thigh)], 7)
     for paint, rows in [(LACE, [(105, 102), (129, 106)]), (SHOE, [(128, 106), (152, 99), (196, 58)])]:
         m.hull(foot, paint, [(y, 6 if y < 196 else -24, 190*s, r, 51 if y < 196 else 46)
                              for y, r in rows], 10)

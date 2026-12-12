@@ -1,11 +1,13 @@
 // Run with hydrated LFS files after rebuilding either the models or actions.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AnimationMixer, Vector3 } from 'three';
+import { AnimationMixer, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import rig from '../../art/characters/rig/skeleton.json' with { type: 'json' };
 
+import catalog from '../../data/tricks.json' with { type: 'json' };
+const { tricks } = catalog;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const parse = name => loader.parseAsync(Uint8Array.from(readFileSync('public/assets/art/characters/' + name + '.glb')).buffer, '');
 const { animations } = await parse('motion');
@@ -54,4 +56,38 @@ for (const lod of [0, 1]) {
     mixer.stopAllAction();
   }
   console.log('Spike LOD', lod, triangles, 'triangles,', animations.length, 'actions');
+}
+
+const byName = new Map(animations.map(clip => [clip.name, clip]));
+assert.equal(byName.size, animations.length);
+for (const trick of tricks) {
+  if (!['flip', 'grab', 'grind', 'lip', 'manual'].includes(trick.family)) continue;
+  const phases = [''];
+  if (['grab', 'grind', 'lip'].includes(trick.family)) phases.push('-enter');
+  if (trick.family === 'grab') phases.push('-exit');
+  for (const suffix of phases) {
+    const spike = byName.get(trick.spikeClip + suffix);
+    const board = byName.get(trick.boardClip + suffix);
+    assert.ok(spike && board, trick.id + suffix);
+    assert.equal(spike.duration, board.duration);
+    if (suffix) assert.equal(Math.round(board.duration * 30), 5);
+    assert.ok(spike.tracks.every(t => !t.name.startsWith('Board.')));
+    assert.ok(board.tracks.every(t => t.name.startsWith('Board.')));
+  }
+  if (trick.family === 'flip') {
+    const clip = byName.get(trick.boardClip);
+    assert.equal(Math.round(clip.duration * 30), 12);
+    const track = clip.tracks.find(t => t.name === 'Board.quaternion');
+    const sample = track.createInterpolant();
+    const rotation = new Quaternion().fromArray(sample.evaluate(0));
+    let arc = 0;
+    for (let f = 1; f <= 24; ++f) {
+      const next = new Quaternion().fromArray(sample.evaluate(f/60));
+      arc += next.angleTo(rotation);
+      rotation.copy(next);
+    }
+    const count = trick.id.startsWith('triple') ? 3 : trick.id.startsWith('double') ? 2 : 1;
+    const degrees = trick.id.includes('shove') ? 180 : 360;
+    assert.ok(arc * 180 / Math.PI > count * degrees - 4, trick.id);
+  }
 }
