@@ -1,0 +1,6 @@
+source: art/characters/capsule.py and art/characters/rig/skeleton.json
+tool: Blender 5.3.1 Python API
+date: 2026-12-12
+license: original
+author_role: character
+notes: Original ground-contact proxies for the metric test park. Both shapes share the Board mesh.

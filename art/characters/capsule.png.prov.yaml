@@ -1,0 +1,6 @@
+source: public/assets/art/characters/capsule.glb
+tool: three.js r186, Chromium with SwiftShader
+date: 2026-12-12
+license: original
+author_role: character
+settings: Orthographic, 400 px per meter, 10 cm grid
