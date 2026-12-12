@@ -23,17 +23,42 @@ export function createRide(world: World, assisted = false) {
     reverted: false, transfer: false, acidDrop: false, flick: false,
     landed: false, landedSpeed: 0, missed: false, assisted,
     speed: 0, pitch: 0, cooldown: 0, impact: 0, substeps: 1,
+    surface: world.floor, splash: false, respawned: false, taxi: '' as '' | 'start' | 'complete',
   };
 
   const bail = recovery(world, state);
   const ramp = transitions(world, state);
   const lines = skateLines(world, state);
+  let rescue = 0;
   function step(frame: Frame, rng?: Rng) {
     const { held, pressed, released } = frame;
     state.wallie = state.reverted = state.transfer = state.acidDrop = state.flick = false;
     state.landed = state.missed = false;
+    state.taxi = '';
+    state.splash = state.respawned = false;
+    if (rescue) {
+      if (--rescue === 0) {
+        bail.reset(true);
+        state.mode = 'bail';
+        state.recoveryPhase = 'shake';
+      }
+      else { state.recoveryTick++; state.bailTicks++; }
+      return;
+    }
     const { min, max } = world.area;
-    if (position.y < -3 || position.x < min.x || position.x > max.x || position.z < min.z || position.z > max.z) {
+    const outside = position.x < min.x || position.x > max.x || position.z < min.z || position.z > max.z;
+    if (world.water?.containsPoint(position) || outside && world.water) {
+      // Keep the bail visible before rescue so the scoring reducer drops the combo.
+      ramp.leave();
+      lines.reset();
+      bail.start();
+      rescue = rules.fallTicks;
+      state.splash = true;
+      state.speed = 0;
+      velocity.setScalar(0);
+      return;
+    }
+    if (position.y < -3 || outside) {
       ramp.leave();
       lines.reset();
       return bail.reset(true);
@@ -108,6 +133,7 @@ export function createRide(world: World, assisted = false) {
           if (result.fakie) state.backwards = !state.backwards;
         }
         position.y = surface.height;
+        state.surface = surface.material;
         velocity.y = 0;
         const n = surface.normal;
         state.pitch = Math.atan2(-n.x * Math.cos(state.yaw) - n.z * Math.sin(state.yaw), n.y);

@@ -18,6 +18,7 @@ export function transitions(world: World, s: RideState) {
   const height = (r: Ramp, angle: number) => r.height * (1 - Math.cos(angle));
   function lock(r: Ramp, angle: number, speed: number) {
     ramp = r;
+    s.surface = r.material;
     slope = angle;
     along = speed;
     s.grounded = true;

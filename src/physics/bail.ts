@@ -25,7 +25,9 @@ export function recovery(world: World, s: RideState) {
       const nearest = world.spawns.reduce((a, b) => a.position.distanceToSquared(p) < b.position.distanceToSquared(p) ? a : b);
       p.copy(nearest.position);
       s.yaw = Number(nearest.userData.yaw);
+      s.respawned = true;
     }
+    s.surface = world.floor;
     v.setScalar(0);
     board.copy(p);
     s.grounded = true;

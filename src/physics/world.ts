@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import rig from '../../art/characters/rig/skeleton.json' with { type: 'json' };
 
-export interface Ramp { x: number; z: number; width: number; height: number; dir: number }
+export interface Ramp { x: number; z: number; width: number; height: number; dir: number; material: string }
 
 /** Build in world coordinates, independently of the visible geometry and its materials. */
 export function collisionWorld(scene: Object3D) {
@@ -15,8 +15,11 @@ export function collisionWorld(scene: Object3D) {
       colliders.push(node);
     }
   });
+  // The BVH reorders indices, but the vertex order is stable. Keep a surface tag per triangle.
+  const surfaces: string[] = [];
   const chunks = colliders.map(mesh => {
     const part = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+    for (let i = 0; i < part.getAttribute("position").count; i += 3) surfaces.push(mesh.userData.material);
     for (const name of Object.keys(part.attributes)) if (name !== 'position') part.deleteAttribute(name);
     return part.applyMatrix4(mesh.matrixWorld);
   });
@@ -63,25 +66,32 @@ export function collisionWorld(scene: Object3D) {
 
   function ground(position: Vector3, yaw: number) {
     let height = 0, count = 0;
+    let material = floor.userData.material as string;
     normal.setScalar(0);
     for (const probe of rig.board.probes) {
       ray.origin.fromArray(probe).applyAxisAngle(up, -yaw).add(position).y += 0.32;
       const hit = bvh.raycastFirst(ray, DoubleSide, 0, 0.72);
       if (!hit?.face || hit.face.normal.y < 0.01) continue;
+      material = surfaces[Math.floor(hit.face.a / 3)] ?? material;
       height += hit.point.y;
       normal.add(hit.face.normal);
       count++;
     }
-    return { height: count ? height / count : -Infinity, normal: normal.normalize() };
+    return { height: count ? height / count : -Infinity, normal: normal.normalize(), material };
   }
 
   const ramps = colliders.filter(mesh => mesh.name.startsWith('col_ramp_')).map(mesh => mesh.userData as Ramp);
-  const area = new Box3().setFromObject(scene.getObjectByName('col_floor')!);
+  const floor = scene.getObjectByName('col_floor')!;
+  const area = new Box3().setFromObject(floor);
+  const hazard = scene.getObjectByName('hazard_water');
+  const water = hazard && new Box3().setFromCenterAndSize(hazard.getWorldPosition(new Vector3()),
+    new Vector3().fromArray(hazard.userData.size));
   const spawns: Object3D[] = [];
   scene.traverse(node => { if (node.name.startsWith('spawn_')) spawns.push(node); });
   const spawn = scene.getObjectByName('spawn_start');
   if (!spawn) throw new Error('Missing spawn_start');
-  return { scene, area, spawns, ramps, spawn: spawn.getWorldPosition(new Vector3()), yaw: Number(spawn.userData.yaw), bvh, sweep, ground };
+  return { scene, area, water, floor: floor.userData.material as string, spawns, ramps,
+    spawn: spawn.getWorldPosition(new Vector3()), yaw: Number(spawn.userData.yaw), bvh, sweep, ground };
 }
 
 export type World = ReturnType<typeof collisionWorld>;

@@ -62,7 +62,7 @@ function special(first: number, last: number, pressed: number, mode: Motion['mod
   if (first === down && last === down) return 'backflip';
 }
 
-export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] } = {}) {
+export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[], ollieGaps = false } = {}) {
   const discovered = new Set<string>();
   let pop: Gap | undefined, popUntil = 0;
   const crossings = watchGaps(gaps, gap => {
@@ -187,7 +187,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
       !!(airborne && active?.phase !== 'exit' && (held & (trick | grab)) && tricks.get(active?.id ?? '')?.family === 'grab');
     score = extend(score, index, holding, Math.max(0, turns - spin));
     spin = airborne && index >= 0 ? Math.max(spin, turns) : 0;
-    if (m.position) crossings(m.position, score.combo.length > 0);
+    if (m.position) crossings(m.position, score.combo.length > 0 || (ollieGaps && airborne));
     if (mode === 'grounded' && clock > linkUntil) {
       if (m.position && score.combo.length) crossings(m.position, false);
       if (score.combo.length) {
@@ -201,6 +201,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[] 
 
   return {
     step, discovered,
+    bonus(points: number) { score = { ...score, points: score.points + points }; },
     set tapThreshold(value: number) { tapTicks = value; },
     get gap() { return clock < popUntil ? pop : undefined; },
     get active() { return active; },
