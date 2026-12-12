@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "units": "m",
+  "axes": { "forward": "+X", "up": "+Y", "right": "+Z" },
+  "origin": "ground under deck center",
+  "capsules": {
+    "Quadruped": { "radius": 0.3, "start": [-0.26, 0.36, 0], "end": [0.26, 0.36, 0] },
+    "Biped": { "radius": 0.3, "start": [0, 0.3, 0], "end": [0, 0.8, 0] }
+  },
+  "board": {
+    "top": 0.105, "length": 0.88, "width": 0.25, "wheelRadius": 0.037,
+    "probes": [[0.27, 0, 0.106], [0.27, 0, -0.106], [-0.27, 0, 0.106], [-0.27, 0, -0.106]]
+  },
+  "parents": {
+    "Root": null,
+    "Board": "Root", "Truck_F": "Board", "Truck_B": "Board",
+    "Hips": "Root", "Spine": "Hips", "Chest": "Spine", "Neck": "Chest", "Head": "Neck",
+    "Jaw": "Head", "Ear_L": "Head", "Ear_R": "Head", "Lid_L": "Head", "Lid_R": "Head",
+    "Arm_L": "Chest", "Forearm_L": "Arm_L", "Paw_L": "Forearm_L",
+    "Arm_R": "Chest", "Forearm_R": "Arm_R", "Paw_R": "Forearm_R",
+    "Thigh_L": "Hips", "Shin_L": "Thigh_L", "Foot_L": "Shin_L",
+    "Thigh_R": "Hips", "Shin_R": "Thigh_R", "Foot_R": "Shin_R",
+    "BeltPin": "Hips", "PocketPin": "Hips",
+    "Bang_1": "Head", "Bang_2": "Bang_1", "Bang_3": "Bang_2", "Bang_4": "Bang_3",
+    "Lock_1": "Head", "Lock_2": "Lock_1", "Lock_3": "Lock_2", "Lock_4": "Lock_3",
+    "Back_1": "Head", "Back_2": "Back_1", "Back_3": "Back_2", "Back_4": "Back_3"
+  },
+  "hair": { "mesh": "Hair_EmoSwoop_SM", "roots": ["Bang_1", "Lock_1", "Back_1"] },
+  "chain": { "mesh": "Chain_Sim", "pins": ["BeltPin", "PocketPin"], "links": 10 },
+  "contacts": {
+    "Quadruped": {
+      "Paw_L": [0.27, 0.105, -0.07], "Paw_R": [0.27, 0.105, 0.07],
+      "Foot_L": [-0.19, 0.105, -0.061], "Foot_R": [-0.38, 0, 0.20]
+    },
+    "Biped": { "Foot_L": [0.19, 0.105, -0.025], "Foot_R": [-0.19, 0.105, 0.025] }
+  }
+}
