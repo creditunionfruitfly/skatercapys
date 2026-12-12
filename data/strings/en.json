@@ -77,6 +77,7 @@
     "stageLabel": "Stage 01",
     "off": "All tracks disabled",
     "cameraHelp": "Drag to orbit or use the right stick",
+    "chaseHelp": "Press Tab while skating to cycle the chase camera through Default, Medium and Close-up.",
     "gapList": "Gap list",
     "originalAudio": "Original sound design with ElevenLabs field effects. Stage materials from Poly Haven.",
     "bind": "Press a key or gamepad button",
@@ -104,6 +105,7 @@
     "best": "Best combo"
   },
   "touch": {
+    "chaseHelp": "Double-tap away from the controls with one finger to change camera distance.",
     "rotate": "Turn to landscape",
     "turn": "Rotate your device to skate the Pantanal.",
     "move": "Move and steer",

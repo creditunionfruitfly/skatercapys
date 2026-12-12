@@ -78,6 +78,7 @@
     "stageLabel": "Fase 01",
     "off": "Todas as faixas desativadas",
     "cameraHelp": "Arraste ou use o analógico direito",
+    "chaseHelp": "Ao andar de skate, pressione Tab para alternar a câmera entre padrão, média e próxima.",
     "gapList": "Lista de gaps",
     "originalAudio": "Som original com efeitos do ElevenLabs. Materiais da fase do Poly Haven.",
     "bind": "Pressione uma tecla ou botão do controle",
@@ -105,6 +106,7 @@
     "best": "Melhor combo"
   },
   "touch": {
+    "chaseHelp": "Toque duas vezes com um dedo fora dos controles para mudar a distância da câmera.",
     "rotate": "Gire a tela",
     "turn": "Vire o aparelho na horizontal para andar de skate no Pantanal.",
     "move": "Mover e virar",
