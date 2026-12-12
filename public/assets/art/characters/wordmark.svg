@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="627" viewBox="0 0 960 627">
+  <title>Sk8r Capys</title>
+  <defs>
+    <path id="s" d="M7 26 36 0 156 3 153 63 99 65 97 46 63 45 63 71 154 108 157 188 132 211 0 209 5 147 60 145 60 165 99 164 97 139 6 100Z"/>
+    <path id="eight" fill-rule="evenodd" d="M0 21 25 -5 142 -1 166 20 162 82 136 104 164 124 161 192 138 214 20 210 -3 185 0 121 26 102 0 84ZM61 42 60 80 104 81 105 43ZM58 126 57 166 102 166 102 127Z"/>
+    <g id="letters" fill-rule="evenodd">
+      <use href="#s" transform="translate(91 -1) rotate(-1 79 105)"/>
+      <path d="M263 2 324 -3 321 84 363 0 432 2 367 101 428 209 359 208 319 123 321 210 259 213Z"/>
+      <path d="M619 -2 756 -1 783 25 781 101 752 124 793 207 722 212 692 134 680 135 679 210 617 209ZM680 46 680 89 718 87 720 46Z"/>
+      <path d="M3 253 32 226 159 223 156 311 98 314 99 274 61 275 59 387 98 385 99 346 156 345 157 432 25 436 0 411Z"/>
+      <path d="M160 435 204 229 302 224 334 436 269 432 266 400 231 401 226 435ZM235 356 263 355 252 273Z"/>
+      <path d="M350 227 483 223 510 250 508 348 486 370 408 371 408 433 345 437ZM410 271 409 323 449 320 450 271Z"/>
+      <path d="M509 226 575 224 600 302 627 222 690 223 631 358 631 435 566 434 568 359Z"/>
+      <use href="#s" transform="translate(687 222) rotate(2 79 105)"/>
+    </g>
+    <g id="face">
+      <use href="#letters"/>
+      <use href="#eight" x="439"/>
+    </g>
+    <path id="star" d="M0 -42 9 -11 40 -12 15 7 24 38 0 19 -27 40 -16 7 -43 -10 -10 -11Z"/>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2.2" fill="#151516"/>
+    </pattern>
+    <pattern id="scuffs" width="296" height="238" patternUnits="userSpaceOnUse">
+      <path d="M23 60l61 -7 -44 8 -5 -1 -12 2M63 62l18 -3 -3 2M9 69l4 -3 6 1 -4 3M236 124l54 -22 -20 10 3 1 -14 5M250 113l3 -3 2 2 -3 3M205 196l7 -4 5 2 -6 3 -2 -2M139 216l11 -5 -3 4M94 182l45 -27 -23 16 -3 -1M138 161l4 -3 1 2 -5 3M183 97l5 -3 -2 6M149 10l20 -2 -14 3M32 147l1 -4 3 4M39 138l4 -1 -4 4M17 208l35 -9 -28 10Z"/>
+      <circle cx="70" cy="92" r="2"/><circle cx="95" cy="106" r="1.4"/>
+      <circle cx="163" cy="134" r="1.8"/><circle cx="167" cy="129" r="1"/>
+      <circle cx="267" cy="25" r="1.4"/><circle cx="237" cy="60" r="1.8"/>
+      <circle cx="194" cy="179" r="1.3"/><circle cx="45" cy="206" r="1"/>
+    </pattern>
+  </defs>
+  <g transform="translate(95 133) scale(.986) rotate(-7) skewX(-11)" stroke-linejoin="round">
+    <!-- Uneven pressure-cut border, ink trap at the row break. -->
+    <path fill="#f9ecd3" d="M37 -26 111 -19 126 -25 198 -21 205 -26 245 -22 305 -28 331 -24 367 -24 391 -19 420 -24 521 -31 538 -25 609 -28 614 -23 655 -28 776 -22 816 12 813 103 823 105 806 144 842 219 875 230 872 312 864 320 871 348 871 419 809 478 795 473 734 471 648 475 636 468 551 471 521 419 473 417 468 472 369 468 357 476 259 467 242 472 119 470 117 476 18 474 -22 432 -24 356 -19 347 -28 311 -20 239 29 204 95 197 90 150 59 126 65 66Z"/>
+    <path fill="#eb3c31" d="M-49 -20 151 23 267 2 724 -10 816 -7 797 155 867 103 837 208 872 196 833 273 853 419 813 461 657 455 663 469 496 443 349 466 218 470 249 445 -53 456 44 413 -5 345 -68 327 116 275 -64 244 115 220 -58 171 141 162 0 76 134 99Z"/>
+    <path fill="#141419" d="M83 -12 532 -18 760 -14 804 22 791 137 822 218 858 236 844 419 810 452 646 448 595 456 554 450 520 377 424 392 420 453 201 454 25 456 -10 421 -6 265 21 220 106 204 102 108Z"/>
+    <path fill="#faf0da" d="M-74 88 85 119 92 133 -5 112 55 118ZM-72 202 61 213 4 215ZM-49 361 102 351 74 359ZM-13 480 175 446 196 453Z"/>
+    <path fill="url(#dots)" d="M-30 -11 142 32 106 104ZM858 125 814 224 795 163ZM-17 442 36 400 80 444Z"/>
+    <use href="#face" transform="translate(12 14)" stroke="#101013" stroke-width="22"/>
+    <use href="#face" transform="translate(5 7)" stroke="#bebbb3" stroke-width="5"/>
+    <use href="#face" stroke="#101013" stroke-width="10"/>
+    <use href="#letters" fill="#f9ecd3"/>
+    <use href="#eight" x="439" fill="#ef4034"/>
+    <use href="#face" fill="url(#scuffs)" opacity=".87"/>
+    <path d="M84 50 121 43 110 48 182 39 126 53 85 55ZM-4 361 103 339 50 354 76 351 21 363ZM330 235 443 215 396 230 366 233 317 247ZM721 108 790 74 767 89 781 85 765 95ZM540 399 618 388 591 395 608 394 541 405ZM471 201 526 166 494 190 500 189Z" fill="#141419"/>
+    <use href="#star" transform="translate(27 53) rotate(-14)" fill="#faf0da" stroke="#141419" stroke-width="6"/>
+    <use href="#star" transform="translate(848 57) rotate(18) scale(.68)" fill="#ef4034"/>
+    <use href="#star" transform="translate(508 432) rotate(13) scale(.84)" fill="#faecd3" stroke="#161518" stroke-width="6"/>
+  </g>
+</svg>
