@@ -74,11 +74,86 @@ def four_legs(rig):
     clip('brake', [(0, sweep), (8, quadruped((-300, 69, 196), (-200, 211, 184), -8)), (16, sweep)], 1)
 
 
+def riding(dip=0, lean=0, spread=0, twist=0):
+    """Bend the legs over planted shoes. Positive lean tips toward board right."""
+    pose = {}
+    pitch = turn(X, lean+dip*.14) @ turn(Y, twist)
+    pivot = REST['Hips']
+    shift = V((0, -dip, lean*2-dip*.32))
+    pose['Hips'] = pivot+shift, turn(Y, twist*.35)
+    for bone in ['Spine', 'Chest', 'Neck', 'Head']:
+        p = pivot + shift + pitch @ (REST[bone]-pivot)
+        pose[bone] = p, pitch if bone != 'Head' else turn(X, lean*.53) @ turn(Y, twist*.31)
+    for s, side in [(-1, 'L'), (1, 'R')]:
+        hip = pivot+shift+pose['Hips'][1] @ (REST['Thigh_'+side]-pivot)
+        foot = REST['Foot_'+side]
+        knee = V((-s*(168+dip*.35), 304-dip*.53, 38+dip*.50+lean*1.7))
+        reach(pose, side, 'Thigh Shin Foot', [hip, knee, foot], ID)
+        arm = 'Arm_'+side
+        shoulder = pivot+shift+pitch @ (REST[arm]-pivot)
+        pose[arm] = shoulder, pitch @ turn(Z, -s*spread)
+        offset(pose, 'Forearm_'+side, rot=turn(X, -dip*.18))
+    return pose
+
+
+def blend(a, b, t):
+    first, last = complete(a, PARENTS), complete(b, PARENTS)
+    return {k: (first[k][0].lerp(last[k][0], t), first[k][1].slerp(last[k][1], t))
+            for k in sorted(a.keys() | b.keys())}
+
+
+def stances(rig):
+    def clip(name, keys, speed=0):
+        action(rig, 'spike.riding.'+name, keys, speed)
+    rest, ready = riding(4, 0, 7), riding(20, 0, 16)
+    clip('stance-idle', [(0, rest), (19, riding(13, -1, 9)), (43, rest)], 7)
+    for direction, s in [('left', -1), ('right', 1)]:
+        start = riding(28, s*15, 24, -9*s)
+        clip('carve-'+direction, [(0, start), (14, riding(33, s*18, 31, -11*s)), (28, start)], 8)
+    clip('crouch', [(0, rest), (7, riding(76, 0, 13)), (12, riding(108, 0, 4))])
+    brake = riding(51, -13, 19, 9)
+    clip('brake', [(0, brake), (9, riding(56, -15, 12, 11)), (18, brake)], 3)
+    clip('switch', [(0, rest), (6, riding(45, 3, 25, -24)), (12, riding(12, 1, 17, -15))])
+    nollie = riding(45, 1, 12, 17)
+    offset(nollie, 'Chest', (38, -12, 0), turn(Z, -12))
+    clip('nollie-stance', [(0, ready), (6, nollie), (14, nollie)])
+    fakie = riding(16, -2, 13, -16)
+    offset(fakie, 'Head', rot=turn(Y, -112))
+    clip('fakie', [(0, fakie), (11, riding(20, -2, 22, -24)), (22, fakie)], 5)
+    cycle = [(0, ready)]
+    for frame, x, y, z in [(1, -175, 201, 85), (3, -123, 140, 220), (6, -163, 69, 190),
+                           (7, -195, 69, 190), (8, -230, 69, 190), (9, -265, 69, 189),
+                           (12, -230, 198, 144), (13, -196, 202, 81)]:
+        pose = riding(54 if frame in (1, 12, 13) else 90, 8, 24, 18)
+        reach(pose, 'R', 'Thigh Shin Foot', [(-114, 360, 31), (-140, 245 if y>100 else 209, 113), (x, y, z)],
+              turn(Y, 88))
+        cycle.append((frame, pose))
+    clip('push', cycle+[(14, ready)], 6)
+    # Tuck the pushing leg before pivoting the shoulders. Plant the front shoe by frame nine.
+    low = quadruped()
+    up = [(0, low)]
+    for frame, t in [(3, .18), (6, .54), (9, .86)]:
+        pose = blend(low, ready, t)
+        for s, side in [(-1, 'L'), (1, 'R')]:
+            offset(pose, 'Foot_'+side, (0, 31 if frame == 6 else 12, 0))
+            offset(pose, 'Shin_'+side, (0, 23, 0))
+            arm = pose['Arm_'+side][0]+V((-46*s, 0, 51*s))
+            elbow = pose['Forearm_'+side][0]+V((-79*s, 33, 75*s))
+            wrist, q = pose['Paw_'+side]
+            reach(pose, side, 'Arm Forearm Paw', [arm, elbow, wrist+V((-101*s, 87*t, 88*s))], q)
+        up.append((frame, pose))
+    up.append((12, ready))
+    action(rig, 'spike.quadruped.pop-up', up, 3)
+    action(rig, 'spike.quadruped.sit-down', [(12-f, pose) for f, pose in reversed(up)])
+    action(rig, 'spike.quadruped.pop-up-ollie', up[:3]+[(9, riding(42, 2, 34)), (12, riding(78, -3, 37))])
+
+
 def export():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = 30
     rig = armature()
     four_legs(rig)
+    stances(rig)
     out = OUT/'motion.glb'
     bpy.ops.export_scene.gltf(filepath=str(out.absolute()), export_format='GLB',
                               export_yup=True, export_force_sampling=False,
