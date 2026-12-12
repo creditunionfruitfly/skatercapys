@@ -1,0 +1,5 @@
+source: 'Prepare tileable, diffuse-only Poly Haven scans with Pillow and Basis Universal.'
+tool: Python 3, Blender 5.3.1 and Pillow
+date: 2026-12-12
+license: original
+author_role: environment
