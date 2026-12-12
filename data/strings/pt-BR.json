@@ -25,6 +25,7 @@
     "close": "Fechar",
     "play": "Jogar",
     "replayIntro": "Rever abertura",
+    "skip": "Pular",
     "playMusic": "Tocar música",
     "pauseMusic": "Pausar música",
     "mute": "Silenciar",
@@ -52,5 +53,25 @@
     "start": "Start",
     "stick": "Analógico esquerdo",
     "dpad": "Direcional"
+  },
+  "run": {
+    "score": "Pontos",
+    "special": "Especial",
+    "balance": "Equilíbrio",
+    "bail": "Queda",
+    "gaps": "Gaps",
+    "smart": "Inteligente",
+    "classic": "Clássico",
+    "assist": "Assistência · 80%",
+    "threshold": "Tempo para segurar",
+    "rebind": "Alterar controles",
+    "flip": "Flip",
+    "grab": "Grab",
+    "grind": "Grind",
+    "revert": "Revert",
+    "nollie": "Nollie",
+    "press": "Pressione um comando",
+    "reset": "Restaurar controles",
+    "best": "Melhor combo"
   }
 }

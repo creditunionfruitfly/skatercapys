@@ -2,6 +2,7 @@ import { Hz } from '../core/loop.ts';
 
 export const action = {
   push: 1, brake: 2, left: 4, right: 8, ollie: 16, trick: 32, spinLeft: 64, spinRight: 128, pause: 256,
+  grind: 512, revert: 1024, nollie: 8192,
 };
 export type Action = keyof typeof action;
 export type Layout = Readonly<Record<string, number>>;
@@ -17,14 +18,19 @@ export interface Frame {
   released: number;
 }
 
-export function padMask(pad: Pick<Gamepad, 'mapping' | 'axes' | 'buttons'> | undefined | null) {
+export const defaultPad: Layout = {
+  0: action.ollie, 2: action.trick, 4: action.spinLeft, 5: action.spinRight, 9: action.pause,
+  12: action.push, 13: action.brake, 14: action.left, 15: action.right,
+};
+
+export function padMask(pad: Pick<Gamepad, 'mapping' | 'axes' | 'buttons'> | undefined | null, mapping?: Layout) {
   if (!pad || pad.mapping !== 'standard') return 0;
   const [x = 0, y = 0] = pad.axes;
-  const held = (index: number) => pad.buttons[index]?.pressed;
-  return (held(12) || y < -0.3 ? action.push : 0) | (held(13) || y > 0.3 ? action.brake : 0)
-    | (held(14) || x < -0.3 ? action.left : 0) | (held(15) || x > 0.3 ? action.right : 0)
-    | (held(0) ? action.ollie : 0) | (held(2) ? action.trick : 0)
-    | (held(4) ? action.spinLeft : 0) | (held(5) ? action.spinRight : 0) | (held(9) ? action.pause : 0);
+  const keys = mapping ?? defaultPad;
+  let mask = (y < -.3 ? action.push : y > .3 ? action.brake : 0) |
+    (x < -.3 ? action.left : x > .3 ? action.right : 0);
+  for (let i = 0; i < pad.buttons.length; i++) if (pad.buttons[i]?.pressed) mask |= keys[i] ?? 0;
+  return mask;
 }
 
 /** Collapse repeats but preserve short taps that begin and end between two steps. */

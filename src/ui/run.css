@@ -1,0 +1,34 @@
+#session { --coal:#181818; --paper:#fff2d4; --rust:#ce3929; font:900 clamp(14px,2.6vmin,25px)/1.15 system-ui,sans-serif; color:var(--paper); text-transform:uppercase; }
+#session :is(.tally,time,.break) { position:fixed; top:var(--inset); background:var(--coal); border-bottom:.18em solid var(--rust); padding:.38em .7em; transform:skew(-8deg); }
+#session .tally { left:var(--inset); font-size:.8em; }
+#session strong { float:right; font-size:1.65em; line-height:.9; margin-left:1em; }
+#session .tally label { display:flex; font-size:.8em; margin-top:.9em; gap:.6em; align-items:center; }
+#session progress { width:10em; height:.9em; appearance:none; accent-color:#ff6047; background:#5c5854; border:0; transform:skew(-6deg); }
+#session progress::-webkit-progress-bar { background:#5c5854; }
+#session progress::-webkit-progress-value { background:#ff6047; }
+#session progress[value="100"] { outline:2px solid #ffcf51; }
+#session progress[value="100"]::-webkit-progress-value { background:#ffcf51; }
+#session time { left:50%; transform:translateX(-50%) skew(-8deg); font-variant-numeric:tabular-nums; }
+#session button { color:inherit; background:#333; border:0; padding:.5em .8em; font:inherit; text-transform:inherit; cursor:pointer; }
+#session button:focus-visible, #session button:hover { outline:3px solid #ffcf51; }
+#session .break { right:var(--inset); }
+#session .balance { width:18vmin; height:1.2vmin; position:fixed; left:50%; top:40%; transform:translateX(-50%); background:linear-gradient(90deg,var(--rust) 15%,var(--paper) 15% 48%,black 48% 52%,var(--paper) 52% 85%,var(--rust) 85%); border:3px solid #111; }
+#session .vertical { left:60%; top:55%; transform:translateX(-50%) rotate(90deg); }
+#session .balance i { position:absolute; top:50%; left:var(--needle); width:2vmin; height:2vmin; background:#ffcf51; border:3px solid #111; transform:translate(-50%,-50%) rotate(45deg); }
+#session .feed { position:fixed; bottom:9vh; left:50%; width:86vw; text-align:center; transform:translateX(-50%) skew(-8deg); pointer-events:none; }
+#session .feed > :not(:empty) { display:table; margin:auto; padding:.18em .5em; background:var(--coal); }
+#session .feed span:not(:empty) { background:var(--rust); color:white; font-size:1.28em; }
+#session .feed small:not(:empty), #session .bank span:not(:empty) { color:var(--coal); background:#ffcf51; }
+@media (prefers-reduced-motion:no-preference) {
+  #session .lost { animation:drop-line .6s forwards; }
+  @keyframes drop-line { 20%,60% { margin-left:1vw; } 40% { margin-left:-1vw; } to { bottom:-20vh; opacity:0; } }
+}
+#session dialog { background:var(--coal); color:inherit; border:0; border-top:6px solid var(--rust); max-height:77dvh; width:min(85vw,520px); font-size:clamp(14px,2.1vmin,18px); padding:1.4em; }
+#session dialog::backdrop { background:#100f0db0; }
+#session h2 { margin:.12em 0 .85em; font-style:italic; }
+#session .resume { float:right; background:var(--rust); }
+#session dialog :is(label,summary) { display:block; margin:.9em 0; cursor:pointer; }
+#session dialog p { font-weight:500; text-transform:none; }
+#session input { accent-color:#ffcf51; vertical-align:middle; }
+#session select { font:inherit; }
+#session section { display:grid; grid-template-columns:1fr auto auto; gap:.3em; align-items:center; margin-bottom:1em; font-size:.85em; }
