@@ -1,7 +1,7 @@
 /** Use native buttons and dialog focus. A gamepad acts on the same active element as a keyboard. */
 export function menuInput(dialog: HTMLDialogElement, interact: () => void,
   controls: { capturing():boolean; input(code:string,pad?:boolean):void }, back:()=>void) {
-  const active = () => dialog.open || !!document.querySelector('#intro') || !!document.querySelector<HTMLElement>('#title')?.offsetWidth;
+  const active = () => !document.querySelector('#rotate[open]') && (dialog.open || !!document.querySelector('#intro') || !!document.querySelector<HTMLElement>('#title')?.offsetWidth);
 
   function navigate(key: string) {
     const skip = document.querySelector<HTMLElement>('#intro button');

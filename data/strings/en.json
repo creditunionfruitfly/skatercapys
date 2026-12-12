@@ -102,5 +102,15 @@
     "press": "Press a control",
     "reset": "Reset controls",
     "best": "Best combo"
+  },
+  "touch": {
+    "rotate": "Turn to landscape",
+    "turn": "Rotate your device to skate the Pantanal.",
+    "move": "Move and steer",
+    "w": "Trick",
+    "a": "Spin L",
+    "s": "Ollie",
+    "d": "Spin R",
+    "help": "Drag the stick to push, turn or brake. Hold S and release to ollie. Tap W to flip, hold to grab or grind. Spin with A and D."
   }
 }

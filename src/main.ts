@@ -1,8 +1,16 @@
+import features from '../data/flags.json' with { type: 'json' };
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
 import { formatStamp, isNewerBuild, parseBuildInfo } from './core/build-info.ts';
 const body = document.body;
 const params = new URLSearchParams(location.search);
+
+if (features.flags.some(f => f.id === 'touch' && f.enabled) &&
+    (matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0)) {
+  const { landscapeGuard } = await import('./ui/rotate.ts');
+  document.body.dataset.touch = 'true';
+  await landscapeGuard(params.get('lang') === 'pt-BR');
+}
 
 function supportsWebGL2(): boolean {
   try {

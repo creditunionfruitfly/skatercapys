@@ -41,7 +41,7 @@
     {"id": "captions", "enabled": true, "description": "Sound captions"},
     {"id": "reduced-motion", "enabled": true, "description": "Reduced motion"},
     {"id": "rebinding", "enabled": true, "description": "Control rebinding"},
-    {"id": "touch", "enabled": false, "description": "Touch controls"},
+    {"id": "touch", "enabled": true, "description": "Touch controls"},
     {"id": "intro-movie", "enabled": true, "description": "Intro movie"},
     {"id": "title-screen", "enabled": true, "description": "Title screen"},
     {"id": "stage-pantanal", "enabled": true, "description": "Pantanal Halfpipe"},

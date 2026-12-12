@@ -35,17 +35,18 @@ export function padMask(pad: Pick<Gamepad, 'mapping' | 'axes' | 'buttons'> | und
 
 /** Collapse repeats but preserve short taps that begin and end between two steps. */
 export class Actions {
-  device: 'keyboard' | 'gamepad' = 'keyboard';
+  device: 'keyboard' | 'gamepad' | 'touch' = 'keyboard';
   keys = new Set<string>();
   held = 0;
   private pressed = 0;
   private released = 0;
   private pad = 0;
+  private fingers = 0;
   private buffered = new Map<number, number>();
   layout: Layout = smartKeys;
 
   private sync() {
-    let combined = this.pad;
+    let combined = this.pad | this.fingers;
     for (const code of this.keys) combined |= this.layout[code] ?? 0;
     this.pressed |= combined & ~this.held;
     this.released |= this.held & ~combined;
@@ -61,6 +62,13 @@ export class Actions {
     return true;
   }
 
+  touch(mask: number) {
+    if (mask === this.fingers) return;
+    this.fingers = mask;
+    this.device = 'touch';
+    this.sync();
+  }
+
   gamepad(mask: number) {
     if (mask === this.pad) return;
     this.device = 'gamepad';
@@ -71,7 +79,7 @@ export class Actions {
   clear() {
     this.buffered.clear();
     this.keys.clear();
-    this.pad = this.pressed = 0;
+    this.pad = this.fingers = this.pressed = 0;
     this.sync();
   }
 
