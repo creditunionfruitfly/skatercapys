@@ -30,7 +30,7 @@ export function chaseCamera(world: World, state: RideState) {
     if (state.mode === 'grind') {
       desired.set(p.x - x * 2.8 - z * 2, p.y + 1.1, p.z - z * 2.8 + x * 2);
     }
-    if (state.mode === 'bail' && state.bailTicks <= 24) desired.copy(eye);
+    if (!initial && state.mode === 'bail' && state.bailTicks <= 24) desired.copy(eye);
     lastTarget.copy(target);
     lead = crossing ? 0 : Math.min(1, lead + 4 * dt);
     target.set(p.x + 2 * x * lead, p.y + 0.6 - 0.3 * lead, p.z + 2 * z * lead);

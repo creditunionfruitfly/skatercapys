@@ -17,6 +17,7 @@ interface Pose {
   recoveryPhase: 'none' | 'fall' | 'slide' | 'shake' | 'remount';
   boardPosition: Vector3; boardAngle: number;
   balance?: number; wallSide?: number; wallContact?: Vector3;
+  mode?: string; transfer?: boolean;
 }
 
 interface Move {
@@ -38,7 +39,7 @@ export async function loadSkater(params: URLSearchParams) {
 
 /** Advance skeletal clips and secondary motion once per simulation tick, including in capture. */
 export function animateSkater(model: Object3D, clips: AnimationClip[], seed: string, reduced: boolean) {
-  const rng = createRng(seed).fork('animation');
+  let rng = createRng(seed).fork('animation');
   const mixer = new AnimationMixer(model);
   const rig = accessories(model, reduced);
   for (const clip of clips) {
@@ -61,7 +62,7 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
   let upright = false, inAir = false, previousBack = false, pop = 0, sit = 0;
   let tick = 0, flick = 0, flop = 0, nextFlick = rng.int(6 * Hz, 10 * Hz);
   let air = 'ollie', landing = 'land-clean', switched = 0, popClip = '', lastSpecial = false;
-  let turned = false, finishHalfTurn = false;
+  let turned = false, finishHalfTurn = false, crossingSpine = false;
   let timer = 0, bail = '', lastCooldown = 0;
 
   function layer() {
@@ -159,8 +160,17 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
     if (wallTicks) model.position.addScaledVector(contact, wallTicks / 3);
     const againstWall = move?.id === 'wallride';
     const yaw = againstWall ? Math.atan2(s.velocity.z, s.velocity.x) : s.yaw;
-    model.rotation.set(0, -yaw - (s.grounded || againstWall ? 0 : s.spin * Math.PI / 180)
-      - (s.backwards !== turned ? Math.PI : 0), s.backwards !== turned ? -s.pitch : s.pitch, 'YXZ');
+    // A vert return keeps the nose above the tail until the trucks roll back down
+    // the same wall. Only a transfer points the nose down the opposite wall.
+    if (s.transfer) crossingSpine = true;
+    if (s.mode !== 'vert') crossingSpine = false;
+    const facing = s.backwards !== turned ? Math.PI : 0;
+    const spin = s.grounded || againstWall ? 0 : s.spin * Math.PI / 180;
+    if (s.mode === 'vert') {
+      // Spin around the tilted board normal. Turning 180° must not roll Spike into the wood.
+      model.rotation.set(0, -yaw, crossingSpine ? s.pitch : Math.abs(s.pitch), 'YXZ');
+      model.rotateY(-spin - facing);
+    } else model.rotation.set(0, -yaw - spin - facing, facing ? -s.pitch : s.pitch, 'YXZ');
 
     let name = locomotion(s, held);
     if (s.recoveryPhase === 'shake' || s.recoveryPhase === 'remount') name = 'recovery.' + (s.recoveryPhase === 'shake' ? 'shake-off' : 'remount');
@@ -217,6 +227,27 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
   }
   return {
     model, step,
+    set reducedMotion(value: boolean) { rig.reducedMotion = value; },
+    restart() {
+      // Drop held clips and reset the accessory solvers on the next step without
+      // reloading the GLBs. A restart begins in the four-legged spawn pose.
+      bodyClip('');
+      boardClip('');
+      spinClip('');
+      mixer.stopAllAction();
+      mixer.time = 0;
+      for (const layer of lean) layer?.play().setEffectiveWeight(0);
+      board.position.copy(rest);
+      board.quaternion.identity();
+      chestQ.copy(chest.quaternion);
+      upright = inAir = previousBack = lastSpecial = loose = turned = finishHalfTurn = crossingSpine = false;
+      tick = pop = sit = timer = switched = flick = flop = lastCooldown = wallTicks = 0;
+      bail = '';
+      rng = createRng(seed).fork('animation');
+      nextFlick = rng.int(6 * Hz, 10 * Hz);
+      blinkAt = rng.int(90, 220);
+      earAt = rng.int(75, 200);
+    },
     dispose() {
       mixer.stopAllAction();
       mixer.uncacheRoot(model);

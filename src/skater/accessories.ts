@@ -14,7 +14,7 @@ export function accessories(model: Object3D, reduced: boolean) {
   const hair = node(spec.hair.mesh);
   const time = { value: 0 }, flutter = { value: 0 };
   hair.traverse(mesh => {
-    if (!(mesh instanceof Mesh) || reduced || !mesh.geometry.hasAttribute('_flutter')) return;
+    if (!(mesh instanceof Mesh) || !mesh.geometry.hasAttribute('_flutter')) return;
     mesh.material = mesh.material.clone();
     const material: MeshStandardMaterial = mesh.material;
     material.onBeforeCompile = shader => {
@@ -71,7 +71,7 @@ export function accessories(model: Object3D, reduced: boolean) {
   }
 
   function step(velocity: Vector3, flop: number, swoop: number, reset = false) {
-    ++time.value;
+    time.value = reset ? 1 : time.value + 1;
     flutter.value = reduced ? 0 : Math.min(velocity.length(), 14) * 0.00032;
     head.getWorldPosition(skull);
     nose.set(0.13, -0.025, 0.05).applyMatrix4(head.matrixWorld);
@@ -102,5 +102,5 @@ export function accessories(model: Object3D, reduced: boolean) {
     }
     chain.instanceMatrix.needsUpdate = true;
   }
-  return { step, resetBones };
+  return { step, resetBones, set reducedMotion(value: boolean) { reduced = value; } };
 }
