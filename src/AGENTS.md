@@ -1,13 +1,9 @@
-# src/: Engine Engineer conventions
+# Engine conventions
 
-- Folders follow README's layout: core, input, interaction, cats, anim, render, scenes, economy, audio, ui, save. One concern per module; no barrel files.
-- Import with explicit `.ts` extensions, so Node runs `tools/` and `tests/` code without a build step. Keep syntax erasable (no enums, namespaces or parameter properties).
-- Runtime URLs only through `assetUrl()` and `siteUrl()` in `core/assets.ts`. ESLint rejects literal paths that start with `/`.
-- Randomness only through `core/rng.ts`, with one forked stream per system or cat. ESLint rejects `Math.random`.
-- Simulation code (cats, economy, chores) runs on the fixed 30 Hz step and never reads wall-clock time. Rendering and UI may.
-- Systems talk through the typed event bus. The DOM UI and audio react to events and never reach into the scene.
-- Storage only through `core/storage.ts` (from M0-2): channel-namespaced, in try/catch, with migrations for every format change.
-- Unfinished features read their flag through `core/flags.ts` and stay off by default.
-- No allocations in per-frame code: reuse vectors, matrices and arrays.
-- three.js: import from `three` and `three/addons/…`, and dispose every geometry, material and texture you create.
-- Every module gets `tests/unit/<module>.test.ts`; anything visible gets a smoke-test assertion.
+- Keep simulation in `core/`, `physics/`, `tricks/` and `skater/`. Stage and mode code owns the run. Rendering, animation, camera, UI and audio consume simulation state. Keep trick resolution and scoring pure.
+- Use erasable TypeScript and explicit `.ts` imports. Keep tuning in `data/`. Branch unfinished features from off-by-default flags and use `?flags=` to test them.
+- Step the simulation at 60 Hz. Above 10 m/s use two collision substeps. Interpolate for display. Read no wall clock in simulation and fork labeled streams from `core/rng.ts`. Physics and trick changes need tests and golden input replays.
+- Read authored collision, rails, coping, ledges and gap volumes from stage exports. Keep Spike on all fours at spawn and after a bail. Pop up after two pushes at 35% of `maxPush` or immediately on an ollie.
+- Target 60 fps on Low. Reuse scratch objects and dispose three.js resources. Include measurements and screenshots for visible work.
+- Resolve files through `assetUrl` and `siteUrl` in `core/assets.ts`. S00-3 replaces the temporary hash query with the shared pool. Use query parameters for navigation and `skatercapys-<channel>` for versioned saves.
+- Run `npm run check` and the task acceptance command. Exercise normal and decoy bases when changing URLs.

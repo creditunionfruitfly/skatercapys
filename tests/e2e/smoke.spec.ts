@@ -20,19 +20,20 @@ test.beforeAll(async ({ request, baseURL }) => {
   throw new Error(`The live site still serves ${seen}, not ${expectCommit}, after 5 minutes.`);
 });
 
-test('boots the café with no console errors', async ({ page }, testInfo) => {
+test('boots the test park with no console errors', async ({ page }, testInfo) => {
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
   });
   page.on('pageerror', (error) => problems.push(String(error)));
 
-  await page.goto('./');
+  await page.goto('./?stage=testpark');
+  await expect(page).toHaveTitle('Sk8r Capys');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await expect(page.locator('body')).toHaveAttribute('data-live-version', /^(ok|newer)$/);
   await expect(page.locator('#build-stamp')).toHaveText(/\S+ · \S+/);
 
-  await page.screenshot({ path: testInfo.outputPath('cafe.png') });
+  await page.screenshot({ path: testInfo.outputPath('testpark.png') });
   expect(problems).toEqual([]);
 });
 
@@ -48,7 +49,7 @@ test.describe('site files', () => {
   });
 
   test('unknown paths are 404s, as on Pages', async ({ request, baseURL }) => {
-    const response = await request.get(new URL('no-such-room/', baseURL).href);
+    const response = await request.get(new URL('no-such-stage/', baseURL).href);
     expect(response.status()).toBe(404);
   });
 });

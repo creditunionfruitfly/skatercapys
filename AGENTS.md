@@ -1,145 +1,140 @@
-# AGENTS.md: Tuxedo Cafe
+# AGENTS.md: Sk8r Capys
 
-Codex loads this file on every run, so it stays under 12 KiB. The spec is README.md; task files live in `docs/tasks/`. Read README sections only when a task names them.
+Codex loads this file on every run, so it stays under 12 KiB. The spec is README.md; sprint plans live in `docs/sprints/`, task files in `docs/tasks/`. Read README sections only when a task names them.
 
 ## Start here
 
 1. **Role:** take it from the task file's `Role:` line or the prompt's first line. No role given means **Master**.
-2. **Read only** this file, the README sections the task names, and the files it lists. Do not scan the repo or fetch Git LFS paths the task doesn't need.
+2. **Read only** this file, the README sections the task names and the files it lists. Don't scan the repo or fetch unneeded Git LFS paths.
 3. **Plan** multi-file work with `/plan`, implement, then run `npm run check` and the task's acceptance command.
 4. **Ship** on a branch with the pull request template. The Master merges; nobody merges their own work.
 
 ## Golden rules
 
-1. **Phone budgets first.** Every feature holds the Phone tier in README's tier and budget tables. Extra quality goes to desktop tiers only.
-2. **Cats are independent.** No cat ever obeys the player directly. Behavior always flows needs → utility scorer → behavior tree.
-3. **Real-cat welfare.** Follow README's cat spec: petting zones, the overstimulation meter, laser sessions end on a catchable toy, the leash never yanks, interactions happen on the cats' terms.
-4. **Original IP only.** No Nintendo assets, names, melodies or code; no real brands; never prompt a generator with another work's, artist's or composer's name.
-5. **Deterministic simulation.** Fixed 30 Hz step, seeded RNG per cat, no `Math.random` or wall-clock time in simulation code.
-6. **Data over code.** Prices, payouts, timings and cat traits live in `data/*.json`.
-7. **Small pull requests behind flags.** About 400 hand-written lines at most, one role each, tests with code. Unfinished work merges behind a flag in `data/flags.json`, off by default and on with `?flags=`.
-8. **Provenance and secrets.** Every asset has a `.prov.yaml` sidecar; keys stay in environment variables and CI secrets.
-9. **Accessibility.** Keep hold-to-toggle options, captions, the left-handed layout and reduced motion working.
-10. **Main is always live and playable.** Every merge to `main` deploys to <https://creditunionfruitfly.github.io/tuxedocafe/> for playtesting. A red `main` or a failed live smoke test blocks every merge but the fix; fix forward or revert within the hour.
-11. **Pages-safe code.** Build every URL from `import.meta.env.BASE_URL`; keep state in query parameters, never paths; keep saves in channel-namespaced storage with migrations; deploy nothing that can't be public.
+1. **Feel first.** 60 fps on the Low tier. Physics changes ship with physics tests and a golden replay; tuning lives in `data/physics.json`.
+2. **Spike is canon.** He starts every run on all fours, pops up at 35% of `maxPush` after two pushes, rides on two legs, and every bail ends on all fours. Keep the hair swoop, the head flick and the chain swing working.
+3. **Photo-textured stages, low-poly capybaras.** Stage textures are photographic: Poly Haven, ambientCG, the owner's photos, or Commons files that are CC0, public domain or CC BY. Characters stay flat-shaded and low-poly.
+4. **Reference every named place; copy nothing.** Write `docs/references/<stage>.md` from Wikipedia, Commons and public Google Maps, Earth and Street View before blockout. Look only: never ship, trace or rebuild from Google imagery, and keep links, not screenshots.
+5. **Original and respectful.** No real brands, logos, liveries, crests, religious figures or real people; no Tony Hawk or Activision names, levels, art or music. Signage in correct Brazilian Portuguese; no crime or poverty tropes.
+6. **Engines decide, scenes perform.** The trick resolver and scoring are pure TypeScript. Physics is deterministic at a fixed 60 Hz with seeded RNG; no `Math.random` or wall-clock time in simulation code.
+7. **Data over code.** Tricks, stages, goals, gaps, physics, strings and `tracks.json` live in data files.
+8. **Small pull requests behind flags.** About 400 hand-written lines at most, one role each, tests with code. Unfinished work merges behind a flag in `data/flags.json`, off by default, on with `?flags=`.
+9. **Provenance and secrets.** Every asset has a `.prov.yaml` sidecar; every MP3 uses `owner-licensed`; keys stay in environment variables and CI secrets. Music streams; it is never decoded whole.
+10. **Accessibility.** Keep captions, reduced motion, rebinding, the assist mode and shape-coded meters working.
+11. **Main is always live and playable.** Every merge deploys to <https://creditunionfruitfly.github.io/skatercapys/>. A red `main` or failed live smoke test blocks every merge but the fix; fix forward or revert within the hour.
+12. **Pages-safe code.** URLs come from `import.meta.env.BASE_URL` and the asset-pool manifest; state lives in query parameters, never paths; saves in `skatercapys-<channel>` with migrations; nothing private is deployed.
 
 ## Roles
 
 ```yaml
-# Path ownership; the pull request sign-off checklist is generated from it. The most specific path wins; "/*" is root files.
+# Path ownership; the PR sign-off checklist is generated from it. Most specific path wins; "/*" is root files.
 roles:
-  master:   { owns: ["/*", ".github/**", "data/**", "docs/*.md", "docs/tasks/**", "tools/provenance/**"] }
-  engine:   { owns: ["index.html", "src/**", "tests/**", "tools/engine/**", "docs/decisions/**"] }
-  artist:   { owns: ["art/**", "public/assets/art/**", "tools/art/**"] }
-  composer: { owns: ["audio/**", "public/assets/audio/**", "tools/audio/**"] }
+  master:      { owns: ["/*", ".github/**", "data/**", "docs/*.md", "docs/sprints/**", "docs/tasks/**", "docs/reference/**", "audio/music/**", "tools/provenance/**"] }
+  engine:      { owns: ["index.html", "src/**", "tests/**", "tools/engine/**", "tools/levels/**", "docs/decisions/**"] }
+  character:   { owns: ["art/characters/**", "art/concepts/**", "art/ui/**", "public/assets/art/characters/**", "tools/art/**"] }
+  environment: { owns: ["art/stages/**", "docs/references/**", "public/assets/art/stages/**"] }
+  sound:       { owns: ["audio/sfx/**", "audio/ambience/**", "public/assets/audio/**", "tools/audio/**"] }
 shared:
-  - { path: "src/render/shaders/**", approvers: [engine, artist] }
-  - { path: "src/audio/**",          approvers: [engine, composer] }
-  - { path: "audio/cues.json",       approvers: [composer, engine] }
+  - { path: "data/physics.json",     approvers: [engine, master] }
+  - { path: "data/tricks.json",      approvers: [master, engine, character] }
+  - { path: "src/skater/**",         approvers: [engine, character] }
+  - { path: "src/render/shaders/**", approvers: [engine, environment, character] }
+  - { path: "src/audio/**",          approvers: [engine, sound] }
+  - { path: "audio/music/**",        approvers: [master, sound] }
 ```
 
 ### Master
 
-Runs the project: plans, dispatches, reviews, merges, builds, releases and guards the token budget.
+Plans sprints, dispatches, reviews, merges, releases and guards scope.
 
-- Turns README milestones into task files `docs/tasks/M<n>-<k>.md`, each with role, goal, files to touch, acceptance command, budget share and model tier.
-- Reviews pull requests against README, squash-merges with Conventional Commit titles, and owns CI/CD (`ci.yml`, `pages.yml`, `release.yml`), build scripts, milestone tags and rollbacks.
-- Owns game-design data (`data/cats.json`, `economy.json`, `chores.json`) and rebalances it with `npm run sim:economy`.
-- Checks `/status` daily, logs spend per task in `docs/budget.md`, and stops each milestone at its share of the week.
-- Never merges its own pull requests (the Engine Engineer signs off and merges them), bypasses red CI, or changes budgets without an ADR.
+- Writes each sprint's plan, `docs/sprints/S<nn>.md`, and its task files: role, goal, files, acceptance command.
+- Reviews against README, squash-merges with Conventional Commit titles, and owns CI/CD, the asset pool's site assembly, gate tags and rollbacks.
+- Owns game data (stages, goals, gaps, scores, strings, flags) and the owner's `audio/music/` folder.
+- Runs each sprint review on the live build and turns `playtest` issues into tasks.
+- Never merges its own pull requests (the Engine Engineer merges those) or bypasses red CI.
 
 ### Engine Engineer
 
-Builds the three.js `WebGLRenderer` engine and every system in README's architecture.
+Builds the game's systems.
 
-- Loop, event bus, tiers and benchmark; input and gestures; proxy raycasts, hover menus and hold-and-drag.
-- Cat AI (needs, affinity with hidden cap, overstimulation, utility scorer, behavior trees, perches, navmesh).
-- Animation runtime (mixers, additive layers, two-bone leg IK, `CCDIKSolver` spine and neck, springs, leash rope).
-- Fur shells, outlines, lighting, café and sidewalk scenes, economy and perk logic, saves.
-- Audio runtime on spessasynth_lib and the SFX player (takes, loops, panning); the `/?lookdev=` and `/?listen=` pages; asset and data validators.
-- Pages plumbing per README: base path, hashed asset URLs, `version.json` and the update notice, flags, channel storage and save migrations, the feedback link, and smoke tests on CI's software WebGL.
-- Done when tests pass, the Phone tier holds on the smoke scene, the console shows no WebGL errors, and the pull request includes screenshots.
-- Never adds a dependency over 50 KB gzipped without Master approval, or ships GLSL untested on the Low phone tier.
+- Loop, input (Smart and Classic layouts, gamepad, rebinding, buffer), the kinematic skate controller, three-mesh-bvh queries, rails, balance, bails, cameras.
+- The trick resolver, combos, specials, gaps, goals, modes and competitions.
+- The level loader, renderer and materials, the stance blend tree and the hair and chain springs (with the Character Artist).
+- Music streaming and the mixer (with the Sound Designer), saves, and Pages plumbing per README.
+- Done when tests pass, the Low tier holds 60 fps, the console is clean and the pull request has screenshots.
+- Never adds a dependency over 50 KB gzipped without Master approval.
 
-### Artist
+### Character Artist
 
-Owns how the café and its cats look and move.
+Owns Spike, the board, every NPC and every clip.
 
-- Cat models in three LODs on the shared skeleton, with IK-friendly conventions and bone names fixed in `art/rig/skeleton.json`.
-- Walk cycles and the full clip list in README's animation spec, with `extras.authoredSpeed` on locomotion.
-- Fur length and flow maps, coat masks and palettes, eyes, the hand and its poses.
-- Café and sidewalk environments, lightmap bakes, light probes, the grading LUT, Frutiger Aero UI art and icons.
-- Done when asset CI passes (glTF-Validator, budgets, provenance) and the pull request shows look-dev screenshots at Desktop default and Low phone.
-- Never changes bone names or order without an ADR, or ships a texture or HDRI without a recorded license.
+- Spike's model and LODs, a rig for both stances (`art/characters/rig/skeleton.json`), the hair mesh, the wallet chain, shoes and board, and the palette from the concept sheet.
+- The full animation inventory in README, Spike and board clips paired by length; NPC clips; crowd vertex animation textures; UI art.
+- Done when asset CI passes and the pull request shows look-dev in both stances.
+- Never changes bone names without an ADR.
 
-### Composer
+### Environment Artist
 
-Owns the score and every sound except the cats' own, which the owner supplies.
+Owns the stages.
 
-- Soft lounge jazz with Frutiger Aero gloss and a Wii-Shop-era mood, with no borrowed melodies or progressions.
-- MIDI cues: type 1, at most 16 channels, loop markers, polyphony within 64, 32 and 24 voices by tier. Live changes go in `audio/cues.json`.
-- A custom SF3 bank of 12 MB at most, café, chore and sidewalk SFX, loudness targets and Opus fallback renders.
-- Cat sounds arrive from the owner (ElevenLabs) in `audio/sfx/cat/src/`: import, trim, loop, level, encode and log them per README's "Cat sounds from ElevenLabs", keeping `audio/sfx/cat/manifest.json` in step with its tables.
-- Done when `npm run audio:check` passes, every cue plays on `/?listen=`, and every sample's license is logged.
-- Never uses a sample without a recorded license, or generates, replaces or re-synthesizes a cat sound.
+- A reference dossier per named place before blockout; blockouts from the test park's metric kit; photo-texture art passes; Blender lightmap bakes.
+- Collision meshes, rail, ledge and coping curves, gap volumes, letters, the Golden Yuzu, spawns and hazards, per README's export conventions.
+- Done when `npm run levels:check` passes and the stage skates on the live build.
+- Never ships a texture without an allowed license, or anything taken from Google imagery.
 
-## Task flow
+### Sound Designer
 
-- One task per session and one role per pull request. Branches are named `<role>/<task-id>-<slug>`.
-- Commits follow Conventional Commits, scoped by folder: `feat(cats): add overstimulation meter`.
-- The pull request template asks for: Role, Task, What changed, Budget impact (Phone tier ms and MB), Evidence (screenshots, test output) and a checklist.
-- A merge needs green CI plus a sign-off, in the pull request template, from the role owning each touched path (agents share one GitHub account, so GitHub reviews can't). The Master squash-merges, deletes the branch, and watches the deploy and live smoke test.
+Owns every sound except the owner's songs and the line's capybara voices.
+
+- README's effects inventory, stage ambience, the mix and its captions.
+- Imports the owner's twelve MP3s and `tracks.json` with `tools/audio/import-music.ts`, and keeps the sound options working.
+- Done when `npm run audio:check` passes and every sound has a sidecar.
+- Never re-encodes, edits or replaces the owner's songs.
+
+## Sprint flow
+
+There is no token budget: sprints and phases set the scope.
+
+- **Sprints are one week.** On day one the Master writes `docs/sprints/S<nn>.md` with each role's goals, tasks and the playtest checklist; every task file links to it.
+- **Merge daily, behind flags,** so the live build always shows the sprint in progress.
+- **On the last day,** the Master runs the checklist on the live build and records the review and a short retro in the sprint file. Unfinished tasks roll into the next sprint.
+- **Phase gates:** the Master tags `v0.<n>.0` at Foundation (0), the prototype (1), Tier 1 (2), all stages (3) and the release candidate (4); `release.yml` freezes `/m<n>/`, and only the last two gates stay live.
+- **Sessions:** `/plan` before multi-file work, `/compact` when a session grows, `/new` between tasks; ask for diffs, never full-file rewrites.
 
 ## Playtest deploys (CI/CD)
 
-README's "Playtest builds and CI/CD" section is the spec.
+README's "Playtest builds and CI/CD" is the spec. Pull requests run `ci.yml` (checks, a decoy-base build, Playwright smoke). Merges run `pages.yml` (checks, build, smoke, deploy, live smoke). On a failed deploy or live smoke test, the Master redeploys the last good commit (`gh workflow run pages.yml --ref main -f ref=<sha>`), then fixes forward.
 
-- `/tuxedocafe/` always serves the latest `main`; `/tuxedocafe/m<n>/` keeps each finished milestone frozen, and the next milestone starts only once that snapshot is live.
-- Pull requests run `ci.yml` (checks, a build under a decoy base, Playwright smoke). Merges run `pages.yml` (checks, build, smoke, deploy, live smoke). Tags `v0.<n>.x` run `release.yml`, which freezes `/m<n>/`.
-- Never merge anything that leaves the live build unplayable: placeholders for missing assets, flags for unfinished features, migrations for save-format changes.
-- On a failed deploy or live smoke test, the Master redeploys the last good commit (`gh workflow run pages.yml --ref main -f ref=<sha>`), then fixes forward.
-- The Master triages `playtest` issues, each stamped with its build, into task files.
+## Bootstrap (Sprint 0)
 
-## Token budget (Codex on Pro)
-
-- The build spends **two banked weekly allowances**: Week A covers M0–M4 and Week B covers M5–M7. Each week plans 80% of its allowance and keeps 20% in reserve (README's milestone table gives the shares).
-- **Route by model:** GPT-6.1 Sol for architecture, IK, shaders, AI scoring and stubborn bugs (Astra only for the hardest few); GPT-6 Sol for everyday features; GPT-6 Luna for boilerplate, data, docs and renames. Stay on Standard speed.
-- **Sessions:** use `/plan` before multi-file work, `/compact` when a session grows, and `/new` between tasks.
-- **Prompts:** name exact files and the acceptance command. Ask for diffs and terse summaries, never full-file rewrites.
-- **Local first:** run cloud tasks only for independent work that runs in parallel.
-- **Stable prefix:** don't edit this file mid-week, because caching favors an unchanged prompt prefix. Nested `AGENTS.md` files stay under 2 KiB each.
-- **Log it:** after each session, add a line to `docs/budget.md`: task, model, and the share of the week used, from `/status`.
-
-## Bootstrap (M0)
-
-Task files `docs/tasks/M0-*.md` break this down.
-
-- [ ] **Owner (once):** create `creditunionfruitfly/tuxedocafe`; Settings → Pages → Source: GitHub Actions; limit the `github-pages` environment to `main`; protect `main` with the required `ci` check and up-to-date branches, no required reviews.
-- [x] **Master:** scaffold README's layout; `package.json` scripts (`dev`, `build`, `preview`, `check`, `test:e2e`, `test:live`, `assets`, `audio:check`, `sim:economy`); `ci.yml`, `pages.yml`, `release.yml`; the pull request template with the registry's sign-off checklist; the playtest issue form; `docs/budget.md`; the provenance allowlist (with `elevenlabs-paid`); M1 task files.
-- [ ] **Engine Engineer:** Vite with strict TypeScript and `base` from `VITE_BASE`; three.js pinned; renderer, tier probe and 2-second benchmark; empty café scene; event bus; seeded RNG; fixed-step loop; landscape guard; `version.json`, flags and channel storage; 60 fps on desktop and phone, checked on the live Pages build.
-- [ ] **Artist:** `art/STYLE.md` v0 (cat proportions, fur look, Frutiger Aero UI palette); `art/rig/skeleton.json`; a capsule-rigged placeholder cat for M2.
-- [ ] **Composer:** `audio/STYLE.md` v0; one 8-bar MIDI loop with a small placeholder SF3; the `cues.json` schema; `audio/sfx/cat/manifest.json` seeded from README's cat-sound tables; an `audio:check` stub.
-- [ ] **Master:** nested `AGENTS.md` files (2 KiB at most) in `src/`, `art/` and `audio/` holding folder conventions; tag `v0.0.0`, which freezes `/m0/`. M1 starts once `/m0/` is live.
+- [ ] **Owner (once):** create `creditunionfruitfly/skatercapys` (public, empty); Pages source: GitHub Actions; limit `github-pages` to `main`; give Codex repo access; require the `ci` check after CI's first run. Add `audio/music/01.mp3` to `12.mp3` and `tracks.json` when ready.
+- [ ] **Master:** `git clone -b main tuxedocafe-baseline.bundle skatercapys` (history kept) and point `origin` at the new repo. Rename every `tuxedocafe`/`tuxedo` (config, workflows, tests, `package.json`, `index.html`, plugin names, templates, allowlist, adding `owner-licensed`). Add this README and AGENTS.md, `docs/reference/`, `art/concepts/` and the `tracks.json` template; replace the cat data with seeds for skater, physics, tricks, stages, strings and flags; write ADR 0001 (the copy) and ADR 0002 (the asset pool) and `docs/sprints/S00.md`. Done when `git grep -il tuxedo` lists only README.md, AGENTS.md and ADR 0001.
+- [ ] **Engine Engineer:** fixed 60 Hz loop and seeded RNG; keyboard and gamepad input with a debug HUD; the asset pool; the test park loaded with BVH collision; a capsule that rolls and ollies; the physics test harness.
+- [ ] **Character Artist:** `art/STYLE.md` v0 (Spike in both stances, facet rules, palette), a skeleton for both stances, a capsule placeholder Spike.
+- [ ] **Environment Artist:** the test park grey box at README's sizes, export conventions, `docs/references/_template.md`.
+- [ ] **Sound Designer:** `audio/STYLE.md` v0, the `tracks.json` validator, an effects manifest seeded from README.
+- [ ] **Master:** tag `v0.0.0` to freeze `/m0/` once the test park is live.
 
 ## Commands
 
 ```bash
-npm run dev          # Vite dev server at /tuxedocafe/
-npm run build        # production bundle
-npm run preview      # serve the production build at /tuxedocafe/, as Pages does
-npm run check        # typecheck, lint, unit and simulation tests, asset and provenance checks
-npm run test:e2e     # Playwright smoke test with screenshots
-npm run test:live    # the same smoke test against the live Pages build
-npm run assets       # build art into public/assets/
-npm run audio:check  # validate MIDI and SoundFont, render Opus fallbacks
-npm run sim:economy  # replay economy pacing against data/economy.json
+npm run dev           # Vite dev server at /skatercapys/
+npm run build         # production bundle
+npm run preview       # serve the build at /skatercapys/
+npm run check         # typecheck, lint, unit, physics and trick tests, data, provenance
+npm run levels:check  # stage budgets, rails, gaps, letters, licenses, dossiers
+npm run audio:check   # effects, tracks.json and the twelve MP3s, loudness
+npm run assets        # art and audio into public/assets/
+npm run test:e2e      # Playwright smoke test with screenshots
+npm run test:live     # the same smoke test against the live build
 ```
 
 ## Definition of done
 
-- [ ] The task's acceptance command passes and CI is green
+- [ ] The acceptance command passes and CI is green
 - [ ] Owners of every touched path signed off
-- [ ] Phone tier budgets hold, with numbers in the pull request
-- [ ] Works under `/tuxedocafe/` in `npm run preview`; unfinished work sits behind a flag
-- [ ] Data, docs or an ADR updated wherever behavior or a decision changed
-- [ ] New assets have provenance; no secrets and no borrowed IP
+- [ ] The Low tier holds 60 fps, with numbers in the pull request
+- [ ] Physics or trick changes update their tests and golden replays
+- [ ] Works under `/skatercapys/` in `npm run preview`; unfinished work is flagged
+- [ ] Stage work passes `levels:check` and updates its reference dossier
+- [ ] New assets have provenance; no Google imagery, real brands or borrowed IP

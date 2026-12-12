@@ -1,5 +1,5 @@
-# .github/workflows/release.yml: freezes a milestone at /tuxedocafe/m<n>/.
-# The Master tags the exit commit v0.<n>.0 (M0 is v0.0.0); a snapshot fix ships as v0.<n>.1.
+# .github/workflows/release.yml: freezes a phase gate at /skatercapys/m<n>/.
+# The Master tags the exit commit v0.<n>.0 (Foundation is v0.0.0); a snapshot fix ships as v0.<n>.1.
 # Actions are pinned to commit SHAs; Dependabot (.github/dependabot.yml) updates them.
 name: release
 
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # tags, for git describe in version.json
-      - name: Work out the milestone from the tag
+      - name: Work out the phase gate from the tag
         id: milestone
         run: |
           n="$(echo "$GITHUB_REF_NAME" | sed -nE 's/^v0\.([0-9]+)\.[0-9]+$/\1/p')"
@@ -33,7 +33,7 @@ jobs:
           fi
           echo "n=$n" >> "$GITHUB_OUTPUT"
           # Job-wide from here on: vite build, vite preview and the tests all read them.
-          echo "VITE_BASE=/tuxedocafe/m$n/" >> "$GITHUB_ENV"
+          echo "VITE_BASE=/skatercapys/m$n/" >> "$GITHUB_ENV"
           echo "VITE_CHANNEL=m$n" >> "$GITHUB_ENV"
       - name: List runtime assets in Git LFS
         run: git lfs ls-files --long --include "public/assets/**" | cut -d ' ' -f1 | sort > .lfs-ids
@@ -49,6 +49,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run audio:check
+      - run: npm run levels:check
       - run: npm run build
       - name: Fail on Git LFS pointers in the build
         run: if grep -rlI 'git-lfs.github.com/spec' dist; then exit 1; fi

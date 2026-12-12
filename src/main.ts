@@ -1,10 +1,9 @@
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
 import { formatStamp, isNewerBuild, parseBuildInfo } from './core/build-info.ts';
-import { mountPlaceholderCafe } from './scenes/placeholder-cafe.ts';
+import { mountPlaceholderPark } from './stages/placeholder-park.ts';
 
-// Baseline boot (task M0-1). Task M0-2 replaces this with the engine skeleton:
-// tier probe, fixed-step loop, event bus, flags, channel storage, landscape guard.
+// S00-2 adds the fixed-step loop, input and debug HUD.
 
 const body = document.body;
 
@@ -21,7 +20,7 @@ function supportsWebGL2(): boolean {
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view');
 if (canvas && supportsWebGL2()) {
-  mountPlaceholderCafe(canvas, () => {
+  mountPlaceholderPark(canvas, () => {
     body.dataset.ready = 'true';
   });
 } else {
@@ -29,7 +28,7 @@ if (canvas && supportsWebGL2()) {
   body.dataset.ready = 'unsupported';
 }
 
-/** Proves version.json resolves under the base path; M0-2 grows this into the update notice. */
+/** Proves version.json resolves under the base path. */
 async function checkLiveBuild(): Promise<void> {
   try {
     const response = await fetch(siteUrl('version.json'), { cache: 'no-store' });

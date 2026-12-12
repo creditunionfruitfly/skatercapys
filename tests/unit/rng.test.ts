@@ -34,11 +34,11 @@ describe('createRng', () => {
 
   it('gives forks their own streams that ignore calls on the parent', () => {
     const parent = createRng('world');
-    const mochiFirst = parent.fork('cat:mochi').next();
+    const spikeFirst = parent.fork('skater:spike').next();
     parent.next();
     parent.next();
-    expect(parent.fork('cat:mochi').next()).toBe(mochiFirst);
-    expect(parent.fork('cat:pixel').next()).not.toBe(mochiFirst);
+    expect(parent.fork('skater:spike').next()).toBe(spikeFirst);
+    expect(parent.fork('npc:caiman').next()).not.toBe(spikeFirst);
   });
 
   it('draws exponential waits with the requested mean', () => {
@@ -56,7 +56,7 @@ describe('createRng', () => {
 
 describe('hashSeed', () => {
   it('is stable across runs and platforms', () => {
-    expect(hashSeed('tuxedo')).toBe(hashSeed('tuxedo'));
+    expect(hashSeed('capy')).toBe(0x9f230066);
     expect(hashSeed('')).toBe(0x811c9dc5);
   });
 });

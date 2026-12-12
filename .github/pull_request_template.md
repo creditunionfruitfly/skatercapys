@@ -2,17 +2,17 @@
 
 ## Role
 
-<!-- One of: master, engine, artist, composer -->
+<!-- Choose one of master, engine, character, environment, sound -->
 
 ## Task
 
-<!-- docs/tasks/M<n>-<k>.md -->
+<!-- docs/tasks/S<nn>-<k>.md -->
 
 ## What changed
 
-## Budget impact
+## Frame and download impact
 
-<!-- Phone tier: frame time (ms) and download or memory (MB). "None" if nothing at runtime changed. -->
+<!-- Report Low tier frame time (ms), fps and download change (MB), or "none" for no runtime change. -->
 
 ## Flags
 
@@ -26,19 +26,24 @@
 
 The role that owns each touched path ticks its box. Agents share one GitHub account, so GitHub reviews can't do this.
 
-- [ ] **master**: `/*`, `.github/**`, `data/**`, `docs/*.md`, `docs/tasks/**`, `tools/provenance/**`
-- [ ] **engine**: `index.html`, `src/**`, `tests/**`, `tools/engine/**`, `docs/decisions/**`
-- [ ] **artist**: `art/**`, `public/assets/art/**`, `tools/art/**`
-- [ ] **composer**: `audio/**`, `public/assets/audio/**`, `tools/audio/**`
-- [ ] **engine + artist** (shared): `src/render/shaders/**`
-- [ ] **engine + composer** (shared): `src/audio/**`
-- [ ] **composer + engine** (shared): `audio/cues.json`
+- [ ] **master** — `/*`, `.github/**`, `data/**`, `docs/*.md`, `docs/sprints/**`, `docs/tasks/**`, `docs/reference/**`, `audio/music/**`, `tools/provenance/**`
+- [ ] **engine** — `index.html`, `src/**`, `tests/**`, `tools/engine/**`, `tools/levels/**`, `docs/decisions/**`
+- [ ] **character** — `art/characters/**`, `art/concepts/**`, `art/ui/**`, `public/assets/art/characters/**`, `tools/art/**`
+- [ ] **environment** — `art/stages/**`, `docs/references/**`, `public/assets/art/stages/**`
+- [ ] **sound** — `audio/sfx/**`, `audio/ambience/**`, `public/assets/audio/**`, `tools/audio/**`
+- [ ] **engine + master** (shared) — `data/physics.json`
+- [ ] **master + engine + character** (shared) — `data/tricks.json`
+- [ ] **engine + character** (shared) — `src/skater/**`
+- [ ] **engine + environment + character** (shared) — `src/render/shaders/**`
+- [ ] **engine + sound** (shared) — `src/audio/**`
+- [ ] **master + sound** (shared) — `audio/music/**`
 
 ## Definition of done
 
-- [ ] The task's acceptance command passes and CI is green
+- [ ] The acceptance command passes and CI is green
 - [ ] Owners of every touched path signed off
-- [ ] Phone tier budgets hold, with numbers in the pull request
-- [ ] Works under `/tuxedocafe/` in `npm run preview`; unfinished work sits behind a flag
-- [ ] Data, docs or an ADR updated wherever behavior or a decision changed
-- [ ] New assets have provenance; no secrets and no borrowed IP
+- [ ] The Low tier holds 60 fps, with numbers in the pull request
+- [ ] Physics or trick changes update their tests and golden replays
+- [ ] Works under `/skatercapys/` in `npm run preview`; unfinished work is flagged
+- [ ] Stage work passes `levels:check` and updates its reference dossier
+- [ ] New assets have provenance; no Google imagery, real brands or borrowed IP

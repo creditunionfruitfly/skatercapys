@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "stages": [
+    {
+      "id": "testpark",
+      "number": 0,
+      "name": "Test Park",
+      "tier": 0,
+      "letters": "",
+      "competition": false,
+      "scoreThresholds": null,
+      "signatureGap": null,
+      "stageTask": null,
+      "gag": null
+    },
+    {
+      "id": "pantanal",
+      "number": 1,
+      "name": "Pantanal Halfpipe",
+      "tier": 1,
+      "letters": "CAPY",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 10000,
+        "pro": 30000,
+        "sick": 60000
+      },
+      "signatureGap": {
+        "id": "the-marshmallow-hop",
+        "name": "The Marshmallow Hop",
+        "points": 500
+      },
+      "stageTask": "Grind the three yuzu crate stacks.",
+      "gag": "The Friend-Shaped Taxi"
+    },
+    {
+      "id": "sao-paulo",
+      "number": 2,
+      "name": "São Paulo High School",
+      "tier": 1,
+      "letters": "CAPY",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 20000,
+        "pro": 60000,
+        "sick": 120000
+      },
+      "signatureGap": {
+        "id": "gym-roof-transfer",
+        "name": "Gym Roof Transfer",
+        "points": 500
+      },
+      "stageTask": "Cross the courtyard without a hit from the hall-monitor toucan.",
+      "gag": "Mystery Meat Canteen"
+    },
+    {
+      "id": "copacabana",
+      "number": 3,
+      "name": "Copacabana Boardwalk",
+      "tier": 1,
+      "letters": "CAPY",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 30000,
+        "pro": 90000,
+        "sick": 180000
+      },
+      "signatureGap": {
+        "id": "lifeguard-tower-spine",
+        "name": "Lifeguard Tower Spine",
+        "points": 500
+      },
+      "stageTask": "Umbrella Sweep — knock over five unattended umbrellas to open the lifeguard-tower spine.",
+      "gag": "The Bossa Busker"
+    },
+    {
+      "id": "morro",
+      "number": 4,
+      "name": "Morro Rooftops",
+      "tier": 1,
+      "letters": "CAPY",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 40000,
+        "pro": 120000,
+        "sick": 240000
+      },
+      "signatureGap": {
+        "id": "brick-alley-transfer",
+        "name": "Brick Alley Transfer",
+        "points": 500
+      },
+      "stageTask": "Kite-String Chaos — grind the wires while dodging the kites.",
+      "gag": "Rooftop Hot Tub Party"
+    },
+    {
+      "id": "itaipu",
+      "number": 5,
+      "name": "Itaipu Spillway",
+      "tier": 1,
+      "letters": "CAPY",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 50000,
+        "pro": 150000,
+        "sick": 300000
+      },
+      "signatureGap": {
+        "id": "mist-wall-vert",
+        "name": "Mist-Wall Vert",
+        "points": 500
+      },
+      "stageTask": "Link both catwalk rails over the spillway.",
+      "gag": "Piracema"
+    },
+    {
+      "id": "capivarao",
+      "number": 6,
+      "name": "Capivarão Bowl",
+      "tier": 1,
+      "letters": "CAPY",
+      "competition": true,
+      "scoreThresholds": {
+        "high": 60000,
+        "pro": 180000,
+        "sick": 360000
+      },
+      "medalThresholds": {
+        "bronze": 60,
+        "silver": 75,
+        "gold": 90
+      },
+      "signatureGap": {
+        "id": "goalie-lip-stall",
+        "name": "Goalie Lip-Stall",
+        "points": 500
+      },
+      "stageTask": "Transfer across the jumbotron spine.",
+      "gag": "Smash the control box to replay the worst bail in slow motion to polite applause."
+    },
+    {
+      "id": "rio-airport",
+      "number": 7,
+      "name": "Rio International Airport",
+      "tier": 2,
+      "letters": "CAPYBARA",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 70000,
+        "pro": 210000,
+        "sick": 420000
+      },
+      "signatureGap": {
+        "id": "customs-check",
+        "name": "Customs Check",
+        "points": 1000
+      },
+      "stageTask": "Grind a full lap of the luggage carousel.",
+      "gag": "Emotional Support Carry-On"
+    },
+    {
+      "id": "neon-lounge",
+      "number": 8,
+      "name": "Capy Neon Lounge",
+      "tier": 2,
+      "letters": "CAPYBARA",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 80000,
+        "pro": 240000,
+        "sick": 480000
+      },
+      "signatureGap": {
+        "id": "high-roller-jackpot",
+        "name": "High-Roller Jackpot",
+        "points": 1000
+      },
+      "stageTask": "Ride both velvet ropes in a single combo.",
+      "gag": "Unfazed Pit Boss"
+    },
+    {
+      "id": "sugarloaf",
+      "number": 9,
+      "name": "Sugarloaf Summit",
+      "tier": 2,
+      "letters": "CAPYBARA",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 90000,
+        "pro": 270000,
+        "sick": 540000
+      },
+      "signatureGap": {
+        "id": "gondola-roof-transfer",
+        "name": "Gondola Roof Transfer",
+        "points": 1000
+      },
+      "stageTask": "Grind a cable from peak to peak.",
+      "gag": "Look through the binoculars to find a giant capybara statue in a T-pose."
+    },
+    {
+      "id": "amazon",
+      "number": 10,
+      "name": "Amazon Canopy Labs",
+      "tier": 2,
+      "letters": "CAPYBARA",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 100000,
+        "pro": 300000,
+        "sick": 600000
+      },
+      "signatureGap": {
+        "id": "piranha-pit",
+        "name": "Piranha Pit",
+        "points": 1000
+      },
+      "stageTask": "Bounce across three lily pads without touching the river.",
+      "gag": "The Megafauna Cousin"
+    },
+    {
+      "id": "brasilia",
+      "number": 11,
+      "name": "Brasília Concrete Utopia",
+      "tier": 2,
+      "letters": "CAPYBARA",
+      "competition": false,
+      "scoreThresholds": {
+        "high": 110000,
+        "pro": 330000,
+        "sick": 660000
+      },
+      "signatureGap": {
+        "id": "saucer-drop-in",
+        "name": "Saucer Drop-In",
+        "points": 1000
+      },
+      "stageTask": "Link a plaza manual to a marble ledge grind.",
+      "gag": "Bureaucratic Stamp Rally"
+    },
+    {
+      "id": "onsen",
+      "number": 12,
+      "name": "The Golden Yuzu Onsen",
+      "tier": 2,
+      "letters": "CAPYBARA",
+      "competition": true,
+      "scoreThresholds": {
+        "high": 120000,
+        "pro": 360000,
+        "sick": 720000
+      },
+      "medalThresholds": {
+        "bronze": 60,
+        "silver": 75,
+        "gold": 90
+      },
+      "signatureGap": {
+        "id": "cloud-900",
+        "name": "Cloud 900",
+        "points": 1000
+      },
+      "stageTask": "Ride three steam geysers in one run.",
+      "gag": "Peak Chill"
+    }
+  ]
+}

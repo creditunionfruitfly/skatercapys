@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "menu": {
+    "career": "Career",
+    "singleSession": "Single Session",
+    "freeSkate": "Free Skate",
+    "skateSchool": "Skate School",
+    "options": "Options",
+    "extras": "Extras",
+    "sound": "Sound",
+    "controls": "Controls",
+    "video": "Video",
+    "accessibility": "Accessibility",
+    "decks": "Decks",
+    "unlocks": "Unlocks",
+    "credits": "Credits",
+    "continue": "Continue",
+    "retry": "Retry",
+    "endRun": "End Run",
+    "goals": "Goals",
+    "soundOptions": "Sound Options",
+    "nextStage": "Next Stage",
+    "quit": "Quit"
+  }
+}

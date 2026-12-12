@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "needsNativeReview": true,
+  "menu": {
+    "career": "Carreira",
+    "singleSession": "Sessão única",
+    "freeSkate": "Skate livre",
+    "skateSchool": "Escola de skate",
+    "options": "Opções",
+    "extras": "Extras",
+    "sound": "Som",
+    "controls": "Controles",
+    "video": "Vídeo",
+    "accessibility": "Acessibilidade",
+    "decks": "Shapes",
+    "unlocks": "Itens desbloqueados",
+    "credits": "Créditos",
+    "continue": "Continuar",
+    "retry": "Tentar de novo",
+    "endRun": "Encerrar sessão",
+    "goals": "Objetivos",
+    "soundOptions": "Opções de som",
+    "nextStage": "Próxima fase",
+    "quit": "Sair"
+  }
+}

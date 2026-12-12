@@ -4,10 +4,10 @@ export type AssetManifest = Readonly<Record<string, string>>;
 /**
  * The URL for a file in public/assets/, with its content hash as a cache-buster.
  * Pages sets its own cache headers, so `?v=<hash>` keeps a fresh load from
- * mixing new code with stale cached files (README, Playtest builds and CI/CD).
+ * mixing new code with stale files until S00-3 introduces the pool (ADR 0002).
  *
- *   makeAssetUrl('/tuxedocafe/', manifest, 'art/cats/cat_mochi_lod0.glb')
- *   // → '/tuxedocafe/assets/art/cats/cat_mochi_lod0.glb?v=3f9c1a2b7d0e'
+ *   makeAssetUrl('/skatercapys/', manifest, 'art/characters/spike_lod0.glb')
+ *   // → '/skatercapys/assets/art/characters/spike_lod0.glb?v=3f9c1a2b7d0e'
  */
 export function makeAssetUrl(base: string, manifest: AssetManifest, path: string): string {
   const clean = path.replace(/^(\.\/|\/)+/, '');

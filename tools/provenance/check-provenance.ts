@@ -1,5 +1,5 @@
 // Fails when an asset under art/, audio/ or public/assets/ lacks a valid
-// `<file>.prov.yaml` sidecar (AGENTS rule 8). Part of `npm run check`.
+// `<file>.prov.yaml` sidecar (AGENTS rule 9). Part of `npm run check`.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import YAML from 'yaml';
@@ -36,7 +36,7 @@ for (const file of ROOTS.flatMap((root) => walk(root))) {
     problems.push(`${file}: missing ${sidecar}`);
     continue;
   }
-  for (const problem of checkSidecar(readFileSync(sidecar, 'utf8'), licenses)) problems.push(`${sidecar}: ${problem}`);
+  for (const problem of checkSidecar(readFileSync(sidecar, 'utf8'), licenses, file)) problems.push(`${sidecar}: ${problem}`);
 }
 
 if (problems.length > 0) {

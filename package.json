@@ -1,8 +1,8 @@
 {
-  "name": "tuxedocafe",
+  "name": "skatercapys",
   "private": true,
   "version": "0.0.0",
-  "description": "Tuxedo Cafe: a cozy first-person cat café for the browser.",
+  "description": "Sk8r Capys is an arcade skateboarding game starring Spike the capybara in Brazil.",
   "type": "module",
   "engines": {
     "node": "^22.18.0 || >=24.0.0"
@@ -16,7 +16,7 @@
     "test:live": "playwright test --config playwright.live.config.ts",
     "assets": "node tools/art/build-assets.ts",
     "audio:check": "node tools/audio/audio-check.ts",
-    "sim:economy": "node tools/engine/sim-economy.ts"
+    "levels:check": "node tools/levels/levels-check.ts"
   },
   "dependencies": {
     "three": "0.186.1"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkSidecar } from '../../tools/provenance/sidecar.ts';
 
-const licenses = new Set(['original', 'CC0-1.0', 'elevenlabs-paid']);
+const licenses = new Set(['original', 'CC0-1.0', 'elevenlabs-paid', 'owner-licensed']);
 
 const valid = [
   'source: ElevenLabs Sound Effects',
@@ -9,12 +9,17 @@ const valid = [
   'date: 2026-10-20',
   'license: elevenlabs-paid',
   'author_role: owner',
-  'prompt: Close-mic recording of a relaxed house cat purring softly, isolated.',
+  'prompt: Close-mic recording of skateboard wheels on concrete, isolated.',
 ].join('\n');
 
 describe('checkSidecar', () => {
   it('accepts a complete sidecar', () => {
     expect(checkSidecar(valid, licenses)).toEqual([]);
+  });
+
+  it('requires owner licensing for every MP3', () => {
+    expect(checkSidecar(valid, licenses, '01.mp3')).toEqual(['MP3 files require the owner-licensed license']);
+    expect(checkSidecar(valid.replace('elevenlabs-paid', 'owner-licensed'), licenses, '01.mp3')).toEqual([]);
   });
 
   it('names each missing field', () => {
@@ -31,7 +36,7 @@ describe('checkSidecar', () => {
     expect(checkSidecar(text, licenses)).toEqual([
       '"date" must be YYYY-MM-DD',
       'license "CC-BY-NC-4.0" is not in tools/provenance/allowlist.yaml',
-      'author_role must be one of owner, master, engine, artist, composer, third-party',
+      'author_role must be one of owner, master, engine, character, environment, sound, third-party',
     ]);
   });
 

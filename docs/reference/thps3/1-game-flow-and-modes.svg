@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="400" viewBox="0 0 680 400" role="img">
+<title>THPS3 game flow and modes</title>
+<desc>The main menu holds play modes and setup screens. Play modes lead to skater and level select, then the run, then the end-of-run results, which loop back to level select.</desc>
+<style>
+text { font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", "DejaVu Sans", sans-serif; }
+.t { font-size: 14px; fill: #1f1f1f; }
+.ts { font-size: 12px; fill: #5e5e5e; }
+.th { font-size: 14px; font-weight: 600; fill: #1f1f1f; }
+.box { fill: #ffffff; stroke: #b3b3b3; }
+.arr { stroke: #878787; stroke-width: 1.5; fill: none; }
+.c-purple > rect { fill: #EEEDFE; stroke: #534AB7; }
+.c-purple > .th, .c-purple > .t { fill: #3C3489; }
+.c-purple > .ts { fill: #534AB7; }
+.c-teal > rect { fill: #E1F5EE; stroke: #0F6E56; }
+.c-teal > .th, .c-teal > .t { fill: #085041; }
+.c-teal > .ts { fill: #0F6E56; }
+.c-gray > rect { fill: #EFEFEF; stroke: #5E5E5E; }
+.c-gray > .th, .c-gray > .t { fill: #444444; }
+.c-gray > .ts { fill: #5E5E5E; }
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#878787" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="680" height="400" fill="#ffffff"/>
+<rect class="box" x="40" y="30" width="600" height="210" rx="16" stroke-width="0.5" stroke-dasharray="4 4"/>
+<text class="th" x="60" y="50" dominant-baseline="central">Main menu</text>
+<g class="node c-purple">
+<rect x="60" y="70" width="270" height="150" rx="12" stroke-width="0.5"/>
+<text class="th" x="195" y="92" text-anchor="middle" dominant-baseline="central">Play modes</text>
+<text class="ts" x="195" y="118" text-anchor="middle" dominant-baseline="central">Career</text>
+<text class="ts" x="195" y="138" text-anchor="middle" dominant-baseline="central">Single session</text>
+<text class="ts" x="195" y="158" text-anchor="middle" dominant-baseline="central">Free skate</text>
+<text class="ts" x="195" y="178" text-anchor="middle" dominant-baseline="central">2 player, split-screen</text>
+<text class="ts" x="195" y="198" text-anchor="middle" dominant-baseline="central">Network play, online</text>
+</g>
+<g class="node c-gray">
+<rect x="350" y="70" width="270" height="150" rx="12" stroke-width="0.5"/>
+<text class="th" x="485" y="92" text-anchor="middle" dominant-baseline="central">Setup and extras</text>
+<text class="ts" x="485" y="118" text-anchor="middle" dominant-baseline="central">Create-a-skater</text>
+<text class="ts" x="485" y="138" text-anchor="middle" dominant-baseline="central">Edit tricks and stats</text>
+<text class="ts" x="485" y="158" text-anchor="middle" dominant-baseline="central">Park editor</text>
+<text class="ts" x="485" y="178" text-anchor="middle" dominant-baseline="central">Tutorial</text>
+<text class="ts" x="485" y="198" text-anchor="middle" dominant-baseline="central">Options: sound, cheats</text>
+</g>
+<line x1="125" y1="242" x2="125" y2="274" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-purple">
+<rect x="40" y="280" width="170" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="125" y="298" text-anchor="middle" dominant-baseline="central">Pick skater, level</text>
+<text class="ts" x="125" y="318" text-anchor="middle" dominant-baseline="central">Unlocked via career</text>
+</g>
+<line x1="212" y1="308" x2="249" y2="308" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-purple">
+<rect x="255" y="280" width="170" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="298" text-anchor="middle" dominant-baseline="central">Skate the run</text>
+<text class="ts" x="340" y="318" text-anchor="middle" dominant-baseline="central">2 min, comps 1 min</text>
+</g>
+<line x1="427" y1="308" x2="464" y2="308" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-purple">
+<rect x="470" y="280" width="170" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="555" y="298" text-anchor="middle" dominant-baseline="central">End of run</text>
+<text class="ts" x="555" y="318" text-anchor="middle" dominant-baseline="central">Goals, medals, unlocks</text>
+</g>
+<text class="ts" x="340" y="364" text-anchor="middle" dominant-baseline="central">↻ Back to level select after each run</text>
+</svg>

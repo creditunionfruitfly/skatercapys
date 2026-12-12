@@ -7,7 +7,7 @@ export interface BuildInfo {
   readonly version: string;
   /** Full commit hash from `git rev-parse HEAD`. */
   readonly commit: string;
-  /** `main`, `m<n>` for a milestone snapshot, `pr` in CI, or `dev`. */
+  /** `main`, `m<n>` for a phase gate snapshot, `pr` in CI, or `dev`. */
   readonly channel: string;
   /** ISO 8601 build time. */
   readonly builtAt: string;

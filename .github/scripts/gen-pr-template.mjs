@@ -27,8 +27,8 @@ export function render(agents) {
 
   const code = (paths) => paths.map((path) => `\`${path}\``).join(', ');
   const signOffs = [
-    ...Object.entries(registry.roles).map(([role, { owns }]) => `- [ ] **${role}**: ${code(owns)}`),
-    ...(registry.shared ?? []).map(({ path, approvers }) => `- [ ] **${approvers.join(' + ')}** (shared): ${code([path])}`),
+    ...Object.entries(registry.roles).map(([role, { owns }]) => `- [ ] **${role}** — ${code(owns)}`),
+    ...(registry.shared ?? []).map(({ path, approvers }) => `- [ ] **${approvers.join(' + ')}** (shared) — ${code([path])}`),
   ];
 
   return [
@@ -36,17 +36,17 @@ export function render(agents) {
     '',
     '## Role',
     '',
-    '<!-- One of: master, engine, artist, composer -->',
+    `<!-- Choose one of ${Object.keys(registry.roles).join(', ')} -->`,
     '',
     '## Task',
     '',
-    '<!-- docs/tasks/M<n>-<k>.md -->',
+    '<!-- docs/tasks/S<nn>-<k>.md -->',
     '',
     '## What changed',
     '',
-    '## Budget impact',
+    '## Frame and download impact',
     '',
-    '<!-- Phone tier: frame time (ms) and download or memory (MB). "None" if nothing at runtime changed. -->',
+    '<!-- Report Low tier frame time (ms), fps and download change (MB), or "none" for no runtime change. -->',
     '',
     '## Flags',
     '',

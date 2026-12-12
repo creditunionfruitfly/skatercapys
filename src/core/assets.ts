@@ -1,7 +1,7 @@
 import manifest from 'virtual:asset-manifest';
 import { makeAssetUrl } from './asset-url.ts';
 
-/** The only way game code should name a runtime file (AGENTS rule 11). */
+/** The only way game code should name a runtime file (AGENTS rule 12). */
 export function assetUrl(path: string): string {
   return makeAssetUrl(import.meta.env.BASE_URL, manifest, path);
 }

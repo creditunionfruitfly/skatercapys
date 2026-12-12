@@ -1,0 +1,78 @@
+{
+  "introMovieTrackId": 1,
+  "titleScreenTrackId": 1,
+  "tracks": [
+    {
+      "id": 1,
+      "file": "01.mp3",
+      "title": "Sk8r Capys",
+      "artist": "Capy Levine"
+    },
+    {
+      "id": 2,
+      "file": "02.mp3",
+      "title": "Amongst the Capys",
+      "artist": "The Nextcapy"
+    },
+    {
+      "id": 3,
+      "file": "03.mp3",
+      "title": "100 Quite Bitter Capis",
+      "artist": "CPY"
+    },
+    {
+      "id": 4,
+      "file": "04.mp3",
+      "title": "Better Wash Your Capy (if you must)",
+      "artist": "Del da Funky Capy"
+    },
+    {
+      "id": 5,
+      "file": "05.mp3",
+      "title": "Wrong Way (capy edition)",
+      "artist": "Capylime"
+    },
+    {
+      "id": 6,
+      "file": "06.mp3",
+      "title": "Slick Citrus Criminal",
+      "artist": "Alien Capy Farm"
+    },
+    {
+      "id": 7,
+      "file": "07.mp3",
+      "title": "Blitzkrieg Kapi",
+      "artist": "The Capybaras"
+    },
+    {
+      "id": 8,
+      "file": "08.mp3",
+      "title": "Hush, Capi!",
+      "artist": "KRS Capy"
+    },
+    {
+      "id": 9,
+      "file": "09.mp3",
+      "title": "Bring the Capis!",
+      "artist": "Capy Enemy"
+    },
+    {
+      "id": 10,
+      "file": "10.mp3",
+      "title": "SuperCapi",
+      "artist": "GoldenPaw"
+    },
+    {
+      "id": 11,
+      "file": "11.mp3",
+      "title": "Just a Capi",
+      "artist": "Capy Doubt"
+    },
+    {
+      "id": 12,
+      "file": "12.mp3",
+      "title": "Capy-bar-aaa!",
+      "artist": "Adolescent Capy"
+    }
+  ]
+}

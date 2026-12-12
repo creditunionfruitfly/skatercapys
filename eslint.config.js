@@ -3,7 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const BASE_URL_RULE = 'Build runtime URLs from import.meta.env.BASE_URL (assetUrl / siteUrl), never a leading "/" (AGENTS rule 11).';
+const BASE_URL_RULE = 'Build runtime URLs from import.meta.env.BASE_URL (assetUrl / siteUrl), never a leading "/" (AGENTS rule 12).';
 
 export default defineConfig([
   globalIgnores(['dist/', '_site/', 'node_modules/', 'test-results/', 'playwright-report/', 'art/', 'audio/', 'public/']),
@@ -23,7 +23,7 @@ export default defineConfig([
       ],
       'no-restricted-properties': [
         'error',
-        { object: 'Math', property: 'random', message: 'Use the seeded RNG in src/core/rng.ts (AGENTS rule 5).' },
+        { object: 'Math', property: 'random', message: 'Use the seeded RNG in src/core/rng.ts (AGENTS rule 6).' },
       ],
     },
   },

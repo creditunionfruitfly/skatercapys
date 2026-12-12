@@ -1,12 +1,12 @@
 /**
- * Seeded random numbers (AGENTS rule 5: never Math.random in game code).
+ * Seeded random numbers (AGENTS rule 6: never Math.random in game code).
  *
  * sfc32 seeded through splitmix32: fast, 128-bit state, reproducible on every
- * platform. Fork a stream per system or per cat so adding a call in one place
+ * platform. Fork a stream per system or per skater so adding a call in one place
  * never shifts the numbers another system sees:
  *
  *   const world = createRng('save:4f2a');
- *   const mochi = world.fork('cat:mochi');
+ *   const spike = world.fork('skater:spike');
  */
 export interface Rng {
   /** The 32-bit seed this stream started from. */

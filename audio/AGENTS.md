@@ -1,10 +1,7 @@
-# audio/: Composer conventions
+# Sound conventions
 
-- Layout: `cues/*.mid`, `cues.json` and its schema, `soundfont/` (SF3 sources), `sfx/cafe/`, `sfx/cat/src/` (the owner's ElevenLabs files), `sfx/cat/manifest.json`, and `STYLE.md`.
-- Built output goes to `public/assets/audio/` through the audio tools; never hand-edit it.
-- MIDI: Standard MIDI File type 1, at most 16 channels, loop start and end markers, only programs that exist in the bank, peak polyphony within 64, 32 and 24 voices by tier.
-- The SF3 bank stays at 12 MB at most and holds only the instruments the score uses.
-- Cat sounds come from the owner. Import, trim, loop, level and encode them; never generate, replace or re-synthesize one. File names follow README's pattern.
-- Every file has a `<file>.prov.yaml`. Cat sounds use license `elevenlabs-paid` with author_role `owner`.
-- Level files to −20 LUFS maximum momentary loudness with true peak at most −1 dBTP; the mix itself lives in `cues.json`.
-- Mood references describe the sound and never name a composer, game or track.
+- The Master owns `music/` with Sound sign-off. Preserve the owner's `01.mp3` through `12.mp3` and song metadata. Never re-encode, edit or replace a song. Each MP3 needs an `owner-licensed` sidecar. Track 01 doubles as the intro movie and title screen music. Both catalog references point at id 1.
+- Use `npm run audio:check` for the catalog and `sfx/manifest.json`. S00-7 adds the effects inventory. Keep effects in `sfx/` and stage loops in `ambience/`. Name effects `sfx_<group>_<name>[_<surface>][_loop]_<nn>.wav`. Use Git LFS and a `.prov.yaml` for each source and runtime file.
+- Stream one song at a time through an `HTMLAudioElement` and the WebAudio music bus. Never decode a whole song. Respect playlist toggles, volume and now-playing credits. Keep derived gains and hashed URLs separate from the source tracks.
+- Keep music, effects, voice, ambience and UI on separate buses. Reuse the owner's capybara voice set with `voicePitch` from `data/skater.json`. Caption gameplay sounds. Limit effects to −20 LUFS maximum momentary and −1 dBTP true peak.
+- Put generated runtime audio under `public/assets/audio/`. Coordinate `src/audio/` changes with Engine. Run `npm run check` before submitting.

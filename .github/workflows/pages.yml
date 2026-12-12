@@ -1,4 +1,4 @@
-# .github/workflows/pages.yml: deploys main, plus every milestone snapshot, to GitHub Pages.
+# .github/workflows/pages.yml: deploys main and the phase gate snapshots, to GitHub Pages.
 # Rollback: gh workflow run pages.yml --ref main -f ref=<last good sha>
 # Actions are pinned to commit SHAs; Dependabot (.github/dependabot.yml) updates them.
 name: pages
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      VITE_BASE: /tuxedocafe/ # job-wide: vite preview and the tests read it too
+      VITE_BASE: /skatercapys/ # job-wide: vite preview and the tests read it too
       VITE_CHANNEL: main
     outputs:
       commit: ${{ steps.commit.outputs.sha }}
@@ -53,6 +53,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run audio:check
+      - run: npm run levels:check
       - run: npm run build
       - name: Fail on Git LFS pointers in the build
         run: if grep -rlI 'git-lfs.github.com/spec' dist; then exit 1; fi
@@ -68,7 +69,7 @@ jobs:
             playwright-report/
           retention-days: 14
           if-no-files-found: ignore
-      - name: Add milestone snapshots from GitHub Releases
+      - name: Add phase gate snapshots from GitHub Releases
         run: node .github/scripts/assemble-site.mjs dist _site
         env:
           GH_TOKEN: ${{ github.token }}
@@ -104,7 +105,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:live
         env:
-          LIVE_URL: https://creditunionfruitfly.github.io/tuxedocafe/
+          LIVE_URL: https://creditunionfruitfly.github.io/skatercapys/
           EXPECT_COMMIT: ${{ needs.build.outputs.commit }}
       - name: Keep screenshots and traces
         if: ${{ !cancelled() }}

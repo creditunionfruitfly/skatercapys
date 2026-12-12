@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "spike",
+  "stats": {
+    "air": 5,
+    "hangTime": 5,
+    "ollie": 5,
+    "speed": 5,
+    "spin": 5,
+    "landing": 5,
+    "switch": 5,
+    "railBalance": 5,
+    "lipBalance": 5,
+    "manualBalance": 5
+  },
+  "voicePitch": 1,
+  "hair": {
+    "mesh": "Hair_EmoSwoop_SM",
+    "chains": 3,
+    "jointsPerChain": 4,
+    "stiffness": 0.6,
+    "damping": 0.18,
+    "gravity": 9.81
+  },
+  "chain": {
+    "mesh": "Chain_Sim",
+    "links": 10,
+    "stiffness": 0.9,
+    "damping": 0.12,
+    "gravity": 9.81
+  }
+}

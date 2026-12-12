@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # A decoy base: a hard-coded "/" or "/tuxedocafe/" fails here, before it can break a snapshot.
-      VITE_BASE: /tuxedocafe/base-check/
+      # A decoy base: a hard-coded "/" or "/skatercapys/" fails here, before it can break a snapshot.
+      VITE_BASE: /skatercapys/base-check/
       VITE_CHANNEL: pr
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,6 +40,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run audio:check
+      - run: npm run levels:check
       - run: npm run build
       - name: Fail on Git LFS pointers in the build
         run: if grep -rlI 'git-lfs.github.com/spec' dist; then exit 1; fi

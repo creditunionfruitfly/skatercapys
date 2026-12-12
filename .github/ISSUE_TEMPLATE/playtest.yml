@@ -1,17 +1,17 @@
 name: Playtest report
-description: Something you noticed while playing a Tuxedo Cafe build.
+description: Something you noticed while playing a Sk8r Capys build.
 title: "[playtest] "
 labels: [playtest]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for playing! "Send feedback" in the game's Settings → About fills in the build details for you.
+        Thanks for skating! Include the stage, input device and trick when reporting a skating issue.
   - type: input
     id: build
     attributes:
       label: Build
-      description: The version shown in Settings → About.
+      description: The version shown in the build stamp.
       placeholder: v0.1.0-12-gabc1234
     validations:
       required: true
@@ -19,23 +19,23 @@ body:
     id: channel
     attributes:
       label: Channel
-      description: "main for the latest build, or m<n> for a milestone snapshot."
+      description: "main for the latest build, or m<n> for a phase gate snapshot."
       placeholder: main
   - type: input
     id: tier
     attributes:
       label: Quality tier
-      placeholder: Phone
+      placeholder: Low
   - type: input
     id: browser
     attributes:
       label: Browser
-      placeholder: Safari 26 on iOS
+      placeholder: Safari 26 on macOS
   - type: input
     id: device
     attributes:
       label: Device
-      placeholder: iPhone 15, held sideways
+      placeholder: Laptop with a gamepad
   - type: dropdown
     id: kind
     attributes:
@@ -43,7 +43,7 @@ body:
       options:
         - Bug
         - Feels off
-        - Cat behavior
+        - Skating or controls
         - Performance
         - Idea
     validations:

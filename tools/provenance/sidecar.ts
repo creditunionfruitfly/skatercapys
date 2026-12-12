@@ -7,7 +7,7 @@ export const ASSET_EXTENSIONS: ReadonlySet<string> = new Set([
   '.mp4', '.mov', '.ttf', '.otf', '.woff', '.woff2',
 ]);
 
-export const AUTHOR_ROLES: ReadonlySet<string> = new Set(['owner', 'master', 'engine', 'artist', 'composer', 'third-party']);
+export const AUTHOR_ROLES: ReadonlySet<string> = new Set(['owner', 'master', 'engine', 'character', 'environment', 'sound', 'third-party']);
 
 const REQUIRED = ['source', 'tool', 'date', 'license', 'author_role'] as const;
 
@@ -16,7 +16,7 @@ const REQUIRED = ['source', 'tool', 'date', 'license', 'author_role'] as const;
  * tool, date (YYYY-MM-DD), license (a key in allowlist.yaml) and author_role.
  * Optional: prompt, settings, notes.
  */
-export function checkSidecar(text: string, licenses: ReadonlySet<string>): string[] {
+export function checkSidecar(text: string, licenses: ReadonlySet<string>, asset = ''): string[] {
   let data: unknown;
   try {
     data = YAML.parse(text);
@@ -35,6 +35,9 @@ export function checkSidecar(text: string, licenses: ReadonlySet<string>): strin
   if (typeof date === 'string' && !/^\d{4}-\d{2}-\d{2}$/.test(date)) problems.push('"date" must be YYYY-MM-DD');
   if (typeof license === 'string' && license !== '' && !licenses.has(license)) {
     problems.push(`license "${license}" is not in tools/provenance/allowlist.yaml`);
+  }
+  if (asset.toLowerCase().endsWith('.mp3') && license !== 'owner-licensed') {
+    problems.push('MP3 files require the owner-licensed license');
   }
   if (typeof role === 'string' && role !== '' && !AUTHOR_ROLES.has(role)) {
     problems.push(`author_role must be one of ${[...AUTHOR_ROLES].join(', ')}`);

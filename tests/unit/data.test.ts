@@ -1,84 +1,74 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import features from '../../data/flags.json' with { type: 'json' };
+import physics from '../../data/physics.json' with { type: 'json' };
+import spike from '../../data/skater.json' with { type: 'json' };
+import catalog from '../../data/stages.json' with { type: 'json' };
+import en from '../../data/strings/en.json' with { type: 'json' };
+import pt from '../../data/strings/pt-BR.json' with { type: 'json' };
+import table from '../../data/tricks.json' with { type: 'json' };
 
-const load = (file: string): unknown => JSON.parse(readFileSync(`data/${file}`, 'utf8'));
-
-interface Cat {
-  id: string;
-  name: string;
-  age: 'kitten' | 'adult' | 'senior';
-  catnipResponder: boolean;
-  harness: 'onceBonded' | 'never';
-  traits: Record<string, number>;
-  likedZones?: string[];
-  dislikedZones?: string[];
-  maxAffinityRange: [number, number];
-  voicePitch: number;
+function checkIds(rows: { id: string }[]): void {
+  expect(rows.length).toBeGreaterThan(0);
+  expect(new Set(rows.map(({ id }) => id)).size).toBe(rows.length);
+  for (const { id } of rows) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 }
 
-const cats = load('cats.json') as { zones: string[]; defaults: { likedZones: string[]; dislikedZones: string[] }; cats: Cat[] };
-
-describe('data/cats.json', () => {
-  it('holds the eight resident cats from the README roster', () => {
-    expect(cats.cats.map((cat) => cat.name)).toEqual([
-      'Mochi', 'Waffles', 'Pepper', 'Biscuit', 'Clementine', 'Juniper', 'Pixel', 'Duchess',
-    ]);
-    expect(new Set(cats.cats.map((cat) => cat.id)).size).toBe(cats.cats.length);
+describe('foundation data', () => {
+  it('starts Spike with ten neutral stats and both spring systems', () => {
+    expect(Object.values(spike.stats)).toEqual(Array(10).fill(5));
+    expect(spike.voicePitch).toBeGreaterThan(0);
+    expect(spike.hair).toMatchObject({ chains: 3, jointsPerChain: 4 });
+    expect(spike.chain.links).toBe(10);
   });
 
-  it('keeps every trait and affinity range inside 0..1', () => {
-    for (const cat of cats.cats) {
-      for (const [trait, value] of Object.entries(cat.traits)) {
-        expect(value, `${cat.id}.${trait}`).toBeGreaterThanOrEqual(0);
-        expect(value, `${cat.id}.${trait}`).toBeLessThanOrEqual(1);
-      }
-      const [low, high] = cat.maxAffinityRange;
-      expect(low, `${cat.id} range`).toBeGreaterThanOrEqual(0.2);
-      expect(high, `${cat.id} range`).toBeLessThanOrEqual(1);
-      expect(low, `${cat.id} range`).toBeLessThan(high);
+  it('has positive physics values and a speed range above maxPush', () => {
+    for (const [name, value] of Object.entries(physics)) {
+      expect(Number.isFinite(value), name).toBe(true);
+      expect(value, name).toBeGreaterThan(0);
+    }
+    expect(physics.maxSpeed).toBeGreaterThan(physics.maxPush);
+    expect(physics.wallrideMinAngle).toBeLessThan(physics.wallrideMaxAngle);
+  });
+
+  it('keeps the test park separate from twelve ordered career stages', () => {
+    checkIds(catalog.stages);
+    const [park, ...stages] = catalog.stages;
+    expect(park).toMatchObject({ id: 'testpark', number: 0, letters: '', competition: false });
+    expect(stages).toHaveLength(12);
+    stages.forEach((stage, i) => {
+      expect(stage.number).toBe(i + 1);
+      expect(stage.tier).toBe(i < 6 ? 1 : 2);
+      expect(stage.letters).toBe(i < 6 ? 'CAPY' : 'CAPYBARA');
+      expect(stage.competition).toBe([6, 12].includes(i + 1));
+      expect(stage.signatureGap?.name).toMatch(/\S/);
+      expect(stage.stageTask).toMatch(/\S/);
+      expect(stage.gag).toMatch(/\S/);
+      expect(stage.scoreThresholds?.high).toBeGreaterThan(0);
+    });
+    checkIds(stages.map(stage => stage.signatureGap!));
+  });
+
+  it('gives every trick both layouts, a score and paired clip ids', () => {
+    checkIds(table.tricks);
+    for (const trick of table.tricks) {
+      expect(trick.smartInput, trick.id).toMatch(/\S/);
+      expect(trick.classicInput, trick.id).toMatch(/\S/);
+      expect(trick.basePoints).toBeGreaterThan(0);
+      expect(trick.spikeClip).toBe(`spike.${trick.family}.${trick.id}`);
+      expect(trick.boardClip).toBe(`board.${trick.family}.${trick.id}`);
     }
   });
 
-  it('names only known petting zones', () => {
-    const zones = new Set(cats.zones);
-    const used = [cats.defaults, ...cats.cats].flatMap((entry) => [...(entry.likedZones ?? []), ...(entry.dislikedZones ?? [])]);
-    for (const zone of used) expect(zones, zone).toContain(zone);
-  });
-
-  it('follows the catnip and harness rules', () => {
-    for (const cat of cats.cats.filter((c) => c.age === 'kitten')) {
-      expect(cat.catnipResponder, `${cat.id} is too young for catnip`).toBe(false);
-      expect(cat.harness, `${cat.id} is too young for walks`).toBe('never');
+  it('keeps both menus in sync and marks Portuguese for review', () => {
+    expect(Object.keys(pt.menu).sort()).toEqual(Object.keys(en.menu).sort());
+    expect(pt.needsNativeReview).toBe(true);
+    for (const menu of [en.menu, pt.menu]) {
+      for (const label of Object.values(menu)) expect(label).toMatch(/\S/);
     }
-    const adults = cats.cats.filter((c) => c.age !== 'kitten');
-    const responders = adults.filter((c) => c.catnipResponder).length / adults.length;
-    expect(responders).toBeGreaterThanOrEqual(0.6);
-    expect(responders).toBeLessThan(1);
   });
-});
 
-describe('data/economy.json', () => {
-  const economy = load('economy.json') as {
-    chores: Record<string, { pays: number }>;
-    perks: Record<string, { cost: number }>;
-  };
-
-  it('pays C$1–3 per chore and charges C$5–20 per perk (decision D14)', () => {
-    for (const { pays } of Object.values(economy.chores)) expect(pays).toBeGreaterThanOrEqual(1);
-    for (const { pays } of Object.values(economy.chores)) expect(pays).toBeLessThanOrEqual(3);
-    for (const { cost } of Object.values(economy.perks)) expect(cost).toBeGreaterThanOrEqual(5);
-    for (const { cost } of Object.values(economy.perks)) expect(cost).toBeLessThanOrEqual(20);
-  });
-});
-
-describe('data/flags.json', () => {
-  it('lists flags with unique ids and a milestone each', () => {
-    const { flags } = load('flags.json') as { flags: { id: string; milestone: string; description: string }[] };
-    expect(new Set(flags.map((flag) => flag.id)).size).toBe(flags.length);
-    for (const flag of flags) {
-      expect(flag.id).toMatch(/^[a-z][a-z0-9-]*$/);
-      expect(flag.milestone).toMatch(/^M\d+$/);
-      expect(flag.description.length).toBeGreaterThan(0);
-    }
+  it('leaves unfinished features off by default', () => {
+    checkIds(features.flags);
+    for (const flag of features.flags) expect(flag.enabled, flag.id).toBe(false);
   });
 });
