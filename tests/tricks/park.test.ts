@@ -16,6 +16,24 @@ const bytes = readFileSync('public/assets/art/stages/testpark/park.glb');
 const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
 const world = collisionWorld(scene);
 
+it('keeps the arrow from a short grip tap before reaching the rail in either layout', () => {
+  for (const classic of [false, true]) {
+    const ride = createRide(world), input = new Actions(), run = createRun();
+    ride.state.position.fromArray(lines.lateRail.position);
+    ride.state.speed = lines.lateRail.speed;
+    if (classic) input.layout = classicKeys;
+    for (let tick = 0; tick < lines.lateRail.frames; tick++) {
+      input.key('ArrowUp', tick === 0);
+      input.key(classic ? 'KeyL' : 'KeyW', tick === 0);
+      const frame = input.read(tick);
+      ride.step(frame);
+      run.step(frame, ride.state);
+      if (tick === 0) expect(ride.state.mode).toBe('grounded');
+    }
+    expect(run.score.combo.map(entry => entry.id)).toEqual(['nosegrind']);
+  }
+});
+
 /** Start at measured fixtures. From tick zero only keyboard input drives contacts and scoring. */
 function park(id: string, family: string, classic: boolean) {
   const input = new Actions();

@@ -61,6 +61,17 @@ it('gives buffered rail contact priority over the initial Smart tap', () => {
   expect(run.score.combo.map(x => x.id)).toEqual(['50-50']);
 });
 
+it.each([[8, 0, 'disaster'], [8, button.push, 'nose-stall'], [9, 0, 'rock-to-fakie']] as const)(
+  'resolves a buffered lip chord at offset %i with current arrows %i as %s', (delay, arrows, expected) => {
+    const run = createRun();
+    const tap = button.grind | button.left;
+    run.step({held:tap, pressed:tap, released:0}, motion);
+    for (let t = 1; t < delay; t++) run.step({held:0, pressed:0, released:t === 1 ? tap : 0}, motion);
+    run.step({held:arrows, pressed:arrows, released:0}, {...motion,mode:'lip'});
+    expect(run.active?.id).toBe(expected);
+  },
+);
+
 it('counts each spin threshold once when the player reverses rotation', () => {
   const run = createRun();
   const empty = {pressed:0, released:0, held:0};
