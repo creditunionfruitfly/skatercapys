@@ -123,3 +123,29 @@ test('navigates in Portuguese by gamepad with motion reduced', async ({ page }) 
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
+
+test('shows keyboard and standard pad on the opt-in input HUD', async ({ page }, info) => {
+  await page.goto('./?stage=testpark&flags=input,debug-hud&seed=review');
+  const hud = page.locator('#debug');
+  await expect(hud).toContainText('fps');
+  await page.keyboard.down('ArrowUp');
+  await page.keyboard.down('s');
+  await expect(hud).toContainText('Held: push ollie');
+  await page.screenshot({ path: info.outputPath('keyboard.png') });
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.up('s');
+  await expect(hud).toContainText('Held: –');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{
+      mapping: 'standard', axes: [1, 0], buttons: [{ pressed: true }],
+    }] });
+  });
+  await expect(hud).toContainText('gamepad');
+  await expect(hud).toContainText('Held: right ollie');
+  await page.screenshot({ path: info.outputPath('gamepad.png') });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [] });
+    window.dispatchEvent(new Event('gamepaddisconnected'));
+  });
+  await expect(hud).toContainText('Held: –');
+});

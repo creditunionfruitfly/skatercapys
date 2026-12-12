@@ -18,6 +18,8 @@ if (params.get('stage') === 'testpark') {
   park.querySelector('#build-stamp')!.textContent = formatStamp(buildInfo);
   if (supportsWebGL2()) {
     const { mountPlaceholderPark } = await import('./stages/placeholder-park.ts');
+    const { runPark } = await import('./input/controls.ts');
+    runPark(params);
     mountPlaceholderPark(park.querySelector('canvas')!, () => {
       body.dataset.ready = 'true';
     });
