@@ -1,0 +1,6 @@
+source: art/stages/pantanal/bake.py
+tool: Cycles in Blender 5.3.1, Pillow
+date: 2026-12-12
+license: original
+author_role: environment
+notes: Linear 2048x2048 indirect and direct irradiance, TEXCOORD_1. Baked exclusively from the original yard.
