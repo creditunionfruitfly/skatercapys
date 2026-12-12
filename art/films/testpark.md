@@ -13,3 +13,21 @@ Load the same park, skater and board as the game. Build a collision world from t
 - Encode a silent, fast-start H.264 MP4. Play the catalog's Track 01 separately from time zero. Preserve original audio bytes.
 
 Run `npm run check` to verify exact repeats, the 1,487 camera rays, all featured moves, camera-cut continuity into the final bank, the landing score and the head-flick trigger.
+
+## Capture
+
+Use a clean checkout of this cut with Git LFS runtime files present, the lockfile dependencies installed, Playwright Chromium and FFmpeg with libx264. Use a new destination for each encode. The server listens on local port 4782 and stops when capture ends.
+
+```sh
+npm ci
+git lfs pull --include 'public/assets/**'
+npx playwright install chromium
+npm run check
+node tools/engine/capture.mjs /tmp/skater-proofs --proof
+FFMPEG=ffmpeg node tools/engine/capture.mjs /tmp/skater-intro.mp4
+ffmpeg -hide_banner -i /tmp/skater-intro.mp4 -f null -
+```
+
+Proof mode saves the first, middle and last frame of each take at 640 × 360. The full run renders at 1920 × 1080 with shadows and streams frames to the encoder. Review the entire edit, including the wheel and shoe close-ups, both specials and the final head flick. Rendering on different GPUs can change pixels while preserving the inputs and camera positions.
+
+Publish the reviewed MP4 as `public/assets/art/films/intro.mp4` with its provenance sidecar. The build writes a new content hash to the shared manifest. Never mux the song into this file. Verify Skip before playback, music continuity and the separate park route on both base paths before release. Follow [the replacement brief](../../docs/tasks/P5-film.md) for Stage 1.
