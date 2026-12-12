@@ -1,0 +1,1097 @@
+{
+  "audio/sfx/sfx_roll_wheels_concrete_loop_01.wav": {
+    "seconds": 1.92,
+    "channels": 1,
+    "peakDbtp": -10.8,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "06d2c4857d10de3fd9e2b042dcb985237dfc9ab0a483bec448386121abecd771",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_roll_wheels_wood_loop_01.wav": {
+    "seconds": 1.92,
+    "channels": 1,
+    "peakDbtp": -10.8,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "d8eb700905e3a2cfceade30ed3d12597782d12f485409c96183d5fda8cb0e775",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_roll_wheels_metal_loop_01.wav": {
+    "seconds": 1.92,
+    "channels": 1,
+    "peakDbtp": -11.3,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "2bc30dd57b70dea3a0a4a054ea09474ee8d2a4510aa8516b5c8dddb541aacccc",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_roll_wheels_stone_mosaic_loop_01.wav": {
+    "seconds": 1.92,
+    "channels": 1,
+    "peakDbtp": -10.8,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "4bf2a7b73310ad2a4e6e8a2e40aef234b8e2d62cf4556c847e0c8fb47b56411d",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_roll_wheels_tile_loop_01.wav": {
+    "seconds": 1.92,
+    "channels": 1,
+    "peakDbtp": -11.6,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "07c097f17f69c1049a53c3bc1d3acd0fe1e7b22f9b5001e37533895c453f8352",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_roll_wheels_marble_loop_01.wav": {
+    "seconds": 1.92,
+    "channels": 1,
+    "peakDbtp": -11.9,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "f165d857f034642d964a2d364999f6e12abbf5d155f2367aeb2d515fbed29842",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_roll_wheels_asphalt_loop_01.wav": {
+    "seconds": 1.92,
+    "channels": 1,
+    "peakDbtp": -12.4,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "aa6b47e795110b4d6bccac20d9da00ea8acb22874e5c2feab34a280af0c29f27",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_push_upright_01.wav": {
+    "seconds": 0.319,
+    "channels": 1,
+    "peakDbtp": -8.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "172e1f469e1095872fb5667a0cabf645368c0a240ace8f623ebd084eb9b1b5df",
+    "layers": []
+  },
+  "audio/sfx/sfx_push_upright_02.wav": {
+    "seconds": 0.319,
+    "channels": 1,
+    "peakDbtp": -8.7,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "36c2bdbd416d6b480466cdab9d1835beb0ae9534c958aa40287eec54995bce5a",
+    "layers": []
+  },
+  "audio/sfx/sfx_push_upright_03.wav": {
+    "seconds": 0.319,
+    "channels": 1,
+    "peakDbtp": -8.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "4ebc5a178e9bd7a51f140eb12ae48314666ad8b8c19d54707e4dc3db38c32621",
+    "layers": []
+  },
+  "audio/sfx/sfx_push_quad_01.wav": {
+    "seconds": 0.319,
+    "channels": 1,
+    "peakDbtp": -9.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "2903aa16a588ffa41299f333e0418681166858a3fcdb9f06048ce3652df9c20b",
+    "layers": []
+  },
+  "audio/sfx/sfx_push_quad_02.wav": {
+    "seconds": 0.319,
+    "channels": 1,
+    "peakDbtp": -8.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "196ba50bf8d8dc838f646c744bbaebba4f4773542076c29757820a74a2d90502",
+    "layers": []
+  },
+  "audio/sfx/sfx_push_quad_03.wav": {
+    "seconds": 0.319,
+    "channels": 1,
+    "peakDbtp": -9.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "ec5c1f949fdbee5488699cf689975a81dcd567909dab1b70f8b5289c981326cd",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_ollie_01.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.8,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "b2183efbe65bde72e1711da01c6085d157bbb607c51441767ead4251a5700454",
+    "layers": [
+      "audio/sfx/sources/pop.wav"
+    ]
+  },
+  "audio/sfx/sfx_pop_ollie_02.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -6.2,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "578cda826eae34e269867736b626f8b39724ea55ff520c308307a3fe3b98f73a",
+    "layers": [
+      "audio/sfx/sources/pop.wav"
+    ]
+  },
+  "audio/sfx/sfx_pop_ollie_03.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "2e86ee3bfd12a8f9d38c4e9604a71f06bb48900a62aa0eeaa5cd8c4592e065f2",
+    "layers": [
+      "audio/sfx/sources/pop.wav"
+    ]
+  },
+  "audio/sfx/sfx_pop_ollie_04.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -6.1,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "fc4020948610e40da11248f08e5200d9f99c1206e25c05d3764ec5d17f6a739f",
+    "layers": [
+      "audio/sfx/sources/pop.wav"
+    ]
+  },
+  "audio/sfx/sfx_pop_nollie_01.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.4,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "3e4af84c4428d7fdfb7112e058eb2f1bd6408939301d776ea4dbc06c95b8ba8d",
+    "layers": [
+      "audio/sfx/sources/pop.wav"
+    ]
+  },
+  "audio/sfx/sfx_pop_nollie_02.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -6.1,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "233a827c0777d7e85cf19e7689b31ca1069479e8817782ef312e09be854f5321",
+    "layers": [
+      "audio/sfx/sources/pop.wav"
+    ]
+  },
+  "audio/sfx/sfx_pop_land_concrete_01.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.6,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "77f21553686f3a5c1ffeeda3f89e3abe21c5758631837ab9081340b3288a5c23",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_land_concrete_02.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.1,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "db37305c0a746f85a1fe35837c8a897cec3a36688661c3421e6d8ae9ad8d7035",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_land_concrete_03.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -4.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "25e48c4b075a0f93fe3a824542c0a54d694b07e5209e9716717b985ae4dbc04e",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_land_wood_01.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.8,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "3d2e279993249ae1cc53b21a06a8ba9943f40529782c5820104ccdbeab22e5b2",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_land_wood_02.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "e322cfb19e4e27b36acba9b08696f664ea00c5e97e81acf41192ff5fbc72145f",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_land_wood_03.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.1,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "9677c731571c5f93e4117034635cedba29fa6dca52ca0a98396d90735384a352",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_land_metal_01.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -7.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "b9da2c39bd0d6618b3704562bb33559635fd0ecf4ef1b90cfdf137c9e31197c1",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_land_metal_02.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -7.6,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "5d4efbdc0ce94c6dc5c001cad7f25fd6548ab36d5d7a7452ae7e9863282c5fdb",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_land_metal_03.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -7.1,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "b118abc05a652287d87d8fa208b5e878a635cd8b7646c6146b5b66de17a4e57d",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_heavy_01.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -3.4,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "9ace017357789327be8a243fc6a51eeba3bf92efdcce9657d6c9448672c6ff77",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_heavy_02.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "8411d8b3acfba8bbcda07b969c50db2ffb960d5120dd47d0dd65ed6ba56e6922",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_heavy_03.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -5.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "334df1d1ba8fe91f0c507e2510caf1b0566d7bf8fa374676906ff94e33383ccd",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_scrub_01.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -9.8,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "41f31698b84a1c88dbdba863d4b3d7dc88729dcb4ec8af77d7a0f6e9abddee7a",
+    "layers": []
+  },
+  "audio/sfx/sfx_pop_scrub_02.wav": {
+    "seconds": 0.422,
+    "channels": 1,
+    "peakDbtp": -9.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "e52c268de7244936a3c9265f0723ba924579c27c0ecf467940f1a5d0c592d2ef",
+    "layers": []
+  },
+  "audio/sfx/sfx_grind_slide_metal_loop_01.wav": {
+    "seconds": 1.86,
+    "channels": 1,
+    "peakDbtp": -12.5,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "aaa563131e30ec69bcd188d4ca904dac3d5cfbd93c85e6016056b5ac3c4590bf",
+    "layers": [
+      "audio/sfx/sources/grind.wav"
+    ]
+  },
+  "audio/sfx/sfx_grind_slide_concrete_loop_01.wav": {
+    "seconds": 1.86,
+    "channels": 1,
+    "peakDbtp": -11.1,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "8cfa7cfa7e651b7f8d3db918682adb1c250aaa91a80677f8c157bd875c2d1919",
+    "layers": []
+  },
+  "audio/sfx/sfx_grind_slide_marble_loop_01.wav": {
+    "seconds": 1.86,
+    "channels": 1,
+    "peakDbtp": -12.6,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "659c0858bd25629e6306d59f39f35a817de75a55bad32672eef38113f88b2d20",
+    "layers": []
+  },
+  "audio/sfx/sfx_grind_slide_wood_loop_01.wav": {
+    "seconds": 1.86,
+    "channels": 1,
+    "peakDbtp": -11.2,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "120b6613436506e430af30bd9d441b9388d6513afb23761d61b9a9bd42b96d20",
+    "layers": []
+  },
+  "audio/sfx/sfx_grind_slide_cable_loop_01.wav": {
+    "seconds": 1.86,
+    "channels": 1,
+    "peakDbtp": -12.8,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "6db5c52b0d5da88d8a2198ef4c29357cf7177026f30eb16c4f1ccf453bc097e4",
+    "layers": []
+  },
+  "audio/sfx/sfx_grind_start_01.wav": {
+    "seconds": 0.536,
+    "channels": 1,
+    "peakDbtp": -7.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "f6fcf8bb5f8ddc5f94a73823c4936fc4171286dce525293e42d480776db0ab8e",
+    "layers": [
+      "audio/sfx/sources/grind.wav"
+    ]
+  },
+  "audio/sfx/sfx_grind_start_02.wav": {
+    "seconds": 0.536,
+    "channels": 1,
+    "peakDbtp": -7.7,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "180d631f42b26ab09f97ce749d1f0b6a6ca65932ad587bad44f796b7e3c06900",
+    "layers": [
+      "audio/sfx/sources/grind.wav"
+    ]
+  },
+  "audio/sfx/sfx_grind_start_03.wav": {
+    "seconds": 0.536,
+    "channels": 1,
+    "peakDbtp": -7.6,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "7073fb7ddc760c8aba94035cde3652e65efa074fc2566f41a6cfa2ce0655ddaa",
+    "layers": [
+      "audio/sfx/sources/grind.wav"
+    ]
+  },
+  "audio/sfx/sfx_grind_end_01.wav": {
+    "seconds": 0.476,
+    "channels": 1,
+    "peakDbtp": -7.7,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "3d440f3eaebc097ec6d91891e0aa49cc581a7886f5956e908590e1abdfeceb05",
+    "layers": [
+      "audio/sfx/sources/grind.wav"
+    ]
+  },
+  "audio/sfx/sfx_grind_end_02.wav": {
+    "seconds": 0.476,
+    "channels": 1,
+    "peakDbtp": -8.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "2db1cb68afa8a925bc686e4630c82c8ca6aca18fccc947f92653caa98c21e098",
+    "layers": [
+      "audio/sfx/sources/grind.wav"
+    ]
+  },
+  "audio/sfx/sfx_balance_lip_01.wav": {
+    "seconds": 0.5,
+    "channels": 1,
+    "peakDbtp": -7.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "e3c076f4a43aa78ba76fcd5af2f09748e3c635416ba575cbb4c3c2b732f37e73",
+    "layers": [
+      "audio/sfx/sources/grind.wav"
+    ]
+  },
+  "audio/sfx/sfx_balance_scrape_01.wav": {
+    "seconds": 0.369,
+    "channels": 1,
+    "peakDbtp": -7.4,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "f1a7e6e784e62aaed304555eca16db0cd51c06adea1360999a006dac36871aaf",
+    "layers": []
+  },
+  "audio/sfx/sfx_balance_manual_loop_01.wav": {
+    "seconds": 1.69,
+    "channels": 1,
+    "peakDbtp": -9.9,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "ecf8f18f8cc116c1af8b8678ffc570ae79784e4cbd1398daddcc0c600d1480fb",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_balance_wallride_loop_01.wav": {
+    "seconds": 1.76,
+    "channels": 1,
+    "peakDbtp": -12.1,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "a89712aab7319f9e70f8b30d5e9e8d2f98a513da727f2060672e551222ad845a",
+    "layers": []
+  },
+  "audio/sfx/sfx_balance_wallie_01.wav": {
+    "seconds": 0.369,
+    "channels": 1,
+    "peakDbtp": -6.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "9d66c439aef2e8658d681f39dca9cbc88a9f54f38b4e7f6c61ae34943cfdb9ca",
+    "layers": [
+      "audio/sfx/sources/pop.wav"
+    ]
+  },
+  "audio/sfx/sfx_balance_wallie_02.wav": {
+    "seconds": 0.369,
+    "channels": 1,
+    "peakDbtp": -5.8,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "a5f1058c8984af09146fc5cdd97eb4137354723ed84613f08e1b26ed9fb8d144",
+    "layers": [
+      "audio/sfx/sources/pop.wav"
+    ]
+  },
+  "audio/sfx/sfx_flip_flick_01.wav": {
+    "seconds": 0.273,
+    "channels": 1,
+    "peakDbtp": -6.6,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "96679fffb00994b24cafa7442a4a20cf8f5d6dd4e094db425ec209b40346875a",
+    "layers": []
+  },
+  "audio/sfx/sfx_flip_flick_02.wav": {
+    "seconds": 0.273,
+    "channels": 1,
+    "peakDbtp": -7.2,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "077355597055a02d5f117b24fe5109f31f6527a5b2c33b6ada07ff75a1395563",
+    "layers": []
+  },
+  "audio/sfx/sfx_flip_flick_03.wav": {
+    "seconds": 0.273,
+    "channels": 1,
+    "peakDbtp": -6.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "53a48021914cdbfd10a76039380e6b48c483fd8314a54dd3fbc668b87d7b6aad",
+    "layers": []
+  },
+  "audio/sfx/sfx_flip_catch_01.wav": {
+    "seconds": 0.273,
+    "channels": 1,
+    "peakDbtp": -3.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "b70e4bbb3a3cd2f08d4145af8277e7c4bb49b5a866587180e9bd11cce738f2c4",
+    "layers": []
+  },
+  "audio/sfx/sfx_flip_catch_02.wav": {
+    "seconds": 0.273,
+    "channels": 1,
+    "peakDbtp": -3.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "29024df2398b8fb40ec5f828bcf78780d67531d280af5828d97fdb9f3708c4fb",
+    "layers": []
+  },
+  "audio/sfx/sfx_flip_catch_03.wav": {
+    "seconds": 0.273,
+    "channels": 1,
+    "peakDbtp": -3.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "4d838be664271104b745b5d4659ebb318244f3000cd6b5cbdfe16851341ab8c4",
+    "layers": []
+  },
+  "audio/sfx/sfx_flip_grab_01.wav": {
+    "seconds": 0.273,
+    "channels": 1,
+    "peakDbtp": -4.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "529b9e8d97088951d9727e963beb9111c2abb8a9997db72a0ccaeb3f75a45c93",
+    "layers": []
+  },
+  "audio/sfx/sfx_flip_grab_02.wav": {
+    "seconds": 0.273,
+    "channels": 1,
+    "peakDbtp": -5.6,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "ffe0d5420d851f48f26ddb382d2319772d9d0958fe7e2e6333058a05405f47e2",
+    "layers": []
+  },
+  "audio/sfx/sfx_bail_thud_01.wav": {
+    "seconds": 0.53,
+    "channels": 1,
+    "peakDbtp": -3.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "b2d06787e03524902ce19196f72f0ea84b81aba6d386372901f3b0e6572f408f",
+    "layers": []
+  },
+  "audio/sfx/sfx_bail_thud_02.wav": {
+    "seconds": 0.53,
+    "channels": 1,
+    "peakDbtp": -4.4,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "53be94830e94d1e9cb4103fdbe8f99c258618d43ebfa7213bca670ac307b8a44",
+    "layers": []
+  },
+  "audio/sfx/sfx_bail_thud_03.wav": {
+    "seconds": 0.53,
+    "channels": 1,
+    "peakDbtp": -4.2,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "762f13a9cc5d7a67f246f9d717aa020c31a4062350da36a3e03628c0ceb67deb",
+    "layers": []
+  },
+  "audio/sfx/sfx_bail_thud_04.wav": {
+    "seconds": 0.53,
+    "channels": 1,
+    "peakDbtp": -5.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "1c6e410b915acafb4aca271c28c7f7435e91865e4a4f6965efd912b48f278755",
+    "layers": []
+  },
+  "audio/sfx/sfx_bail_clatter_01.wav": {
+    "seconds": 0.91,
+    "channels": 1,
+    "peakDbtp": -9.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "5fc942494d2cbc328d01e70a38a34d5fcaf71df5db1623daf6132b9f74f6877a",
+    "layers": [
+      "audio/sfx/sources/clatter.wav"
+    ]
+  },
+  "audio/sfx/sfx_bail_clatter_02.wav": {
+    "seconds": 0.91,
+    "channels": 1,
+    "peakDbtp": -8.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "fab9f6e737e2b7db735105a7c08224755ff7a5819241e74db8837df9ab7d4493",
+    "layers": [
+      "audio/sfx/sources/clatter.wav"
+    ]
+  },
+  "audio/sfx/sfx_bail_clatter_03.wav": {
+    "seconds": 0.91,
+    "channels": 1,
+    "peakDbtp": -8.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "d86f185893ef2026edb082648a661d1c09875111b78ead0a346edb55d73f1b5f",
+    "layers": [
+      "audio/sfx/sources/clatter.wav"
+    ]
+  },
+  "audio/sfx/sfx_bail_clatter_04.wav": {
+    "seconds": 0.91,
+    "channels": 1,
+    "peakDbtp": -8.8,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "94cd9a1d841af2f7a61b4118fbb696bbd30b58622c7bc101c4d8f914c3b61b53",
+    "layers": [
+      "audio/sfx/sources/clatter.wav"
+    ]
+  },
+  "audio/sfx/sfx_bail_slide_concrete_loop_01.wav": {
+    "seconds": 1.61,
+    "channels": 1,
+    "peakDbtp": -11.5,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "c978dce1a6127822b91e4efe924dc33070277f6600068d8325cd4596e32ff0bb",
+    "layers": []
+  },
+  "audio/sfx/sfx_bail_slide_wood_loop_01.wav": {
+    "seconds": 1.61,
+    "channels": 1,
+    "peakDbtp": -12.6,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "2a3628e45b449c15b0ee8f46183fc62e1b443b3d20778ce4df2ea44475e5a664",
+    "layers": []
+  },
+  "audio/sfx/sfx_bail_splash_01.wav": {
+    "seconds": 1.36,
+    "channels": 1,
+    "peakDbtp": -11.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "35afe44d549b00d2e2a0b1b1511fb9aaeb42fc6d7714fbefe5597d6d029a8aa5",
+    "layers": [
+      "audio/sfx/sources/splash.wav"
+    ]
+  },
+  "audio/sfx/sfx_bail_splash_02.wav": {
+    "seconds": 1.36,
+    "channels": 1,
+    "peakDbtp": -11.1,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "26cf7b55e175b7038c2d8f0289a32cbc721aca7f76595c332bea5d19054e1865",
+    "layers": [
+      "audio/sfx/sources/splash.wav"
+    ]
+  },
+  "audio/sfx/sfx_bail_rollaway_loop_01.wav": {
+    "seconds": 1.74,
+    "channels": 1,
+    "peakDbtp": -9.9,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "526db65bccdfe02fe851a5bc4d3b146bd7e78f24ef59f70cf97f172b66d4e5ea",
+    "layers": [
+      "audio/sfx/sources/wheels.wav"
+    ]
+  },
+  "audio/sfx/sfx_spike_swoop_01.wav": {
+    "seconds": 0.318,
+    "channels": 1,
+    "peakDbtp": -7.4,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "edcf55e999decae11278734c530f6e953ba8d8402abd31bb48a2bbd43d84b4b4",
+    "layers": []
+  },
+  "audio/sfx/sfx_spike_swoop_02.wav": {
+    "seconds": 0.318,
+    "channels": 1,
+    "peakDbtp": -7.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "ab4168fa1622b3bb409d2a1b3f1c884582ccbea44d2f07f24a73126044399bbd",
+    "layers": []
+  },
+  "audio/sfx/sfx_spike_chain_loop_01.wav": {
+    "seconds": 2.32,
+    "channels": 1,
+    "peakDbtp": -11.6,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "1275e8bee5dabbef120189a21740846c030a268a13b31c2ad583f0428d46bb39",
+    "layers": [
+      "audio/sfx/sources/chain.wav"
+    ]
+  },
+  "audio/sfx/sfx_spike_shoe_01.wav": {
+    "seconds": 0.318,
+    "channels": 1,
+    "peakDbtp": -8.8,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "468147baa177ba0d103e6fd930b1fec3d0e6e51b3c295976b2f995981113683d",
+    "layers": []
+  },
+  "audio/sfx/sfx_spike_shoe_02.wav": {
+    "seconds": 0.318,
+    "channels": 1,
+    "peakDbtp": -8.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "3bf56c185a08fefaa2318f6970d82b506104f4b866dad4aa7560591ea06c2638",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_move_01.wav": {
+    "seconds": 0.089,
+    "channels": 1,
+    "peakDbtp": -6.4,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "4dc1793403369f640eaae99436bf3035678938fc22fb12652df95493bfde543f",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_select_01.wav": {
+    "seconds": 0.21,
+    "channels": 1,
+    "peakDbtp": -9.4,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "e628e1ef9f873ffdaf9eb20486ee0b099b8371e28f695c90d649639849f26c80",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_back_01.wav": {
+    "seconds": 0.224,
+    "channels": 1,
+    "peakDbtp": -9.1,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "74d8d04fa54ef15a4c08a7c2095e308dbc4d09b10176f91c73ad8b28a4404545",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_letter_01.wav": {
+    "seconds": 0.52,
+    "channels": 1,
+    "peakDbtp": -10.9,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "15838ab956826848408453f3facf5f3e46eca0de3175579f7a49d3ecfccd7b3c",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_gap_01.wav": {
+    "seconds": 0.64,
+    "channels": 1,
+    "peakDbtp": -12.3,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "84f1c190a9972dd98f49df7a68f680a3e8fc998d62be3b5aa54827f116f3fd65",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_goal_01.wav": {
+    "seconds": 1.29,
+    "channels": 1,
+    "peakDbtp": -12.0,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "896eb6fb51fa3134dfbe221be72afbf259efb1d2d7e9a5f8326fd7fba3ed70db",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_special_01.wav": {
+    "seconds": 1.073,
+    "channels": 1,
+    "peakDbtp": -12.5,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "4329d28956c346613fef1d966356133b6c81ddb972c1cb945514ae86bce276d0",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_score_01.wav": {
+    "seconds": 0.26,
+    "channels": 1,
+    "peakDbtp": -9.9,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "beedc3653724a45b68c11eeeeaaa230bab4b37ebf55382b39cc7c67eede1f3f0",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_tick_01.wav": {
+    "seconds": 0.113,
+    "channels": 1,
+    "peakDbtp": -2.0,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "5ab33c05407cfa6ce6806eb268a7cf00e75a0fc11aa57347b3f013156f95c8e3",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_horn_01.wav": {
+    "seconds": 0.824,
+    "channels": 1,
+    "peakDbtp": -13.4,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "0a380bdf4b8c098c17a8af86dd68711d73fc4856348487b1eda2eb3f8ba42598",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_medal_01.wav": {
+    "seconds": 1.56,
+    "channels": 1,
+    "peakDbtp": -12.0,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "fc6d68532a95dad57fcd677c86e325569437915a67119f9b0f4605859c2388bb",
+    "layers": []
+  },
+  "audio/sfx/sfx_ui_unlock_01.wav": {
+    "seconds": 0.99,
+    "channels": 1,
+    "peakDbtp": -12.3,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "ecc1febfc5098f3c5c819ee40b464e71df9b31c688c4f90c9c7a0a9ef37d9920",
+    "layers": []
+  },
+  "audio/ambience/sfx_ambience_pantanal_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -18.7,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "489bee7211c23982887497b3402ba5279c03ea8ecbb1a35b2acd8048ad8b570e",
+    "layers": [
+      "audio/sfx/sources/bird.wav",
+      "audio/sfx/sources/pantanal.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_sao_paulo_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -25.2,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "64aac12a62ce6ac85bc8840e0459a46e59ecb5a050387ff2e9e6d09a767593fa",
+    "layers": [
+      "audio/sfx/sources/sao_paulo.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_copacabana_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -18.3,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "8b868d081676977d3304390adae6e0fdaee2f482266a3ce9db792d81e7f9f27f",
+    "layers": [
+      "audio/sfx/sources/copacabana.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_morro_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -19.8,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "8944406e0f608b8477fbd0611c33e7316a9b448a21fd723c6ee940cb27575d05",
+    "layers": [
+      "audio/sfx/sources/morro.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_itaipu_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -16.5,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "c11e3cb5b3eaa65347723151faff7e93f456c61cef08e4c3e56c3d823f352ead",
+    "layers": [
+      "audio/sfx/sources/itaipu.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_capivarao_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -17.5,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "6452c66e8bd19e4c27f8cc5bebc9656e048e93f0d7ea26679eb6088aef8ae267",
+    "layers": [
+      "audio/sfx/sources/capivarao.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_rio_airport_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -17.2,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "6c417289ac07a0fde2e16fe99af0bbfeb6a928be5295ae9065198b9f2f41dc8a",
+    "layers": [
+      "audio/sfx/sources/rio_airport.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_neon_lounge_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -17.0,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "6878f7a10742ccca198c451d89a806945a5c48733609e65affc5983319842ae5",
+    "layers": [
+      "audio/sfx/sources/neon_lounge.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_sugarloaf_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -16.8,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "d45f3ec0853a5369a35dfe2c595d4fbfa4804c54bfcbd30750ea488f7731adae",
+    "layers": [
+      "audio/sfx/sources/sugarloaf.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_amazon_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -19.4,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "1c10e8b09bfc26b95247821449d07832d0d43ac86cd5182beccf2352d58b70b5",
+    "layers": [
+      "audio/sfx/sources/amazon.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_brasilia_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -14.5,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "ad87fc2b29ae6821e0636b587c11a3f2079a8999f51076e963e8d51d32e0e4f1",
+    "layers": [
+      "audio/sfx/sources/brasilia.wav"
+    ]
+  },
+  "audio/ambience/sfx_ambience_onsen_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -18.5,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "c73d1d9cb34cc069c18dfcb492b386e0f748690614d9a3724234aed8372ecd0c",
+    "layers": [
+      "audio/sfx/sources/onsen.wav"
+    ]
+  },
+  "audio/sfx/sfx_extra_bossa_loop_01.wav": {
+    "seconds": 10,
+    "channels": 2,
+    "peakDbtp": -17.0,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "eb7ed4b1804b1c533fde6904c54edb0f6c913666ae1f8a8262cc672008645fdf",
+    "layers": []
+  },
+  "audio/sfx/sfx_extra_crowd_loop_01.wav": {
+    "seconds": 9.6,
+    "channels": 2,
+    "peakDbtp": -18.2,
+    "maxMomentaryLufs": -25.5,
+    "sha256": "9ced67468e44b53b92a3f0a6c47a43e95a3033b552fcd6dcfdabcb18a479acec",
+    "layers": [
+      "audio/sfx/sources/crowd.wav"
+    ]
+  },
+  "audio/sfx/sfx_extra_applause_01.wav": {
+    "seconds": 2.29,
+    "channels": 2,
+    "peakDbtp": -12.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "d9b5a1004490d12bd087ff53393f2bf529fbf96e5eceaee75b33ff41a8c40ca6",
+    "layers": [
+      "audio/sfx/sources/applause.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_huff_01.wav": {
+    "seconds": 0.622,
+    "channels": 1,
+    "peakDbtp": -10.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "9fe732fa2098b7165591dd2fa9fdd66e04c50910d4215211f8a9d9d782290f87",
+    "layers": [
+      "audio/sfx/sources/huff.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_huff_02.wav": {
+    "seconds": 0.622,
+    "channels": 1,
+    "peakDbtp": -9.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "c5ef1ee41ce0a0506522ef09b893c4a937633ae4e7f01af7845ec57fc9ef614b",
+    "layers": [
+      "audio/sfx/sources/huff.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_huff_03.wav": {
+    "seconds": 0.622,
+    "channels": 1,
+    "peakDbtp": -10.0,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "0ca5ba4383abd3d7f5853c9dc7b7a7f1288093bdf2dac49489e079c4237355dd",
+    "layers": [
+      "audio/sfx/sources/huff.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_chirp_01.wav": {
+    "seconds": 0.927,
+    "channels": 1,
+    "peakDbtp": -11.6,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "183220213191a53d932128bf9c5742caa4b9a3363f26e247f29c4695d2f40bf5",
+    "layers": [
+      "audio/sfx/sources/chirp.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_chirp_02.wav": {
+    "seconds": 0.927,
+    "channels": 1,
+    "peakDbtp": -12.2,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "9fd5130e69debc5483e4f0f22410eeb82ab5b8e380e0823b7ccccd18f4739903",
+    "layers": [
+      "audio/sfx/sources/chirp.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_chirp_03.wav": {
+    "seconds": 0.927,
+    "channels": 1,
+    "peakDbtp": -11.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "10878c4e126afb80a836525d4d90dad8066e050c811be28cdc654a000f07db7f",
+    "layers": [
+      "audio/sfx/sources/chirp.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_grumble_01.wav": {
+    "seconds": 1.034,
+    "channels": 1,
+    "peakDbtp": -11.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "a7efee65df2e5d044078cd59ebeb4c14a701067f2f4e63d0d2bcf5d82d4efb30",
+    "layers": [
+      "audio/sfx/sources/grumble.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_grumble_02.wav": {
+    "seconds": 1.034,
+    "channels": 1,
+    "peakDbtp": -11.4,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "5f8a92dc78a619e37eca892c821a3caca0e67cb03c331cc9c55cc9a13748fb9e",
+    "layers": [
+      "audio/sfx/sources/grumble.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_whistle_01.wav": {
+    "seconds": 1.31,
+    "channels": 1,
+    "peakDbtp": -16.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "91e9aa1e2bf246a5f16da8ad0faf9574c3fb8b8d1934e96b7374d060771f565b",
+    "layers": [
+      "audio/sfx/sources/whistle.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_whistle_02.wav": {
+    "seconds": 1.31,
+    "channels": 1,
+    "peakDbtp": -16.3,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "47c41d1cbfb1bb4ff562de9093ae9cb16bc9b96d24fc397aa0837d5cc0b54e7d",
+    "layers": [
+      "audio/sfx/sources/whistle.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_shake_01.wav": {
+    "seconds": 0.63,
+    "channels": 1,
+    "peakDbtp": -6.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "9da9e8762fe526df03fd55a67b7c8474dc5104e93c33018bee75a645319c2eb6",
+    "layers": [
+      "audio/sfx/sources/shake.wav"
+    ]
+  },
+  "audio/sfx/sfx_voice_shake_02.wav": {
+    "seconds": 0.63,
+    "channels": 1,
+    "peakDbtp": -6.7,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "42eedabc704ea504abc173a9d3b2a9241994b1b0f2b24c65968e0c391fd6ff7f",
+    "layers": [
+      "audio/sfx/sources/shake.wav"
+    ]
+  },
+  "audio/sfx/sfx_pantanal_caiman_01.wav": {
+    "seconds": 0.5,
+    "channels": 1,
+    "peakDbtp": -4.6,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "c65acfcead13df6f9675e32b6b6a0c66c57b5dabc6414bb7121d1d642a3be6ec",
+    "layers": [
+      "audio/sfx/sources/caiman.wav"
+    ]
+  },
+  "audio/sfx/sfx_pantanal_caiman_02.wav": {
+    "seconds": 0.5,
+    "channels": 1,
+    "peakDbtp": -5.5,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "5af9734a83445ba04af98174552c63a6031094ffb6c190515b7414af453d48f7",
+    "layers": [
+      "audio/sfx/sources/caiman.wav"
+    ]
+  },
+  "audio/sfx/sfx_pantanal_bird_01.wav": {
+    "seconds": 0.73,
+    "channels": 1,
+    "peakDbtp": -10.9,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "56b08c27377d449b7a887496c4dcf7a32a1b06a78d22e883b75e259abbb2fc3c",
+    "layers": [
+      "audio/sfx/sources/bird.wav"
+    ]
+  },
+  "audio/sfx/sfx_pantanal_bird_02.wav": {
+    "seconds": 0.73,
+    "channels": 1,
+    "peakDbtp": -11.8,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "e8b2d4bc8ce785a21815cbaaf19b169c62ed464cba81efae7cf5e1fc84606b14",
+    "layers": [
+      "audio/sfx/sources/bird.wav"
+    ]
+  },
+  "audio/sfx/sfx_pantanal_wings_01.wav": {
+    "seconds": 0.948,
+    "channels": 1,
+    "peakDbtp": -6.8,
+    "maxMomentaryLufs": -21.2,
+    "sha256": "e1cb813972d62528a973c1cac2c18f2d7e136fad9faf23d98825a5daf6e6bf37",
+    "layers": [
+      "audio/sfx/sources/wings.wav"
+    ]
+  },
+  "audio/sfx/sfx_pantanal_taxi_loop_01.wav": {
+    "seconds": 3.66,
+    "channels": 1,
+    "peakDbtp": -11.6,
+    "maxMomentaryLufs": -23.5,
+    "sha256": "a361acf4c681bed278b0e10396f01e71fe5ca2157d0b16b0237256a0f3d9d00f",
+    "layers": [
+      "audio/sfx/sources/taxi.wav"
+    ]
+  },
+  "audio/sfx/sfx_pantanal_unbothered_01.wav": {
+    "seconds": 0.946,
+    "channels": 1,
+    "peakDbtp": -11.9,
+    "maxMomentaryLufs": -22.0,
+    "sha256": "fde405dfa879a8c5c57904f7290fa4b86b491cbd1176a5a827fb0d13654179d0",
+    "layers": []
+  }
+}

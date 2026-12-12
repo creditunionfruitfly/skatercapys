@@ -1,17 +1,28 @@
-# Sound style v0
+# Sound style v1
 
-Keep Spike's wheel contact and landing easy to hear over the song. Let surface changes carry through a line. Blend rolling loops with speed and stop them when the board leaves the surface. Vary takes on repeated actions. Reserve the sharpest transients for a pop, a catch and a clean landing.
+The pop, catch and landing define the rhythm of a trick. Keep these transients clear over the song. The deck and trucks resonate separately. Each rolling surface changes the wheel tone and the spacing between axle impacts. Fade between contacts, stop rolling in the air and vary the take on repeated actions.
 
-## Sources and mix
+## Production library
 
-Use separate Web Audio buses for music, effects, voice, ambience and UI. Pan world sounds in 3D, with HRTF on desktop. Keep the UI centered. Cap every effect at −20 LUFS maximum momentary and −1 dBTP true peak. Check seamless loop joins, mono playback, and the legibility of captions before marking a take delivered.
+The original 102 takes are marked delivered in `sfx/manifest.json`. The runtime index in `sfx/catalog.json` includes those takes, 12 new Spike vocals and seven Pantanal wildlife and ferry sounds. Each entry lists its stem, bus, loop flag and logical asset paths. Resolve the paths through the asset manifest. Fetch sounds on demand and load only the current stage's bed. The two languages in `data/captions.json` use the same stems, including the `sfx_` prefix.
 
-Stream one enabled song through an HTMLAudioElement and the music bus. Start with a user gesture. The title and film share Track 01 and keep its playback position on transition. Preserve all twelve original recordings and catalog entries. Store measured gains and asset URLs separately. Never normalize, decode wholesale or re-encode an owner's song.
+Keep one-shot and looping contacts mono so the world panner controls their position. The stage beds, crowd, applause and busker arrangement are stereo. The 9.6 second stage loops use 400 ms of the ten-second master for their overlap. All runtime effects are little-endian 48 kHz, 16-bit PCM. World sounds use HRTF on desktop. Keep menu sounds centered. Music, effects, voice, ambience and UI have separate volume controls.
 
-Source Spike's huffs, chirps, grumbles, whistle and wet shake from the owner's existing voice set. Confirm permission and add a provenance record before importing it. Pitch those samples with `voicePitch` from `data/skater.json`. Keep the voice set separate from the effects count.
+The unedited WAV masters in `sfx/sources/` were created for this project with ElevenLabs Sound Effects v3 on the owner's paid Creator plan. Their sidecars retain the prompts and settings. Spike's brief huff, chirp, grumble, whistle and shake are new performances. Apply the pitch in `data/skater.json` at playback. The dry takes are trimmed, filtered and layered with synthesized contacts. The bossa loop uses an original four-bar arrangement at 96 BPM. The single letter cue is pitched by the runtime as letters are collected.
 
-## Inventory
+## Rebuild and verify
 
-`sfx/manifest.json` lists 102 planned files in groups. Each row names the exact stem, number of consecutive takes starting at 01, default caption and delivery status. For example, `sfx_push_quad` with three takes yields `sfx_push_quad_01.wav` through `sfx_push_quad_03.wav`. Append `_loop` before the take number for a looping source. The group name follows `sfx_`. Where relevant the final part of the stem identifies the surface. Derive localized caption keys from the stem. Show a loop's caption at the start or a change of surface.
+Run commands from the project root with the source audio hydrated from Git LFS. For the offline production tools, provide FFmpeg with the ebur128 filter on PATH or set FFMPEG to the executable. The PCM renderer also requires Python 3 and NumPy. The checked-in library was rendered with Python 3.13, NumPy 2.5.5 and FFmpeg 9.0.
 
-Store stage beds in `audio/ambience/` and effects in `audio/sfx/`. Use LFS and a provenance sidecar for each source and runtime copy. Confirm a row as `delivered` only when every take exists and passes audio review. Export runtime sound under `public/assets/audio/`. Run `npm run audio:check && npm run check`. Production and in-game mixing follow in P4.
+```sh
+node tools/audio/import-music.ts
+python3 -B tools/audio/render.py
+npm run audio:check
+npm run check
+```
+
+Music import reads the owner's catalog and scans the songs through a null sink for duration, integrated loudness and true peak. It copies the MP3s byte for byte. The measured metadata lives in `music/tracks.built.json`. A linear gain targets −16 LUFS subject to a −1 dBTP ceiling. Use `track.path` with the manifest for playback. The relative content hash in `track.url` is checked against the runtime file. Track 01 serves both intro and title. Keep the same streaming media element and playback position across that transition.
+
+The effects renderer seeds each performance by logical path. It overlaps loop joins at equal power, moves the seam to a low-slope sample and measures the final PCM with FFmpeg, including the join. The level ceiling for every take is −20 LUFS maximum momentary and −1 dBTP true peak. `sfx/analysis.json` pins those measurements to the exact PCM bytes, and `sfx/layers.json` pins the source masters. Regenerate both whenever a layer or recipe changes.
+
+The standalone audio check runs without Python or FFmpeg. It verifies source and runtime identities even when CI has LFS pointers for source masters. It also checks both languages, sample format, durations, loop continuity, fold-down to mono, true peak reports and an independent 400 ms K-weighted window at every sample. The foley tests send motion, surface, trick and wildlife events through the production adapter and check each emitted cue against the catalog.
