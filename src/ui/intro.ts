@@ -1,3 +1,4 @@
+import { prefs } from '../save/preferences.ts';
 import flags from '../../data/flags.json' with { type: 'json' };
 import manifest from 'virtual:asset-manifest';
 import { assetUrl } from '../core/assets.ts';
@@ -11,7 +12,7 @@ export const hasIntro = flags.flags.some(flag => flag.id === 'intro-movie' && fl
 
 /** The song sets the pace once unlocked and keeps playing into the title. */
 export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusic>, label: string, replay = false) {
-  if (!hasIntro || (!replay && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (!hasIntro || (!replay && (prefs.reduce || matchMedia('(prefers-reduced-motion: reduce)').matches))) return;
   const screen = document.createElement('section');
   screen.id = 'intro';
   const video = document.createElement('video');
@@ -54,7 +55,7 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
     video.load();
     screen.remove();
     root.hidden = false;
-    if (replay) root.querySelector<HTMLElement>('#replay')?.focus();
+    root.querySelector<HTMLElement>(replay ? '#replay' : '#play')?.focus();
   }
 
   function sync() {
@@ -97,8 +98,8 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
     }
   }, { signal, capture: true });
   if (replay) {
-    if (audio.currentTime) audio.currentTime = 0;
-    music.play();
+    if (music.enabled(1)) music.select(1);
+    else music.pause();
   }
   progress();
   start();
