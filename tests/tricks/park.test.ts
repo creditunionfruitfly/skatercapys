@@ -72,6 +72,7 @@ function park(id: string, family: string, classic: boolean) {
     frame(grind);
     frame(grind);
     if (id === 'wallie') frame(grind,ollie);
+    else { frame(grind); frame(grind); }
   } else if (family === 'transition') {
     if (id === 'acid-drop') { start([27,1.2,0],10,true); frame(ollie); }
     else {
