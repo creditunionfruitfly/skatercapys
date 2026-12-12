@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300">
+  <title>Skateboard in flight</title>
+  <defs>
+    <path id="deck" d="M93 111Q109 87 141 101L202 126 419 126Q448 126 478 112L527 86Q554 72 563 93L565 108Q571 127 547 143L494 176Q472 190 430 190L221 189Q190 189 160 177L110 151Q86 136 93 111Z"/>
+    <g id="wheel" stroke="#141416" stroke-width="5">
+      <path fill="#d02b21" d="M-4 -21 14 -22C39 -22 38 20 16 22L-4 22Z"/>
+      <ellipse cx="-3" rx="19" ry="22" fill="#ef4034"/>
+      <ellipse cx="-2" rx="8" ry="9" fill="#f9ecd3"/>
+      <path fill="none" stroke="#f9ecd3" stroke-width="3" stroke-linecap="round" d="M-16 -3Q-14 -13 -6 -15M22 -12L24 -8"/>
+      <path d="M18 13 30 9 28 16 20 19Z" stroke="none"/>
+    </g>
+    <g id="truck" stroke="#141416" stroke-linejoin="round">
+      <path d="M-39 -16H7L34 19H-17Z" fill="#a6a5a2" stroke-width="6"/>
+      <path d="M-32 -8H2L17 11H-13Z" fill="#363638" stroke-width="3"/>
+      <path d="M-18 0H-2L14 37 -14 28Z" fill="#f9ecd3" stroke-width="5"/>
+      <use href="#wheel" x="-34" y="8" transform="scale(.9)"/>
+      <path d="M-19 7Q-22 2 -13 1L11 24 24 19 19 34 43 54 38 67 -1 30 -22 29 -13 16Z" fill="#bebbb3" stroke-width="5"/>
+      <path d="M-14 4 29 47" fill="none" stroke="#fff6df" stroke-width="4"/>
+      <path d="M-10 27 7 30 32 60 1 34Z"/>
+      <circle cx="0" cy="26" r="7" fill="#ef4034" stroke-width="3"/>
+      <use href="#wheel" x="36" y="60"/>
+    </g>
+    <pattern id="check" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(27)">
+      <path fill="#f8eacf" d="M0 0H14V14H0ZM14 14H28V28H14Z"/>
+    </pattern>
+  </defs>
+  <g transform="translate(34 4) scale(.956) rotate(-16 343 161)" stroke-linejoin="round">
+    <path fill="#ef4034" d="M22 81 134 102 8 57 63 81 -2 74 78 108 4 103 124 146 51 143 155 175 120 179 231 190 224 151 163 119 167 88 202 109 168 42 160 91Z"/>
+    <path fill="#f9ecd3" d="M33 89 109 114 58 103 82 119 27 98 48 101ZM-6 128 122 148 27 139 81 146ZM47 161 197 166 131 171ZM194 109 38 42 174 96ZM46 199 175 183 177 190Z"/>
+    <path fill="#f9ecd3" d="M152 90L203 109H411Q436 110 459 103L520 71Q561 49 574 91L579 114Q579 132 551 152L511 177L519 207Q523 247 488 249H467Q441 245 439 218L424 202H290Q307 247 267 249H249Q223 247 220 218L203 199L175 191 105 158Q68 137 80 102Q97 68 152 90Z"/>
+    <g stroke="#141416" stroke-width="6">
+      <use href="#deck" y="-7" fill="#f9ecd3"/>
+      <use href="#deck" fill="#ef4034"/>
+      <path fill="#141416" d="M177 119 227 132 420 130 465 121 499 170 473 183 216 186Z"/>
+      <path fill="url(#check)" stroke="none" d="M175 119 197 127 234 129 272 186 218 185ZM381 129 423 129 457 119 496 172 473 181 427 186Z"/>
+      <path fill="#ef4034" stroke="none" d="M240 129 278 129 317 186 278 186ZM337 129H376L416 186 375 186Z"/>
+      <path fill="#f9ecd3" stroke-width="4" d="M318 121 334 142 373 136 349 159 366 182 330 171 298 193 307 164 271 146 311 147Z"/>
+      <path fill="#141416" stroke="none" d="M323 139 330 151 350 147 338 157 346 167 329 163 315 172 319 160 304 153 321 153Z"/>
+    </g>
+    <path fill="#161616" d="M107 110 169 133 146 123 198 150 171 138 187 152ZM138 156 185 169 148 154 168 165ZM489 122 548 96 516 114 536 107 490 134 511 118ZM508 152 556 115 546 128ZM266 142 318 132 281 143ZM337 177 399 159 367 172 376 174Z"/>
+    <path fill="#f9ecd3" d="M102 118 114 132 154 147 127 141 170 161 112 139ZM529 147 503 156 546 133ZM389 142 361 150 416 138Z"/>
+    <use href="#truck" x="213" y="154"/>
+    <use href="#truck" x="433" y="154"/>
+    <path fill="#ef4034" d="M58 218 201 193 176 201 208 204ZM304 221 426 205 396 213ZM269 99 286 62 284 101 322 87 294 110ZM515 180 573 162 546 182 583 190 523 195Z"/>
+    <path fill="#f9ecd3" d="M315 206 415 199 330 210ZM126 224 218 214 187 220ZM218 77 222 39 238 82 252 76 249 94ZM529 160 596 135 552 159Z"/>
+  </g>
+</svg>
