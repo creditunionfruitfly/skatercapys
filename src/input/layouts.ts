@@ -32,10 +32,11 @@ export type Settings = ReturnType<typeof bindings> & {
   padInput?: (pressed: number) => void;
 };
 
-export function settings(params: URLSearchParams): Settings {
+export function settings(params: URLSearchParams, saved?: Omit<Settings, 'paused' | 'padInput'>): Settings {
   const flags = params.get('flags')?.split(',') ?? [];
-  const classic = params.get('layout') === 'classic' || flags.includes('classic');
-  const assisted = params.get('assist') === '1' || flags.includes('assist');
-  const tapTicks = Math.round(Math.max(6,Math.min(30,Number(params.get('tap')) || 15)));
-  return { ...bindings(classic), assisted, tapTicks, paused: false };
+  const classic = (!params.has('layout') && !!saved?.classic) || params.get('layout') === 'classic' || flags.includes('classic');
+  const assisted = (!params.has('assist') && !!saved?.assisted) || params.get('assist') === '1' || flags.includes('assist');
+  const tapTicks = Math.round(Math.max(6,Math.min(30,Number(params.get('tap')) || saved?.tapTicks || 15)));
+  const config = saved?.classic === classic ? structuredClone(saved) : bindings(classic);
+  return { ...config, assisted, tapTicks, paused: false };
 }
