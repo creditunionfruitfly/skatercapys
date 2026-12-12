@@ -92,11 +92,9 @@ export function optionsPanel(article: HTMLElement, labels: typeof english, music
     const hint = document.createElement('p');
     hint.textContent = document.body.dataset.touch ? labels.touch.chaseHelp : m.chaseHelp;
     article.append(hint);
-    if (document.body.dataset.touch) {
-      const moves = document.createElement('p');
-      moves.textContent = labels.touch.help;
-      article.append(moves);
-    }
+    const moves = document.createElement('p');
+    moves.textContent = document.body.dataset.touch ? labels.touch.help : m.skateHelp;
+    article.append(moves);
     const current = settings(params, prefs.bindings);
     const names: Record<number,string> = {
       [button.push]:m.push,[button.brake]:m.brake,[button.left]:m.steer+' ←',[button.right]:m.steer+' →',

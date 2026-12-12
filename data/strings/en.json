@@ -78,6 +78,7 @@
     "off": "All tracks disabled",
     "cameraHelp": "Drag to orbit or use the right stick",
     "chaseHelp": "Press Tab while skating to cycle the chase camera through Default, Medium and Close-up.",
+    "skateHelp": "In the air, tap W or press ↑ again near a rail to grind. At the halfpipe lip, tap ↑ to grind or ↑ + W to plant. Release a charged ollie as you reach the curve for extra height.",
     "gapList": "Gap list",
     "originalAudio": "Original sound design with ElevenLabs field effects. Stage materials from Poly Haven.",
     "bind": "Press a key or gamepad button",
@@ -113,6 +114,6 @@
     "a": "Spin L",
     "s": "Ollie",
     "d": "Spin R",
-    "help": "Drag the stick to push, turn or brake. Hold S and release to ollie. Tap W to flip, hold to grab or grind. Spin with A and D."
+    "help": "Drag the stick to push, turn or brake. Hold S and release to ollie. Release at the curve for more air. Tap W to flip, hold to grab. In the air near a rail, tap W or flick the stick up to grind. Spin with A and D."
   }
 }
