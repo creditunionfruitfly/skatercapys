@@ -1,0 +1,94 @@
+import { expect, test } from '@playwright/test';
+import songs from '../../audio/music/tracks.built.json' with { type: 'json' };
+
+test('plays all twelve recordings through one persistent player and saves playlist choices', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const audio = page.locator('audio');
+  const player = page.locator('#player');
+  await page.click('#playlist');
+  const panel = page.locator('#panel');
+  await expect(panel.locator('.song')).toHaveCount(12);
+  for (const t of songs.tracks) {
+    await panel.locator('[data-song="'+t.id+'"]').click();
+    await expect(player).toContainText(t.title);
+    await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(.01);
+    expect(await audio.evaluate((a: HTMLAudioElement) => a.currentSrc)).toContain(t.url);
+  }
+  await panel.locator('[type=checkbox]').last().uncheck();
+  await expect(player).not.toContainText(songs.tracks[11]!.title);
+  await page.keyboard.press('Escape');
+  await page.click('#previous');
+  await expect(audio).toHaveCount(1);
+  await page.reload();
+  await page.click('#playlist');
+  await expect(panel.locator('[type=checkbox]').last()).not.toBeChecked();
+});
+
+test('goes from Play to unlimited Free Skate, pauses, changes music, restarts and returns', async ({ page },info) => {
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  const errors: string[] = [];
+  const sounds = new Set<string>();
+  page.on('pageerror',err => errors.push(err.message));
+  page.on('request',req => { if (req.url().endsWith('.wav')) sounds.add(req.url()); });
+  await page.goto('./');
+  await expect(page.locator('#play')).toBeFocused();
+  await page.click('#play');
+  await expect(page).toHaveURL(/stage=pantanal/);
+  const view = page.locator('#view');
+  const timeout = { timeout: 30_000 };
+  await expect(view).toHaveAttribute('data-clip','spike.quadruped.idle',timeout);
+  await expect(page.locator('#session time')).toBeHidden();
+  await expect(page.locator('#title')).toBeHidden();
+  await page.screenshot({ path:info.outputPath('pantanal.png') });
+  await page.keyboard.down('ArrowUp');
+  await expect(view).toHaveAttribute('data-motion','rolling',timeout);
+  await page.keyboard.up('ArrowUp');
+  await expect.poll(() => sounds.size).toBeGreaterThan(4);
+  await page.keyboard.press('Escape');
+  const menu = page.locator('#panel');
+  await expect(menu).toBeVisible(timeout);
+  await expect(menu.locator('#player')).toContainText('Capy Levine');
+  await menu.locator('#next').click();
+  await expect(menu.locator('#player')).not.toContainText(songs.tracks[0]!.title);
+  const song = await menu.locator('.label strong').textContent();
+  await page.screenshot({ path:info.outputPath('pause.png') });
+  await menu.getByRole('button',{ name:/Gap list/ }).click();
+  await expect(menu.locator('p')).toHaveCount(6);
+  await expect(menu).toContainText('The Marshmallow Hop');
+  await page.keyboard.press('Escape');
+  await menu.getByText('Sound Options').click();
+  await expect(menu.locator('article input[type=range]')).toHaveCount(5);
+  await menu.locator('#player input').press('ArrowLeft');
+  await expect(menu.locator('[data-bus=music]')).toHaveValue('60');
+  await menu.getByRole('checkbox').check();
+  await menu.locator('#close').click();
+  await menu.getByText('Restart Free Skate').click();
+  await expect(menu).toBeHidden();
+  await expect(view).toHaveAttribute('data-clip','spike.quadruped.idle',timeout);
+  await expect(page.locator('#captions')).not.toBeEmpty(timeout);
+  await page.click('.break');
+  await menu.getByText('Quit to main menu').click();
+  await expect(page.locator('#play')).toBeFocused();
+  await expect(page.locator('#session,video,#park')).toHaveCount(0);
+  await expect(page.locator('#player .label strong')).toHaveText(song!);
+  await expect(page.locator('audio')).toHaveCount(1);
+  await page.click('#play');
+  await expect(view).toHaveAttribute('data-motion','idle',timeout);
+  await expect(page.locator('#session')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('direct Pantanal entry skips intro media and retries a failed stage load', async ({page,request,baseURL}) => {
+  const media: string[] = [];
+  page.on('request',req => { if (/\.mp[34]/.test(req.url())) media.push(req.url()); });
+  const data = await (await request.get(new URL('manifest.json',baseURL).href)).json();
+  await page.route('**/'+data['art/stages/pantanal/park.glb'],route => route.abort(),{times:1});
+  await page.goto('./?stage=pantanal&lang=pt-BR');
+  await expect(page.locator('body')).toHaveAttribute('data-ready','error',{timeout:25_000});
+  expect(media).toEqual([]);
+  await page.locator('#boarding button').first().click();
+  await expect(page.locator('#view')).toHaveAttribute('data-motion','idle',{timeout:30_000});
+  await expect(page.locator('#session')).toHaveCount(1);
+  expect(media.some(url => url.endsWith('.mp4'))).toBe(false);
+});
