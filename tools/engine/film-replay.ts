@@ -12,6 +12,8 @@ export type Shot = typeof film.shots[number];
 
 /** Each take is an independent 60 Hz run. Warm-up advances both rig and physics before the first exposure. */
 export function replayShot(world: World, shot: Shot) {
+  // Both released films were timed before the halfpipe pump. Keep their original arc and cut points.
+  world = { ...world, ramps: world.ramps.map(r => ({ ...r, halfpipe: false })) };
   const session = world.water && createSession(world, 'pantanal', settings(new URLSearchParams()),
     pantanal.seed, true, shot.meter);
   const ride = session?.ride ?? createRide(world);
