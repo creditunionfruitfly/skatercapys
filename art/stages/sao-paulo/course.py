@@ -6,7 +6,7 @@ pickups([(-24,0), (13,0,2), (14,8), (-13,24)],(36,-22))
 bowl(-4,-13,11,2.6)
 streets(-15,-17,17)
 # Gym courts. Two separate slabs, open room to roll down the far side.
-table('court', [(-23,0),(-14,2),(-2,2)],0,7,'f2efe5',group=env)
+table('court', [(-23,0),(-14,2),(-2,2)],0,7,'f2efe5',group=surface('precast','concrete',3.4))
 table('gym',[(2,2),(15,2),(24,0)],0,7,'d0dad2',group=env)
 launch('gym',-2.88,0,9,6.1,2)
 gap(0,-2,2.6,0,7)
@@ -79,3 +79,52 @@ for z in (-29,29):
     mark(-41,z,82,.25,accent)
 for x in (-40,40):
     mark(x,-29,.25,58,accent)
+
+# A clock over the gym entrance anchors the long courtyard axis.
+slope(-23,-14,2,0,7)
+mural(-14.61,-13,11,2.6)
+mural(6.61,-13,11,2.6,1)
+for z in (-3.6,3.6):
+    rod(env,primary,(-22.77,.12,z),(-14,2,z),.079)
+    for x in (-13.5,-2.5,2.5,13.5):
+        rod(env,'506567',(x,2,z),(x,8,z),.079)
+        box(env,ink,x-.26,7.4,z-.69,.55,.8,1.38)
+        for h in (7.63,7.99):
+            for j in (-.42,0,.42):
+                rod(env,'fffdd4',(x-.31,h,z+j),(x+.31,h,z+j),.154,6)
+for d in (-1,1):
+    z=31.02*d
+    for x in range(-39,41,8):
+        box(env,primary,x-.29,0,z-.19,3.6,2.52,.38)
+        for j in (0,1.48):
+            box(env,teal,x+j,.18,z-.25,1.31,2.17,.5)
+            box(env,'8cc5cf',x+j+.07,1.16,z-.28,1.15,1.06,.56)
+            box(env,gold,x+j+.63,.89,z-.31,.44,.076,.62)
+        box(env,accent,x-.52,2.52,z-.75,4.08,.29,1.5)
+        for j in (-1,4.1): planter(x+j,0,z-d*.66,1.35)
+        for j in range(4):
+            rod(env,'2a4350',(x+j*2,3,z+.88*d),(x+j*2,9,z+.88*d),.044,4)
+box(terrain,'ccc4ae',44,-1,-22,4,9,44)
+box(terrain,'0c536c',43,0,-6,4,17,12)
+box(terrain,accent,42.61,16,-6.53,5.1,.54,13.06)
+rod(terrain,chalk,(42.75,11,0),(43,11,0),3.57,24)
+for i in range(12):
+    a=tau*i/12
+    rod(env,ink,(42.69,11+2.94*sin(a),2.94*cos(a)),(42.69,11+3.37*sin(a),3.37*cos(a)),.08,5)
+for y,z in ((2.45,.75),(-.84,1.28)): rod(env,ink,(42.65,11,0),(42.65,11+y,z),.128,6)
+for z in range(-21,20,3):
+    box(env,'2d596e',42.95,.08,z,1,3,2.5)
+    box(env,'70b9c2',42.86,4.4,z,1,2.4,2.5)
+box(env,accent,40,3.26,-21,5,.37,42)
+for z in (-16,16):
+    # Yellow school shuttles in the bay.
+    block("shuttle_"+str(z),"264059",35,z-4,3.5,3.32,8)
+    box(env,accent,34.9,.57,z-4.08,3.7,1.33,8.16)
+    box(env,accent,34.9,3.29,z-4.08,3.7,.25,8.16)
+    for j in range(7): box(env,accent,34.96,1.83,z-3.95+j*1.29,3.58,1.53,.16)
+    for j in (-2.89,2.89):
+        rod(env,ink,(34.86,.52,z+j),(38.74,.52,z+j),.53,10)
+        rod(env,chalk,(34.79,.52,z+j),(34.87,.52,z+j),.239,10)
+for x in (-30,-28,-26):
+    for z in (-5.6,4.4): mark(x,z,.64,1.22,chalk)
+for z in (-4.77,4.77): mark(-39,z,17,.137,accent)

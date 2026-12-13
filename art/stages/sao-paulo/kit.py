@@ -278,3 +278,69 @@ def stairs(name,x,z,n=7,width=4,rise=.24):
 def crew(x,z,count=3):
     for i in range(count):
         capy(env,x+i*1.5,.05,z,.91,pick((primary,chalk,accent)),pick((pink,gold,teal)))
+
+def badge(x,y,z,r,normal=-1):
+    """A painted capy face. Place colors in separate planes for oblique viewing."""
+    def dot(c,u,v,w,h,i):
+        p=(x+normal*.008*i,y+v*r,z+u*r)
+        oval(paint,c,p,(.004,h*r,w*r),14,4)
+    dot(ink,0,0,1,1,0)
+    dot(accent,0,0,.94,.94,1)
+    for d in (-1,1):
+        dot(ink,.44*d,.48,.18,.21,2)
+        dot('bb5e36',.44*d,.48,.102,.14,3)
+    dot(ink,0,-.04,.73,.68,3)
+    dot('d8803a',0,-.04,.68,.62,4)
+    for d in (-1,1):
+        dot(ink,.28*d,.135,.11,.1,5)
+        dot(chalk,.25*d,.146,.038,.044,6)
+    dot('893e28',0,-.31,.49,.26,5)
+    for d in (-1,1):
+        dot(ink,.18*d,-.29,.079,.065,6)
+
+
+def mural(x,z,w,h,d=-1):
+    """Steel battens frame hand-painted sunbursts on the ends of the vert kit."""
+    for i in range(7):
+        u=z-w/2+i*w/6
+        box(iron,ink,x-.032,0,u-.04,.065,h,.08)
+        for y in (.16,h-.16):
+            rod(iron,chalk,(x-.05,y,u),(x+.05,y,u),.047,6)
+    for y in (.08,h-.12):
+        rod(iron,accent,(x,y,z-w/2),(x,y,z+w/2),.072,6)
+    for i in range(10):
+        a,b=z-w/2+w*i/10,z-w/2+w*(i+1)/10
+        for side in (1,-1):
+            v=h if side>0 else 0
+            face(paint,primary if i%2 else ink,(x+d*.041,h/2,z),(x+d*.041,v,a),(x+d*.041,v,b))
+    badge(x+d*.075,h*.5,z,h*.42,d)
+
+
+def surface(name,plate,span):
+    textures[name]=(plate,span,span)
+    return name
+
+
+def slope(x0,x1,h,z,w):
+    # Expansion joints, bright safety edge, contrasting metal skid strips and rivets.
+    def p(x,t,u=.015): return (x,u+h*(x-x0)/(x1-x0),z+t)
+    for j in range(10):
+        x=x0+(x1-x0)*j/10
+        rod(iron,'657285',p(x,-w/2),p(x,w/2),.018,5)
+        for t in (-1,1):
+            for k in range(3):
+                disc(iron,'eff7ed',x,h*j/10+.045,z+t*(w/2-.15-.14*k),.035,.012,n=6)
+    for t in (-1,1):
+        edge=t*w/2
+        a,b=edge-t*.64,edge-t*.06
+        for j in range(24):
+            x=x0+(x1-x0)*j/24
+            u=x+(x1-x0)/24
+            face(iron,ink if j%2 else accent,p(x,a,.034),p(u,a,.034),p(u,b,.034),p(x,b,.034))
+
+
+def planter(x,y,z,s=1):
+    disc(env,'a6432b',x,y,z,.28*s,.67*s,.43*s,7)
+    for j in range(6):
+        a=j*tau/6
+        rod(plants,pick((teal,leaf,'95c75b')),(x,y+.53*s,z),(x+s*.47*cos(a),y+uniform(.91,1.5)*s,z+s*.47*sin(a)),s*.169,5,.017)

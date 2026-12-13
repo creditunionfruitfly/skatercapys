@@ -67,3 +67,49 @@ for d in (-1,1):
     for x in (-36,35):
         box(terrain,ink,x-4,12,d*32,8,2,.46)
         for i in range(12): box(terrain,'fffde8',x-3.92+i*.65,12.14,d*32-.06,.58,1.76,.59)
+
+# Giant gold trophy between the seating tiers. Display its silhouette on the LED wall.
+mural(-5.56,13,10,3.55)
+mural(17.56,13,10,3.55,1)
+for x,y,z,s in ((45,0,0,3.6),(24,0,17,1.21)):
+    for h,r,c in ((0,1.15,ink),(.23,1.06,gold),(.41,.92,'ef9e14')):
+        disc(terrain,c,x,y+h*s,z,r*s,.23*s,n=16)
+    disc(terrain,gold,x,y+.64*s,z,.65*s,.94*s,.3*s,14)
+    disc(terrain,'ffb100',x,y+1.57*s,z,.47*s,1.14*s,1.19*s,16)
+    disc(terrain,gold,x,y+2.68*s,z,1.19*s,.74*s,1.29*s,16)
+    disc(terrain,'ffe291',x,y+3.42*s,z,1.33*s,.17*s,n=16)
+    disc(terrain,'b26b09',x,y+3.6*s,z,1.17*s,.024*s,n=16)
+    for d in (-1,1):
+        for j in range(3):
+            hoop(terrain,gold,(x+j*.05,y+2.75*s,z+d*1.19*s),(0,1,0),(0,0,1),.71*s,.19*s,20)
+for j in range(3):
+    for d in (-1,1): box(env,accent,-7.36+.47*j,3.14,-28.11,.23,7.6,.045)
+for j in range(5):
+    y=5+j*.85
+    box(env,gold,-1.16-j*.33,y,-28.106,2.32+j*.66,.86,.046)
+box(env,chalk,-2.56,9.31,-28.11,5.12,.27,.05)
+box(env,accent,-.3,4.31,-28.11,.6,.86,.05)
+box(env,gold,-1.98,4.08,-28.11,3.96,.39,.05)
+for d in (-1,1):
+    hoop(env,gold,(d*2.25,7.94,-28.09),(1,0,0),(0,1,0),1.12,.24)
+    for j in range(3): box(env,accent,d*(5+j*.69),3.36,-28.11,.26,6.68,.045)
+# Flag chains, field lights, masked coaching bays and rotating colors along the stands.
+for d in (-1,1):
+    for x in range(-42,43,7):
+        z=d*30.35
+        box(env,pick((primary,teal,ink)),x,0,z,7,1.23,.24)
+        for j in range(4):
+            box(env,chalk,x+j*1.61+.23,.42,z-.015,1.24,.33,.27)
+        for i in range(3):
+            a=x+2.31*i
+            face(terrain,pick((gold,teal,chalk,primary,red)),(a,14.46,z),(a+2.31,14.46,z),(a+1.17,12.33,z))
+        rod(terrain,ink,(x,14.48,z),(x+7.1,14.48,z),.043)
+        rod(terrain,ivory,(x,9,z+d*13),(x,16,z),.118)
+    for j in range(16):
+        z=d*22.7
+        x=-34+j*.64
+        box(env,accent if j%2 else primary,x,.054,z,.41,.049,.39)
+for x in (-30,32):
+    for z in (-18,17):
+        rod(env,ivory,(x,0,z),(x,3,z),.051)
+        face(env,accent,(x,3,z),(x,2.34,z),(x+1.3,2.68,z))

@@ -75,3 +75,46 @@ for i in range(33):
     mark(-48+i*3,31+sin(i),3.1,1.2,'adf9ee',-.54)
 mountain(54,45,21,14)
 mountain(-65,29,16,17)
+
+mural(-.41,23,9,2.4)
+# Lifeguard stairs, wraparound balcony and rescue boards overlooking the break.
+for y in (2.62,3.24):
+    for z in (3.57,6.72): rod(env,ivory,(-2.2,y,z),(2.18,y,z),.062)
+    for x in (-2.19,2.19): rod(env,ivory,(x,y,3.57),(x,y,6.72),.062)
+for x in (-2.18,-1.1,0,1.1,2.18):
+    for z in (3.57,6.72): rod(env,ivory,(x,2.61,z),(x,3.27,z),.044)
+for i in range(8): rod(env,accent,(-2.13,i*.34,4.92),(-2.13,i*.34,5.7),.062)
+for z in (4.92,5.7): rod(env,ink,(-2.13,0,z),(-2.13,2.79,z),.047)
+rod(env,ink,(0,4.79,5),(0,7,5),.052)
+face(env,red,(0,7,5),(0,6,5),(0,6.3,7.4),(0,6.9,7.4))
+for j,c in enumerate((orange,water,ivory)):
+    oval(env,c,(1.88,1.33,4+j*.94),(.16,1.47,.39),8,6)
+for x in (-32,31):
+    for n in range(5): oval(env,'73953e',(x-1.3+n*.61,2.02,14),(.26,.31,.26))
+    for z in (13.7,17.05):
+        box(env,ivory,x-2,1,z,4,.08,.25)
+        for i in range(8): box(env,'1e7872',x-1.94+i*.5,1.19,z,.23,.57,.09)
+# A long row of sea-facing planters, decorative light poles and coconut palms.
+for x in range(-39,42,9):
+    box(terrain,'ae8064',x,-1,-31.5,5,1.56,1.22)
+    for j in range(6): planter(x+j*.79,.56,-30.86,.79)
+    for z in (-30.27,30.61):
+        rod(terrain,teal,(x,0,z),(x,6,z),.089)
+        for d in (-1,1):
+            rod(terrain,teal,(x,5.1,z),(x+d*.89,5.6,z),.057)
+            oval(terrain,'fff5c8',(x+d*.89,5.9,z),(.29,.43,.29))
+    palm(x,31.3,uniform(4,7.5),-.5)
+for i in range(20):
+    z=uniform(38,62)
+    x=uniform(-63,65)
+    oval(terrain,pick((ivory,orange,teal)),(x,-.5,z),(2.26,.76,.85),7,4)
+    rod(terrain,ivory,(x,-.5,z),(x,5.4,z),.054)
+    face(terrain,pick((chalk,water,orange)),(x,5.4,z),(x,.22,z),(x+2.14,.22,z))
+for x,z in ((55,4),(54,-15),(62,20)):
+    mountain(x,z,uniform(8,18),14,'697c83')
+for i in range(9):
+    x=43.5+i*.96
+    z=-31+i*3.37
+    h=uniform(4,12)
+    box(terrain,pick((ivory,'d89d84','e5bf83')),x,-1,z,5,h,3.3)
+    for j in range(1,int(h)-1,2): box(terrain,primary,x-.04,j,z+.3,.13,1.1,2.68)
