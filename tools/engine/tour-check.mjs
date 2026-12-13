@@ -51,11 +51,11 @@ try {
         const times=[];
         function sample(t) {
           times.push(t);
-          if(times.length<count+1) return requestAnimationFrame(sample);
+          if(times.length<count+1) return globalThis.requestAnimationFrame(sample);
           const sorted=times.slice(1).map((v,i)=>v-times[i]).sort((a,b)=>a-b);
           resolve({fps:Math.round(100000*count/(t-times[0]))/100,p95:sorted[Math.floor(.95*count)].toFixed(1)});
         }
-        requestAnimationFrame(sample);
+        globalThis.requestAnimationFrame(sample);
       }),mobile ? 30 : 180);
       await page.keyboard.up('ArrowUp');
       console.log(device,stage.id,frames,await view.getAttribute('data-motion'));
