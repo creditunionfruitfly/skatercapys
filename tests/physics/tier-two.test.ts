@@ -175,6 +175,23 @@ describe.each([false,true])('Tier two, classic layout %s', classic=>{
   });
 });
 
+it('reveals the distant Sugarloaf statue through the binoculars after the street grind',async()=>{
+  const {start,world} = await venue('sugarloaf',false);
+  const d = start('street');
+  d.hold(118,a.push);
+  d.hold(1,a.push|a.trick);
+  d.balance(160);
+  d.hold(287,a.push);
+  expect(d.events.gag).toBe(506);
+  expect(d.bails).toBe(0);
+  expect(world.scene.getObjectByName('reveal_statue')!.visible).toBe(true);
+  const camera = new PerspectiveCamera();
+  camera.position.copy(d.state.position);
+  d.interactions!.present(camera,false);
+  expect(camera.position.distanceTo(d.state.position)).toBeGreaterThan(3);
+  world.bvh.geometry.dispose();
+});
+
 it('earns Peak Chill from a fresh zero meter through twelve manual links and a seven-figure central landing',async()=>{
   const {start,world} = await venue('onsen',false);
   const {hold,run,state,events,progress,interactions} = start();

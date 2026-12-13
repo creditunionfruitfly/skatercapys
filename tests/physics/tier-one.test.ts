@@ -123,3 +123,54 @@ describe.each([false,true])('Tier one, classic layout %s', classic=>{
     world.bvh.geometry.dispose();
   });
 });
+
+it('tips the boombox, then claps when a real kickflip starts',async()=>{
+  const {start,world} = await venue('copacabana',false);
+  const d = start();
+  d.hold(3,a.left);
+  d.hold(389,a.push);
+  d.hold(4,a.push|a.right);
+  d.hold(135,a.push);
+  expect(d.events.gag).toBe(510);
+  expect(d.events.clap).toBeUndefined();
+  d.hold(18,a.ollie);
+  d.hold(2,a.trick);
+  d.hold(40);
+  expect(d.events.clap).toBe(559);
+  expect(d.bails).toBe(0);
+  world.bvh.geometry.dispose();
+});
+
+it('finds Piracema and keeps the fish jumping while the meditating capys stay put',async()=>{
+  const {start,world} = await venue('itaipu',false);
+  const d = start('catwalk');
+  d.hold(4,a.right);
+  d.hold(323,a.push);
+  d.hold(5,a.push|a.left);
+  d.hold(120,a.push);
+  expect(d.events.gag).toBe(405);
+  const fish = world.scene.getObjectByName('npc_fish_1')!;
+  const view = new PerspectiveCamera();
+  d.interactions!.present(view,false);
+  const height = fish.position.y;
+  d.hold(15,a.push);
+  d.interactions!.present(view,false);
+  expect(fish.position.y).not.toBeCloseTo(height);
+  world.bvh.geometry.dispose();
+});
+
+it('records a missed spin, remounts and smashes the jumbotron controls behind the seats',async()=>{
+  const {start,world} = await venue('capivarao',false);
+  const d = start();
+  d.hold(30,a.left);
+  d.hold(70,a.push|a.ollie);
+  d.hold(7,a.spinRight);
+  d.hold(334,a.push);
+  expect(d.bails).toBe(1);
+  d.hold(38,a.push|a.right);
+  d.hold(48,a.push);
+  expect(d.events.gag).toBe(512);
+  expect(d.events.clap).toBe(512);
+  expect(world.scene.getObjectByName('gag_1')!.visible).toBe(false);
+  world.bvh.geometry.dispose();
+});
