@@ -2,6 +2,7 @@
 from kit import *
 
 main('c1dce9',cut=(-2.5,5,-4,4))
+tags['col_floor']['pumpHills']=True
 pickups([(-23,0,2.8),(9,0),(14,8),(-14,-15)],(-37,21))
 bowl(-14,-14,11,3.4,7,True)
 streets(9,-27,2)

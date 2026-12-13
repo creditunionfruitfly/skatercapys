@@ -116,9 +116,9 @@ def bowl(x,z,w=10,h=3,reach=6,metal=False):
     hoop(paint,accent,(x,.016,z),(1,0,0),(0,0,1),min(w/2-1,3),.16,28)
 
 
-def spine(x,z,w=6,h=1):
-    transition('spine_left',x-h-.5,z,w,h,1,.5)
-    transition('spine_right',x+h+.5,z,w,h,-1,.5)
+def spine(x,z,w=6,h=1,name='spine'):
+    transition(name+'_left',x-h-.5,z,w,h,1,.5)
+    transition(name+'_right',x+h+.5,z,w,h,-1,.5)
 
 
 def block(name,color,x,z,w,h,d,material='concrete',group=env,y=0):
@@ -184,7 +184,7 @@ def streets(a,b,mid,z=24,spine_z=-24):
     """Perimeter return links a transfer, a long grind and an optional banking line."""
     spawn('transfer',a-10,spine_z)
     spawn('street',b-7,z)
-    spine(a,spine_z)
+    spine(a,spine_z,name='spine_upper' if number==3 else 'spine')
     gap(2,a-.68,a+.68,spine_z,5)
     rail('express',b,z,12)
     gap(3,b+.4,b+11.6,z,1.8)
