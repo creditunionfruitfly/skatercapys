@@ -32,7 +32,10 @@ export function makeConfig(options: { live: boolean }): PlaywrightTestConfig {
       launchOptions: {
         // GitHub's runners have no GPU and Chrome is dropping its automatic
         // software-WebGL fallback. These flags stay here, never in the game.
-        args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+        args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader',
+          // A system media-key event on macOS can pause a headless tab while
+          // its muted film keeps playing. Exercise the in-game controls in isolation.
+          ...(process.platform==='darwin' ? ['--disable-features=MediaSessionService,HardwareMediaKeyHandling'] : [])],
         // Lets machines with a preinstalled Chromium skip `playwright install`.
         ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
       },
