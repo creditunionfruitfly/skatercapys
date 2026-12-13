@@ -26,6 +26,13 @@ try {
     const device=mobile?'touch':'desktop';
     // Isolated browser profile. Fast-forward unlocks for visual checks only.
     await page.addInitScript(channel=>{
+      let draws=0;
+      const prototype=globalThis.WebGL2RenderingContext.prototype;
+      for(const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']) {
+        const draw=prototype[name];
+        prototype[name]=function(...args) { draws++;return draw.apply(this,args); };
+      }
+      globalThis.takeCalls=()=>{const n=draws;draws=0;return n;};
       const key='skatercapys-'+channel;
       localStorage.setItem(key, JSON.stringify({settings:{version:1,quality:'low',muted:true}}));
       localStorage.setItem(key+':profile',JSON.stringify({version:1,revision:10,profile:{
@@ -48,12 +55,14 @@ try {
       await page.keyboard.down('ArrowUp');
       await page.waitForTimeout(600);
       const frames = await page.evaluate(count=>new Promise(resolve=>{
-        const times=[];
+        const times=[], calls=[];
         function sample(t) {
+          const n=globalThis.takeCalls();
+          if(times.length) calls.push(n);
           times.push(t);
           if(times.length<count+1) return globalThis.requestAnimationFrame(sample);
           const sorted=times.slice(1).map((v,i)=>v-times[i]).sort((a,b)=>a-b);
-          resolve({fps:Math.round(100000*count/(t-times[0]))/100,p95:sorted[Math.floor(.95*count)].toFixed(1)});
+          resolve({calls:Math.max(...calls),heapMB:Math.round((performance.memory?.usedJSHeapSize??0)/1e6),fps:Math.round(100000*count/(t-times[0]))/100,p95:sorted[Math.floor(.95*count)].toFixed(1)});
         }
         globalThis.requestAnimationFrame(sample);
       }),mobile ? 30 : 180);

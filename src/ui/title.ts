@@ -183,15 +183,42 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   }
   get('#controls').onclick = () => show(m.controls,panel.controls);
   get('#options').onclick = options;
-  function credits(backTo:()=>void) {
-    show(m.credits,() => {
-    article.innerHTML = `<p>${m.creditLine}</p><p>${m.originalAudio}</p><h3>${m.musicBy}</h3>`;
-    item(m.back,backTo);
-    for (const t of tracks) {
-      const line = document.createElement('div');
-      line.textContent = t.title+' — '+t.artist;
-      article.append(line);
-    }
+  function credits(backTo:()=>void, ending?:Result) {
+    const zen = ending?.gag;
+    const rolling = ending && !prefs.reduce && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    show(ending ? (zen ? labels.secrets[11]! : g.done) : m.credits,() => {
+      const text = document.createElement('section');
+      text.innerHTML = `<p>${m.creditLine}</p><p>${m.originalAudio}</p><h3>${m.musicBy}</h3>`;
+      for (const t of tracks) {
+        const line = document.createElement('div');
+        line.textContent = t.title+' — '+t.artist;
+        text.append(line);
+      }
+      if (!ending) {
+        item(m.back,backTo);
+        article.append(text);
+        return;
+      }
+      const points = zen ? tour.line(g.extra+'   0','won') : undefined;
+      const viewport = document.createElement('div');
+      viewport.className = 'final-roll';
+      viewport.tabIndex = 0;
+      viewport.append(text);
+      article.append(viewport);
+      item(rolling ? m.skip : m.continue,backTo);
+      // Presentation only. Zen Points never touch a banked score or the save.
+      const start = performance.now();
+      const format = new Intl.NumberFormat(document.documentElement.lang);
+      function roll(now:number) {
+        if (!dialog.open || !viewport.isConnected) return;
+        const elapsed = Math.min(24_000,Math.max(0,now-start));
+        if (points) points.textContent = g.extra+'   '+format.format(Math.floor(elapsed/50)*25);
+        if (rolling) viewport.scrollTop = (viewport.scrollHeight-viewport.clientHeight)*
+          Math.min(1,Math.max(0,(elapsed-2000)/20_000));
+        if (elapsed < 24_000) requestAnimationFrame(roll);
+        else if (rolling) backTo();
+      }
+      if (points || rolling) requestAnimationFrame(roll);
     },backTo);
   }
   function extras() {
@@ -297,10 +324,10 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
         void saved.then(ok=>{
           if (!ok && generation===token && actions.isConnected) tour.line(g.saveError,'won');
         });
-        tour.summary(stage,previous,profile,result);
+        tour.summary(stage,previous,profile,result,enabledFlag);
       },quit);
     }
-    if (creditsEarned) credits(results);
+    if (creditsEarned) credits(results,result);
     else results();
   }
   function leavePrompt() {

@@ -73,6 +73,7 @@ describe('foundation data', () => {
       'ambience', 'captions', 'free-skate', 'gags', 'menus', 'mixer', 'sfx', 'stage-pantanal', 'tiers', 'voice',
       'assist', 'bails', 'balance', 'camera', 'chain', 'classic', 'combos', 'gaps', 'grinds', 'hair', 'hud', 'input',
       'intro-movie', 'music', 'physics', 'rebinding', 'reduced-motion', 'specials', 'spike', 'stances',
+      'stage-rio-airport','stage-neon-lounge','stage-sugarloaf','stage-amazon','stage-brasilia','stage-onsen',
       'competitions','skate-school','stage-sao-paulo','stage-copacabana','stage-morro','stage-itaipu','stage-capivarao',
       'career','goals','saves','single-session','pt-br',
       'testpark', 'title-screen', 'touch', 'tricks', 'vert', 'wallrides',

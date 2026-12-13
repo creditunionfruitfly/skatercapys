@@ -43,7 +43,7 @@ export function createSession(world: World, stage: Stage, options: Settings, see
   const progress = createMode(play?.mode ?? 'free',stage,world.scene,play?.heats);
   const rng = createRng(seed).fork('simulation');
   const gaps = readGaps(world.scene, data.gaps!);
-  const interactions = data.number > 1 ? createInteractions(world,stage,play?.mode!=='competition') : undefined;
+  const interactions = data.number > 1 ? createInteractions(world,stage,play?.mode==='career') : undefined;
   const ordinary = interactions ? gaps.filter(g=>g.id!==data.signatureGap?.id) : gaps;
   const run = createRun({ gaps:ordinary, tapTicks: options.tapTicks, ollieGaps: data.number > 0, initialMeter });
   const ride = createRide(world, enabled && options.assisted);
@@ -68,7 +68,7 @@ export function createSession(world: World, stage: Stage, options: Settings, see
     if (actions?.gag && !progress.overtime) {
       if (stage==='morro') run.bonus(1000);
       if (stage==='rio-airport' && play?.mode==='career') state.speedBonus = 1;
-      if (stage==='onsen' && play?.mode!=='competition') chillAt = tick+120;
+      if (stage==='onsen' && play?.mode==='career') chillAt = tick+120;
     }
     progress.step(state,run,actions,options.assisted);
     if (chillAt===tick) progress.end(run);

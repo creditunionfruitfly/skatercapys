@@ -1,17 +1,17 @@
 import { settings } from '../../src/input/layouts.ts';
 import { action } from '../../src/input/actions.ts';
 import { collisionWorld } from '../../src/physics/world.ts';
-import { createSession, type StageEvents } from '../../src/stages/session.ts';
+import { createSession, type Play, type StageEvents } from '../../src/stages/session.ts';
 import { loadLevel } from '../../tools/levels/pantanal.ts';
 
 /** Recorded controller runs use the stage's own start markers, real simulation,
  * scoring, and career goals. The balance correction reads only the HUD value. */
 export async function venue(id: string, classic: boolean) {
   const world = collisionWorld(await loadLevel('public/assets/art/stages/'+id+'/park.glb'));
-  function start(spawn='start') {
+  function start(spawn='start', mode:Play['mode']='career') {
     const node = world.scene.getObjectByName('spawn_'+spawn)!;
     const options = settings(new URLSearchParams(classic ? 'layout=classic' : ''));
-    const session = createSession(world,id,options,id,true,0,{mode:'career',speed:false,deck:'default',heats:[]});
+    const session = createSession(world,id,options,id,true,0,{mode,speed:false,deck:'default',heats:[]});
     const {state:s} = session;
     s.position.copy(node.position);
     s.yaw = node.userData.yaw;

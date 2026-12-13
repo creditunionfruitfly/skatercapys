@@ -4,7 +4,7 @@
 
 Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of Brasília, chaining flips, grabs, grinds and manuals into combos inside two-minute runs. Spike starts every run on all fours like a real capybara, stands up once he's rolling, and wipes out flat on his belly with his hair over his snout.
 
-> **Status:** [P4 Sound](docs/sprints/P4.md), [P5 Pantanal Free Skate](docs/sprints/P5.md), [P5.5 landscape touch](docs/sprints/P55.md) and [playtest improvements](docs/sprints/P55-playtest.md). [Tier 1](docs/sprints/P7-S11.md) brings the first six venues, Skate School and the first medal event. The [Pantanal prototype](docs/sprints/SS-S06.md) adds a two-minute score-only Single Session and a separate Career preview with seven persistent goals.
+> **[The twelve-stage tour](docs/sprints/P7-S17.md)** builds on the [Pantanal prototype](docs/sprints/SS-S06.md) and [Tier 1](docs/sprints/P7-S11.md). Choose Career for goals, unlocks and the two competitions. Single Session gives you two minutes to set a score. Free Skate has no timer. Both open the first eleven venues immediately. Unlock the secret finale in Career to skate it in any mode.
 >
 > **Playtest build:** <https://creditunionfruitfly.github.io/skatercapys/> (latest `main`, live from Sprint 0)
 >
@@ -60,7 +60,9 @@ Online play, a create-a-skater and a park editor are out of scope for this plan.
 
 **A run.** Two minutes on the clock. Skate lines, chain tricks into combos, bank points by landing clean, and chase the stage's goals. When the clock runs out you finish your current combo, then see the results. Competitions replace the run with three judged one-minute heats; *Tony Hawk's Pro Skater 3* also scored its competition stages on one-minute runs ([GameSpot](https://www.gamespot.com/reviews/tony-hawks-pro-skater-3-review/1900-2853588/)).
 
-**Career goals.** Every stage has seven goals; four unlock the next stage, and a competition unlocks the next stage with any medal.
+**Career goals.** Complete four of a stage’s seven goals across as many runs as you like to unlock the next stage. At Capivarão and the final venue you can enter the competition on arrival. Any medal clears the event. The goals run remains available separately. The judges average your two best heats, rewarding points and variety and deducting for repeats and bails. [Judging values](data/judging.json) and [medal thresholds](data/stages.json) are configurable.
+
+Records for assisted runs and standard runs are separate. Progress saves locally in the current browser and channel. Keep playing on the same channel to retain it. Use Options to change languages and Extras to equip earned decks or review discoveries.
 
 | Goal | Example |
 | --- | --- |
@@ -279,7 +281,7 @@ That is about 103 Spike clips plus about 40 board clips. **Non-player characters
 
 ## Stages
 
-Twelve stages remix the genre's classic locations into Brazil. They come from the pitch's stage list (`docs/reference/pitch/stages.md`), with the changes noted under each stage; where the two disagree, this README wins. Stages 6 and 12 host competitions. Every stage keeps its letters, Golden Yuzu, gap, task and gag as career goals, skated outside the competition heats.
+Twelve stages remix the genre's classic locations into Brazil. They come from the pitch's stage list (`docs/reference/pitch/stages.md`), with the changes noted under each stage; where the two disagree, this README wins. Stages 6 and 12 host competitions. Each venue keeps its score goals, letters, Golden Yuzu, signature gap and task outside competition heats. Its hidden gag is an extra discovery.
 
 ### Tier 1: collect C-A-P-Y (Stages 1–6)
 
@@ -472,7 +474,7 @@ The P5 Play shortcut opened Pantanal in Free Skate. The tour now begins with mod
 
 **Main menu:** Career, Single Session, Free Skate, Skate School (the tutorial, in the test park with a capybara coach), Options (sound, controls, video, accessibility) and Extras (decks, unlocks, credits).
 
-**Pause menu:** Continue, Retry, End Run, Goals, Sound Options, Controls and Quit (with a save prompt).
+**Pause menu.** Career includes Goals and End Run. Single Session shows End Run. Competitions offer Finish Heat or Restart Competition. Free Skate includes a free camera. Timed runs ask whether to save or discard when leaving for the title.
 
 **End of run:** score, best combo, goals completed, new unlocks and, in competitions, the medal; then Retry, Next Stage or Quit.
 

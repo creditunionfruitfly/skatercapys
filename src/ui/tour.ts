@@ -69,7 +69,7 @@ export function tourPanels(article: HTMLElement, labels: Labels, item:(title:str
       button.append(detail);
     }
   }
-  function summary(stage:StageRow, previous:Profile, profile:Profile, result:Result) {
+  function summary(stage:StageRow, previous:Profile, profile:Profile, result:Result, enabled:(id:string)=>boolean) {
     const saved = profile.stages[stage.id]!;
     const before = previous.stages[stage.id]!;
     const {mode,points,best,assisted,heats,medal} = result;
@@ -94,7 +94,7 @@ export function tourPanels(article: HTMLElement, labels: Labels, item:(title:str
     }
     if (profile.unlocked > previous.unlocked) {
       const next = venues[profile.unlocked-1]!;
-      line(next.gaps ? g.unlocked+' · '+next.name : g.pending,'won');
+      line(enabled('stage-'+next.id) ? g.unlocked+' · '+next.name : g.pending,'won');
     }
     if (mode === 'career') {
       if (result.gag && !before.gag) {
