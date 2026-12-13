@@ -161,7 +161,9 @@ export function createInteractions(world: World, stage: string, allowZen = true)
         }
         done = marks.size === 5;
         if (done) for (const gate of world.gates) gate.closed = gate.node.visible = false;
-        if (s.transfer && crossing && done) transferring = true;
+        // After the sweep the shortest natural route is a U-turn back to the
+        // tower. Either lip qualifies, but the separate boardwalk spine does not.
+        if (s.transfer && done && (inside(p,signature.start) || reached)) transferring = true;
         gap = transferring && s.landed;
         surprise = near && s.speed > 0;
         if (gag && run.active?.ticks === 0 && run.active.id.endsWith('kickflip')) event.clap = true;
