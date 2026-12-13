@@ -6,7 +6,7 @@ Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of
 
 > **[The twelve-stage tour](docs/sprints/P7-S17.md)** builds on the [Pantanal prototype](docs/sprints/SS-S06.md) and [Tier 1](docs/sprints/P7-S11.md). Choose Career for goals, unlocks and the two competitions. Single Session gives you two minutes to set a score. Free Skate has no timer. Both open the first eleven venues immediately. Unlock the secret finale in Career to skate it in any mode.
 >
-> **Playtest build:** <https://creditunionfruitfly.github.io/skatercapys/> (latest `main`, live from Sprint 0)
+> **[v0.3.9 playtest guide](docs/sprints/Integration-039.md)** · [Frozen first playable](https://creditunionfruitfly.github.io/skatercapys/m3/) · [Latest main](https://creditunionfruitfly.github.io/skatercapys/). Check the stamp in Options and use its feedback link to report a finding.
 >
 > **Repository:** <https://github.com/creditunionfruitfly/skatercapys>
 >
@@ -653,9 +653,10 @@ Work is planned by feature, in phases, and scheduled in one-week sprints that ov
 | P4 Sound | The effects inventory, the soundtrack, sound options, then one ambience per stage | S2–S6, then per stage | Sound Designer, Engine | All twelve songs stream with "Now playing", and every inventory effect is hooked up |
 | P5 Stage pipeline and Stage 1 | Export conventions, `levels:check`, dossiers, the photo-texture workflow, the Pantanal Halfpipe | S4–S6 | Environment Artist, Master | Complete Free Skate and the [Pantanal intro](docs/tasks/P5-film.md) after stage review |
 | [P5.5 Landscape touch](docs/sprints/P55.md) | Portrait guard, radial joystick and WASD pad | After P5 | Engine, Master | Enter, skate, pause, adjust music and quit by touch |
-| **Prototype gate** | | End of S6 | All | `v0.1.0` freezes `/m1/`: Spike skates the Pantanal Halfpipe in Free Skate and Single Session with full physics, tricks, combos, specials, letters, goals, music and effects |
+| **Prototype gate** | | End of S6 | All | `v0.1.0` freezes `/m1/`: Pantanal supports unlimited Free Skate, score-only Single Session and a one-stage Career preview with letters and all seven goals. All modes share physics, tricks, combos, specials, music and effects. |
 | P6 Career and modes | Career goals and unlocks, menus, saves, results, competitions, Skate School, Portuguese | S7–S9 | Engine, Master | Career plays through Stage 3 with saves |
 | P7 Stages 2–12 | One stage per sprint | S7–S17 | Environment Artist leads; Character Artist (NPCs), Sound Designer (ambience), Master (goals and gaps) | Tier 1 gate at the end of S11 (`v0.2.0`); all stages at the end of S17 (`v0.3.0`) |
+| First playable | [Integration checks and intensive playtest](docs/sprints/Integration-039.md) | After S17 | All | `v0.3.9` on the m3 channel |
 | P8 Polish and release candidate | Performance tiers, accessibility, tuning, device testing, legal and sensitivity review | S18–S20 | All | `v0.4.0`, the release candidate |
 
 The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S00-2 through S00-8 after public verification. Retain the numbered sprints and overlapping assignments below. P4 and P5 ship together after the film review. The prototype gate includes score-only Single Session and all seven Stage 1 goals in a one-stage Career preview.

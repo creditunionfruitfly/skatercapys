@@ -136,6 +136,7 @@
     "eventHelp": "Three 60-second heats. The best two count. Use different tricks and avoid bails.",
     "unlocked": "Unlocked",
     "pending": "Four goals complete. Your progress is saved for the next stage.",
+    "feedback": "Playtest feedback on GitHub",
     "goalHelp": "Complete any four goals across runs to advance.",
     "medalHelp": "Earn any medal to advance.",
     "save": "Finish and save",

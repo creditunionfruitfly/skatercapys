@@ -11,12 +11,12 @@ export function menuInput(dialog: HTMLDialogElement, interact: () => void,
     }
     if (!active()) return;
     const root = dialog.open ? dialog : document.querySelector('#title')!;
-    const items = [...root.querySelectorAll<HTMLElement>('button:enabled, input:enabled, select')].filter(item => item.offsetWidth);
+    const items = [...root.querySelectorAll<HTMLElement>('button:enabled, input:enabled, select, a[href]')].filter(item => item.offsetWidth);
     const current = document.activeElement;
     if (key === 'Escape') {
       if (dialog.open) back();
     } else if (key === 'Enter') {
-      if (current instanceof HTMLButtonElement || current instanceof HTMLInputElement) current.click();
+      if (current instanceof HTMLButtonElement || current instanceof HTMLAnchorElement || current instanceof HTMLInputElement) current.click();
       else if (current === document.body) items[0]?.click();
     } else if (current instanceof HTMLSelectElement && ['ArrowLeft','ArrowRight'].includes(key)) {
       current.selectedIndex = Math.max(0,Math.min(current.options.length-1,current.selectedIndex + (key === 'ArrowRight' ? 1 : -1)));

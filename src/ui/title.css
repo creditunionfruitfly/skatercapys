@@ -259,6 +259,7 @@ body:has(#title) #session { font-size:calc(var(--text-scale,1) * clamp(14px,2.6v
 #panel .tour-line.won { background:#ffce57; color:#151312; transform:skew(-4deg);font-weight:900; }
 #panel .tour-line.earned { color:#ffcf51; }
 #panel .tour-line.ribbon { border-left:.35em solid var(--red); background:#242220; font:italic 950 1.28em var(--display);text-transform:uppercase;}
+#panel #report {color:#ffcf51; text-underline-offset:.2em;}
 #panel .tour-line.hint { color:#fcd9a5;font-size:.92em; }
 #panel .result-actions {display:flex; flex-wrap:wrap; gap:.35em;}
 #panel .result-actions button { flex:1 1 auto;}
