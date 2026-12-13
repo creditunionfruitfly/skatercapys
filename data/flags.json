@@ -50,11 +50,11 @@
     {"id": "stage-morro", "enabled": true, "description": "Morro Rooftops"},
     {"id": "stage-itaipu", "enabled": true, "description": "Itaipu Spillway"},
     {"id": "stage-capivarao", "enabled": true, "description": "Capivarão Bowl"},
-    {"id": "stage-rio-airport", "enabled": false, "description": "Rio International Airport"},
-    {"id": "stage-neon-lounge", "enabled": false, "description": "Capy Neon Lounge"},
-    {"id": "stage-sugarloaf", "enabled": false, "description": "Sugarloaf Summit"},
-    {"id": "stage-amazon", "enabled": false, "description": "Amazon Canopy Labs"},
-    {"id": "stage-brasilia", "enabled": false, "description": "Brasília Concrete Utopia"},
-    {"id": "stage-onsen", "enabled": false, "description": "The Golden Yuzu Onsen"}
+    {"id": "stage-rio-airport", "enabled": true, "description": "Rio International Airport"},
+    {"id": "stage-neon-lounge", "enabled": true, "description": "Capy Neon Lounge"},
+    {"id": "stage-sugarloaf", "enabled": true, "description": "Sugarloaf Summit"},
+    {"id": "stage-amazon", "enabled": true, "description": "Amazon Canopy Labs"},
+    {"id": "stage-brasilia", "enabled": true, "description": "Brasília Concrete Utopia"},
+    {"id": "stage-onsen", "enabled": true, "description": "The Golden Yuzu Onsen"}
   ]
 }
