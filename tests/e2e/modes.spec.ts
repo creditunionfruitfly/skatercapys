@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test';
+
+test('keeps timed score runs separate from the Pantanal Career and Free Skate',async ({page},info)=>{
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./');
+  const panel = page.locator('#panel');
+  const play = page.locator('[data-stage=pantanal]');
+  const clock = page.locator('#session time');
+  const pause = page.locator('.break');
+  await page.click('#single');
+  await play.click();
+  await expect(clock).toBeVisible({timeout:30000});
+  await expect(clock).toHaveText(/^(2:00|1:5\d)$/);
+  await expect(page.locator('.letters i')).toHaveCount(0);
+  await pause.click();
+  const frozen = await clock.textContent();
+  await expect(panel.getByText('Goals',{exact:true})).toHaveCount(0);
+  await expect(panel.getByText('Free camera')).toHaveCount(0);
+  await page.waitForTimeout(1050);
+  await expect(clock).toHaveText(frozen!);
+  await panel.getByText('End Run').click();
+  await expect(panel).toContainText('Personal best');
+  await expect(panel).not.toContainText('Golden Yuzu');
+  await panel.getByText('Retry',{exact:true}).click();
+  await expect(panel).toBeHidden();
+  await pause.click();
+  await panel.getByText('Quit to main menu').click();
+  await panel.getByText('Discard this run').click();
+  await page.click('#career');
+  await play.click();
+  await expect(panel).toContainText('Golden Yuzu');
+  await expect(panel).toContainText('60,000');
+  await panel.getByRole('button',{name:/Skate · Goals/}).click();
+  await expect(page.locator('.letters i')).toHaveText(['C','A','P','Y'],{timeout:20000});
+  await page.screenshot({path:info.outputPath('career.png')});
+  await pause.click();
+  await panel.getByText('Goals',{exact:true}).click();
+  await expect(panel).toContainText('The Marshmallow Hop');
+  await page.keyboard.press('Escape');
+  await panel.getByText('End Run').click();
+  await expect(panel).toContainText('Goals   0/7');
+  await panel.getByText('Quit',{exact:true}).click();
+  await expect(page.locator('#session')).toHaveCount(0);
+  await expect(page.locator('audio')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('prevents direct entry to locked Career venues',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./?stage=onsen&mode=competition');
+  await expect(page.locator('#career')).toBeVisible();
+  await expect(page.locator('#session')).toHaveCount(0);
+  await page.click('#career');
+  await expect(page.locator('[data-stage=onsen]')).toHaveCount(0);
+});

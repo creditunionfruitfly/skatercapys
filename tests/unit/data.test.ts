@@ -73,6 +73,7 @@ describe('foundation data', () => {
       'ambience', 'captions', 'free-skate', 'gags', 'menus', 'mixer', 'sfx', 'stage-pantanal', 'tiers', 'voice',
       'assist', 'bails', 'balance', 'camera', 'chain', 'classic', 'combos', 'gaps', 'grinds', 'hair', 'hud', 'input',
       'intro-movie', 'music', 'physics', 'rebinding', 'reduced-motion', 'specials', 'spike', 'stances',
+      'career','goals','saves','single-session','pt-br',
       'testpark', 'title-screen', 'touch', 'tricks', 'vert', 'wallrides',
     ].sort());
   });
