@@ -4,7 +4,7 @@
 
 Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of Brasília, chaining flips, grabs, grinds and manuals into combos inside two-minute runs. Spike starts every run on all fours like a real capybara, stands up once he's rolling, and wipes out flat on his belly with his hair over his snout.
 
-> **Status:** [P4 Sound](docs/sprints/P4.md), [P5 Pantanal Free Skate](docs/sprints/P5.md), [P5.5 landscape touch](docs/sprints/P55.md) and [playtest improvements](docs/sprints/P55-playtest.md). The [Pantanal prototype](docs/sprints/SS-S06.md) adds a two-minute score-only Single Session and a separate Career preview with seven persistent goals.
+> **Status:** [P4 Sound](docs/sprints/P4.md), [P5 Pantanal Free Skate](docs/sprints/P5.md), [P5.5 landscape touch](docs/sprints/P55.md) and [playtest improvements](docs/sprints/P55-playtest.md). [Tier 1](docs/sprints/P7-S11.md) brings the first six venues, Skate School and the first medal event. The [Pantanal prototype](docs/sprints/SS-S06.md) adds a two-minute score-only Single Session and a separate Career preview with seven persistent goals.
 >
 > **Playtest build:** <https://creditunionfruitfly.github.io/skatercapys/> (latest `main`, live from Sprint 0)
 >
@@ -304,11 +304,11 @@ Twelve stages remix the genre's classic locations into Brazil. They come from th
 - **Gag:** *The Bossa Busker.* Knock over the busker's boombox and the soundtrack gives way to a smooth bossa nova version of the game's theme while tourists clap politely at every kickflip. The theme and its bossa version are original compositions.
 - **Change:** the pitch's *Caipirinha Spill* becomes the *Umbrella Sweep*, keeping alcohol out of the game.
 
-**4. Morro Rooftops** (the pitch's *Favela Rooftops*). A colorful hillside neighborhood over Rio, where corrugated roofs, rooftop terraces, laundry lines and blue water tanks make one long downhill flow: rooftop transfers, telephone-wire mega-grinds and brick-alley stair gaps.
+**4. Telhados do Morro** (the pitch's *Favela Rooftops*). A colorful hillside neighborhood over Rio, where corrugated roofs, rooftop terraces, laundry lines and blue water tanks make one long downhill flow: rooftop transfers, telephone-wire mega-grinds and brick-alley stair gaps.
 
 - **Hazard:** *Kite-String Chaos.* Grind sagging wires while dodging low-flying kites.
 - **Gag:** *Rooftop Hot Tub Party.* Acid-drop into one blue water tank to find four capybaras soaking in yuzu-slice hats; splash in for a disco light show and +1,000 *Vibe Check*.
-- **Care:** show a lived-in community, not a backdrop. No crime, weapons, police raids or poverty played for laughs; signage in correct Brazilian Portuguese; Brazilian playtesters review the stage. *Morro* ("hill") is a working name, and the owner picks the final one.
+- **Care:** show a lived-in community, not a backdrop. No crime, weapons, police raids or poverty played for laughs; signage in correct Brazilian Portuguese; Brazilian playtesters review the stage. The owner chose *Telhados do Morro* for both languages.
 
 **5. Itaipu Spillway** (the pitch's *Iguaçu Hydro-Dam*). A colossal concrete spillway: steep speed runs, catwalk rail transfers, a quarter-pipe built into the overflow wall, misty drainage bowls.
 
@@ -468,7 +468,7 @@ The pitch's breakdown of *Tony Hawk's Pro Skater 3*'s screens is kept in `docs/r
 | Pop-ups | Gap names at the bottom; collected letters flash at the top; goal-complete banners; the "Now playing" card bottom left |
 | Pause | Letters collected and the stage's goal and gap lists |
 
-In P5, Play leads directly to Pantanal Halfpipe in Free Skate. The title also offers Controls, Options, Credits, Replay Intro and the twelve-song player. Pause offers Continue, Restart, Gap List, Free Camera, settings, music and Quit. Later modes below remain hidden. The development park stays off the menu. The [filming sequence](docs/sprints/P05.md#filming-sequence) uses the same song across both cuts.
+The P5 Play shortcut opened Pantanal in Free Skate. The tour now begins with mode and stage selection. The title also offers Controls, Options, Credits, Replay Intro and the twelve-song player. Pause offers Continue, Restart, Gap List, Free Camera, settings, music and Quit. The development park remains accessible directly and hosts Skate School. The [filming sequence](docs/sprints/P05.md#filming-sequence) uses the same song across both cuts.
 
 **Main menu:** Career, Single Session, Free Skate, Skate School (the tutorial, in the test park with a capybara coach), Options (sound, controls, video, accessibility) and Extras (decks, unlocks, credits).
 
@@ -671,7 +671,7 @@ The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S
 | S6 | Single Session, results | Specials, reverts, wallrides, bail variants | Pantanal art pass, lightmaps, caiman gag | UI effects, Pantanal ambience | **Prototype gate** |
 | S7 | Career goals, unlocks, saves, menus | Toucan, lunch lady | São Paulo High School | School ambience | Career through Stage 2 |
 | S8 | Free Skate, Skate School, Portuguese strings | Busker | Copacabana Boardwalk | Beach ambience, bossa loop | Copacabana lines |
-| S9 | Competitions: heats, judges, medals | Soaking capybaras | Morro Rooftops | Hillside ambience | A full competition on the test park |
+| S9 | Competitions: heats, judges, medals | Soaking capybaras | Telhados do Morro | Hillside ambience | A full competition on the test park |
 | S10 | Tier 1 tuning | Meditating capybaras, fish | Itaipu Spillway | Dam ambience | Speed runs |
 | S11 | Competition polish | Crowd | Capivarão Bowl | Stadium ambience | **Tier 1 gate** |
 | S12 | | Customs capybaras | Rio International Airport | Airport ambience | Airport lines |
