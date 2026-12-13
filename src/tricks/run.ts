@@ -149,8 +149,11 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
       perform('revert');
       linkUntil = clock + 9;
     } else if (edge) perform(edge & 1 ? 'wallie' : edge & 2 ? 'spine-transfer' : 'acid-drop');
-    else if (mode === 'grind' && (entered || (dir && (pressed & (trick | grind))))) perform(railMove(m, dir));
-    else if (entered && mode === 'lip') perform(lips[single] ?? 'rock-to-fakie');
+    else if (mode === 'grind' && (entered || (dir && (pressed & (trick | grind))))) {
+      // A late W after Up has already caught the rail only counts if the grind changes.
+      const id = railMove(m, dir);
+      if (entered || active?.id !== id) perform(id);
+    } else if (entered && mode === 'lip') perform(lips[single] ?? 'rock-to-fakie');
     else if (entered && mode === 'manual') perform(m.noseManual ? 'nose-manual' : 'manual');
     else if (entered && mode === 'wallride') perform('wallride');
     else if (airborne) {

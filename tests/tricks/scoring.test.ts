@@ -51,6 +51,17 @@ it('replays buffered 360 double kickflip → 50-50 → manual twice', () => {
   expect(replay()).toMatchObject({points: 1950, meter: 19.5});
 });
 
+it('counts a late W once and lets the player switch to another grind', () => {
+  const run = createRun();
+  const { push, brake, trick } = button;
+  let last = 0;
+  for (const held of [push, push | trick, 0, brake | trick]) {
+    run.step({ held, pressed: held & ~last, released: last & ~held }, { ...motion, mode: 'grind' });
+    last = held;
+  }
+  expect(run.score.combo.map(x => x.id)).toEqual(['nosegrind', '5-0']);
+});
+
 it('gives buffered rail contact priority over the initial Smart tap', () => {
   const run = createRun();
   for (let tick = 0; tick < 9; tick++) {
