@@ -177,8 +177,19 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
         url.searchParams.set('lang',prefs.language);
         location.replace(url);
       });
-      tour.line(formatStamp(build),'hint');
       item(m.accessibility,() => show(m.accessibility,panel.accessibility,options));
+      const report = new URL('https://github.com/creditunionfruitfly/skatercapys/issues/new');
+      report.search = new URLSearchParams({
+        template:'playtest.yml',build:build.version,channel:build.channel,tier:prefs.quality,
+      }).toString();
+      const link = document.createElement('a');
+      link.id = 'report';
+      link.href = report.href;
+      link.rel = 'noopener noreferrer';
+      link.target = '_blank';
+      link.textContent = g.feedback+' ↗';
+      const stamp = tour.line(formatStamp(build),'hint');
+      stamp.append('  ·  ',link);
     });
   }
   get('#controls').onclick = () => show(m.controls,panel.controls);
@@ -358,10 +369,13 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       if (mode!=='free' && mode!=='school') {
         item(mode==='competition'?g.continueEvent:m.endRun,()=>finish(controls!.finish()));
       }
-      item(m.gapList+'  '+found.size+'/'+stage.gaps!.length,() => show(m.gapList,() => {
+      const discovered = new Set(mode==='career' ? profile.stages[stage.id]!.gaps : []);
+      for (const id of found) discovered.add(id);
+      const count = stage.gaps!.filter(gap=>discovered.has(gap.id)).length;
+      item(m.gapList+'  '+count+'/'+stage.gaps!.length,() => show(m.gapList,() => {
         for (const g of stage.gaps!) {
           const line = document.createElement('p');
-          line.textContent = (found.has(g.id) ? '✓ ' : '○ ')+(portuguese ? g.ptBR : g.name)+'   +'+g.points;
+          line.textContent = (discovered.has(g.id) ? '✓ ' : '○ ')+(portuguese ? g.ptBR : g.name)+'   +'+g.points;
           article.append(line);
         }
       }));
