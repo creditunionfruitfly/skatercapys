@@ -79,7 +79,7 @@ for j in range(4):
         rod(terrain,gold,p(i,y),p(i+1,y),.119,6)
         rod(terrain,pink if j%2 else accent,p(i,y),p(i,y-1),.124,5,.024)
 
-mural(-14.71,-13,10,2.7)
+mural(-15.71,-13,10,2.7)
 # Floating citrus chandelier and luminous bands at the atrium entrance.
 for z in (-3,3):
     for j,c in enumerate((pink,gold,accent)):
@@ -102,3 +102,21 @@ for z in range(-30,31,6):
         box(terrain,ink,43.9,y,z+.4,.26,3,5.2)
         box(terrain,pink,43.72,y-.1,z+.36,.31,.21,5.28)
         for i in range(5): box(terrain,accent,43.63,y,z+.51+i,.19,1.19,.16)
+
+# The end panels face the roll-in. Inlaid citrus emblems sit inside rounded neon trim.
+for side in (-1,1):
+    x=7.04*side
+    for z in (-5.81,-2.19):
+        rod(env,gold,(x,.22,z),(x,5.92,z),.089)
+    for y in (.21,1.1,5.23,5.98):
+        rod(env,accent if y in (.21,5.98) else pink,(x,y,-5.81),(x,y,-2.19),.082)
+    for i in range(7):
+        z=-5.39+i*.46
+        for y in (.62,5.56):
+            oval(env,chalk,(x,y,z),(.11,.11,.11),6,3)
+    oval(env,orange,(x,2.92,-4),(.16,1.29,1.49),12,6)
+    oval(env,gold,(x+.07*side,2.92,-4),(.17,1.17,1.34),12,6)
+    oval(env,accent,(x,4.43,-4.54),(.19,.23,.56))
+    oval(env,leaf,(x,4.48,-3.72),(.18,.24,.47))
+    for y in (1.54,4.88):
+        rod(env,primary,(x,y,-5.64),(x,y,-2.36),.04)

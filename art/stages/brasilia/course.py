@@ -8,7 +8,7 @@ bowl(10,-13,10,2.48,5.5)
 streets(-9,-26,8)
 # A flattened apex and an open mouth in the inverted shell.
 profile=[(-29,0),(-22,1.5),(-16,2.55),(-11,3),(0,3)]
-table('dome',profile,0,8,'fffef5','marble',env)
+table('dome',profile,0,8,'fffef5','marble',surface('precast','concrete',3.4))
 for z in (-4,4):
     oval(env,chalk,(-10,-1.72,z),(10.25,4.76,2),14,8)
 transition('saucer',9,0,8,2.5,1)

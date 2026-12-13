@@ -79,7 +79,7 @@ for x in range(-42,42,6):
     box(terrain,ivory,x,11,24,6,1.15,13)
 for x in (-28,20):
     box(terrain,water,x,6,-31,5,3,63)
-    for y in (6,9): box(terrain,chalk,x-.13,y,-31,5.26,.34,63)
+    for y in (5.92,8.94): box(terrain,chalk,x-.13,y,-31.04,5.26,.34,63.08)
     for z in range(-29,30,4): box(terrain,primary,x-.07,6,z,5.14,3,.19)
 for x in (-45,46):
     disc(terrain,'bcc8ca',x,-1,-23,2,17,2.9)
