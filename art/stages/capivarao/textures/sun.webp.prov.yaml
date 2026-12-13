@@ -1,0 +1,6 @@
+source: art/stages/capivarao/course.py
+tool: Cycles in Blender 5.3.1 and Pillow
+date: 2026-12-12
+license: original
+author_role: environment
+notes: Linear 1024x1024 irradiance atlas, baked from the original geometry and packed as TEXCOORD_1.
