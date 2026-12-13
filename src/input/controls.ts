@@ -59,7 +59,7 @@ export function runPark(params: URLSearchParams, scene?: Simulation, options?: S
     const elapsed = previous === undefined ? 0 : now - previous;
     previous = now;
     const portrait = document.body.hasAttribute('data-portrait');
-    const paused = !!options?.paused || portrait;
+    const paused = !!options?.paused || portrait || document.hidden;
     if (paused !== wasPaused) {
       if (paused) { resetTouch?.(); input.clear(); input.read(count); }
       if (options) input.layout = options.keys;

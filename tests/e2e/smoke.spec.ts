@@ -80,7 +80,7 @@ test('opens a silent title, then streams Track 01 and remembers manual pause', a
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Sk8r Capys' })).toBeVisible();
   await expect(page.locator('#park, video, [href*="testpark"]')).toHaveCount(0);
-  await expect(page.locator('nav button')).toHaveText(['PlayFree Skate · Pantanal', 'Controls', 'Options', 'Credits', 'Replay intro']);
+  await expect(page.locator('nav button')).toHaveText(['Career', 'Single Session', 'Free Skate', 'Controls', 'Options', 'Extras', 'Replay intro']);
   await expect(page.locator('#player')).toContainText('Capy Levine');
   await page.screenshot({ path: info.outputPath('title.png'), animations: 'disabled' });
   expect(media).toEqual([]);
@@ -94,10 +94,15 @@ test('opens a silent title, then streams Track 01 and remembers manual pause', a
   await page.getByRole('button', { name: 'Unmute' }).click();
   await page.getByRole('slider').press('ArrowLeft');
   await expect(page.getByRole('slider')).toHaveValue('60');
-  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#extras')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toContainText('Music by');
   await page.getByRole('button', { name: 'Close' }).click();
+  await page.keyboard.press('Escape');
   await expect(page.locator('audio')).toHaveJSProperty('paused', true);
   await page.getByRole('button', { name: 'Play music' }).click();
   await expect(page.locator('audio')).toHaveJSProperty('paused', false);
@@ -126,8 +131,12 @@ test('navigates in Portuguese by gamepad with motion reduced', async ({ page }) 
   await page.goto('./?lang=pt-BR');
   await expect(page.locator('#controls')).toHaveText('Controles');
   const key = (index: number) => page.evaluate(i => { document.body.dataset.key = String(i); }, index);
-  await key(13);
-  await expect(page.locator('#controls')).toBeFocused();
+  for (const target of ['single','play','controls']) {
+    await key(13);
+    await expect(page.locator('#'+target)).toBeFocused();
+    await key(-1);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  }
   await key(0);
   await expect(page.getByRole('dialog')).toContainText('Remar');
   await key(1);

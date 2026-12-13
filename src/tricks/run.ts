@@ -67,13 +67,15 @@ function special(first: number, last: number, pressed: number, mode: Motion['mod
 export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[], ollieGaps = false } = {}) {
   const discovered = new Set<string>();
   let pop: Gap | undefined, popUntil = 0;
-  const crossings = watchGaps(gaps, gap => {
+  function award(gap: Gap) {
     score = link(score, 'gap:' + gap.id, -1, gap.points);
     discovered.add(gap.id);
     pop = gap;
     popUntil = clock + 120;
-  });
+  }
+  const crossings = watchGaps(gaps, award);
   let score = emptyScore(initialMeter);
+  let settled: typeof score | undefined;
   let active: Active | undefined;
   let previous: Motion['mode'] = 'grounded';
   let clock = 0, linkUntil = 0, index = -1, spin = 0;
@@ -82,6 +84,22 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
   let gripDirection = 0, gripUntil = 0;
   let transitions = 0, graceUntil = initialMeter === 100 ? 9 : 0;
   let pending = '', resolveAt = 0, replace = false;
+
+  function settle() {
+    settled = score;
+    score = bank(score);
+    graceUntil = clock + 9;
+  }
+
+  // Stage-specific challenges run after the standard crossing check. A gap
+  // earned on landing belongs to that same combo, including its multiplier.
+  function specialGap(gap: Gap) {
+    if (previous === 'bail' || (pop?.id === gap.id && popUntil === clock + 120)) return;
+    const landing = previous === 'grounded' && !score.combo.length;
+    if (landing && settled) score = { ...settled, points: score.points - score.latest };
+    award(gap);
+    if (landing) settle();
+  }
 
   function flush() {
     if (pending) perform(pending, replace);
@@ -99,6 +117,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
 
   function step(frame: Frame, m: Motion) {
     clock++;
+    settled = undefined;
     const { mode } = m;
     const { held, pressed, released } = frame;
     const entered = mode !== previous;
@@ -195,17 +214,16 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
     if (m.position) crossings(m.position, score.combo.length > 0 || (ollieGaps && airborne));
     if (mode === 'grounded' && clock > linkUntil) {
       if (m.position && score.combo.length) crossings(m.position, false);
-      if (score.combo.length) {
-        score = bank(score);
-        graceUntil = clock + 9;
-      } else if (clock > graceUntil && !(held & b.ollie)) score = idle(score);
+      if (score.combo.length) settle();
+      else if (clock > graceUntil && !(held & b.ollie)) score = idle(score);
       if (active?.id !== 'acid-drop') active = undefined;
       index = -1;
     }
   }
 
   return {
-    step, discovered,
+    step, discovered, specialGap,
+    get banked() { return settled?.combo; },
     bonus(points: number) { score = { ...score, points: score.points + points }; },
     set tapThreshold(value: number) { tapTicks = value; },
     get gap() { return clock < popUntil ? pop : undefined; },

@@ -17,6 +17,7 @@ test('guards portrait, allows simultaneous joystick and trick presses, and relea
   await page.setViewportSize({width:844,height:390});
   await expect(guard).toBeHidden();
   await page.tap('#play');
+  await page.tap('[data-stage=pantanal]');
   const stick = page.locator('#stick');
   const buttons = page.locator('#trick-pad button');
   const debug = page.locator('#debug');

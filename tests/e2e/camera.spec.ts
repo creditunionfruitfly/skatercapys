@@ -70,6 +70,6 @@ test('cycles chase distance only during active play', async ({page,isMobile},inf
   await page.click('.break');
   await panel.getByText('Quit to main menu').click();
   await page.keyboard.press('Tab');
-  await expect(page.locator('#controls')).toBeFocused();
+  await expect(page.locator('#single')).toBeFocused();
   expect(errors).toEqual([]);
 });

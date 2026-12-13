@@ -4,7 +4,7 @@
 
 Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of Brasília, chaining flips, grabs, grinds and manuals into combos inside two-minute runs. Spike starts every run on all fours like a real capybara, stands up once he's rolling, and wipes out flat on his belly with his hair over his snout.
 
-> **Status:** [P4 Sound](docs/sprints/P4.md), [P5 Pantanal Free Skate](docs/sprints/P5.md), [P5.5 landscape touch](docs/sprints/P55.md) and [playtest improvements](docs/sprints/P55-playtest.md). The full game roadmap continues below.
+> **Status:** [P4 Sound](docs/sprints/P4.md), [P5 Pantanal Free Skate](docs/sprints/P5.md), [P5.5 landscape touch](docs/sprints/P55.md) and [playtest improvements](docs/sprints/P55-playtest.md). The [Pantanal prototype](docs/sprints/SS-S06.md) adds a two-minute score-only Single Session and a separate Career preview with seven persistent goals.
 >
 > **Playtest build:** <https://creditunionfruitfly.github.io/skatercapys/> (latest `main`, live from Sprint 0)
 >
@@ -656,7 +656,7 @@ Work is planned by feature, in phases, and scheduled in one-week sprints that ov
 | P7 Stages 2–12 | One stage per sprint | S7–S17 | Environment Artist leads; Character Artist (NPCs), Sound Designer (ambience), Master (goals and gaps) | Tier 1 gate at the end of S11 (`v0.2.0`); all stages at the end of S17 (`v0.3.0`) |
 | P8 Polish and release candidate | Performance tiers, accessibility, tuning, device testing, legal and sensitivity review | S18–S20 | All | `v0.4.0`, the release candidate |
 
-The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S00-2 through S00-8 after public verification. Retain the numbered sprints and overlapping assignments below. P4 and P5 ship together after the film review. Defer the prototype gate until Single Session and all seven Stage 1 goals are complete.
+The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S00-2 through S00-8 after public verification. Retain the numbered sprints and overlapping assignments below. P4 and P5 ship together after the film review. The prototype gate includes score-only Single Session and all seven Stage 1 goals in a one-stage Career preview.
 
 **Sprint calendar**
 

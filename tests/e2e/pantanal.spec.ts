@@ -32,8 +32,9 @@ test('goes from Play to unlimited Free Skate, pauses, changes music, restarts an
   page.on('pageerror',err => errors.push(err.message));
   page.on('request',req => { if (req.url().endsWith('.wav')) sounds.add(req.url()); });
   await page.goto('./');
-  await expect(page.locator('#play')).toBeFocused();
+  await expect(page.locator('#career')).toBeFocused();
   await page.click('#play');
+  await page.click('[data-stage=pantanal]');
   await expect(page).toHaveURL(/stage=pantanal/);
   const view = page.locator('#view');
   const timeout = { timeout: 30_000 };
@@ -69,11 +70,12 @@ test('goes from Play to unlimited Free Skate, pauses, changes music, restarts an
   await expect(page.locator('#captions')).not.toBeEmpty(timeout);
   await page.click('.break');
   await menu.getByText('Quit to main menu').click();
-  await expect(page.locator('#play')).toBeFocused();
+  await expect(page.locator('#career')).toBeFocused();
   await expect(page.locator('#session,video,#park')).toHaveCount(0);
   await expect(page.locator('#player .label strong')).toHaveText(song!);
   await expect(page.locator('audio')).toHaveCount(1);
   await page.click('#play');
+  await page.click('[data-stage=pantanal]');
   await expect(view).toHaveAttribute('data-motion','idle',timeout);
   await expect(page.locator('#session')).toHaveCount(1);
   expect(errors).toEqual([]);

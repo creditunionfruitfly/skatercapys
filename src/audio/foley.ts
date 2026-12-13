@@ -6,7 +6,8 @@ import type { Effects } from './effects.ts';
 const wheels = new Set(['wood','metal','concrete','stone_mosaic','tile','marble','asphalt']);
 const rails = new Set(['metal','concrete','wood','marble','cable']);
 
-export function foley(fx: Effects): NonNullable<StageHooks['onTick']> {
+export function foley(fx: Effects, venue = 'pantanal'): NonNullable<StageHooks['onTick']> {
+  const ambience = venue === 'testpark' ? '' : 'ambience_'+venue.replaceAll('-','_');
   let mode = '', pushes = 0, charge = false, gap = '', best = 0, recovery = '', active = '', combo = 0;
   let wet = false, braking = false, taxi = false, catching = false;
   const { fire, loop } = fx;
@@ -40,7 +41,7 @@ export function foley(fx: Effects): NonNullable<StageHooks['onTick']> {
       void fire('voice_whistle');
     }
     if (!grind || events.taxi === 'complete') taxi = false;
-    loop('environment','ambience_pantanal',.72);
+    loop('environment',ambience,.72);
     loop('contact',taxi ? 'pantanal_taxi' : grind ? 'grind_slide_'+rail :
       s.mode === 'manual' ? 'balance_manual' : s.mode === 'wallride' ? 'balance_wallride' :
       rolling ? 'roll_wheels_'+surface : '',taxi ? .85 : .2+speed*.65, taxi ? 1 : .75+speed*.55,pan);

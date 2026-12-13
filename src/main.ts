@@ -1,9 +1,11 @@
+import { prefs } from './save/preferences.ts';
 import features from '../data/flags.json' with { type: 'json' };
 import buildInfo from 'virtual:build-info';
 import { siteUrl } from './core/assets.ts';
 import { formatStamp, isNewerBuild, parseBuildInfo } from './core/build-info.ts';
 const body = document.body;
 const params = new URLSearchParams(location.search);
+if (!params.has('lang') && prefs.language === 'pt-BR') params.set('lang',prefs.language);
 
 if (features.flags.some(f => f.id === 'touch' && f.enabled) &&
     (matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0)) {
@@ -21,7 +23,7 @@ function supportsWebGL2(): boolean {
 }
 
 const park = document.querySelector<HTMLElement>('#park')!;
-if (params.get('stage') === 'testpark') {
+if (params.get('stage') === 'testpark' && params.get('mode')!=='school') {
   park.hidden = false;
   park.querySelector('#build-stamp')!.textContent = formatStamp(buildInfo);
   if (supportsWebGL2()) {
@@ -34,7 +36,7 @@ if (params.get('stage') === 'testpark') {
 } else {
   park.remove();
   const { mountTitle } = await import('./ui/title.ts');
-  mountTitle(params, park);
+  await mountTitle(params, park);
   body.dataset.ready ??= 'true';
 }
 

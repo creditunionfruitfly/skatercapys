@@ -1,0 +1,9 @@
+{
+  "pointsWeight": 70,
+  "sickFraction": 0.5,
+  "varietyWeight": 30,
+  "fullVariety": 8,
+  "repeatPenalty": 2,
+  "repeatCap": 15,
+  "bailPenalty": 5
+}

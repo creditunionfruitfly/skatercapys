@@ -5,6 +5,14 @@ import rig from '../../art/characters/rig/skeleton.json' with { type: 'json' };
 
 export interface Ramp {
   x: number; z: number; width: number; height: number; dir: number; material: string; halfpipe: boolean;
+  y?: number;
+}
+
+/** Authored translation, in world metres, at an exact simulation tick. */
+export function displacement(node: Object3D, tick: number, out: Vector3) {
+  const { travel, period, phase = 0 } = node.userData;
+  if (!travel || !period) return out.setScalar(0);
+  return out.fromArray(travel).multiplyScalar(Math.sin(2 * Math.PI * (tick + phase) / period));
 }
 
 /** Build in world coordinates, independently of the visible geometry and its materials. */
@@ -33,6 +41,7 @@ export function collisionWorld(scene: Object3D) {
   const geometry = mergeGeometries(chunks);
   const bvh = new MeshBVH(geometry);
   const ray = new Ray(new Vector3(), new Vector3(0, -1, 0));
+  const underside = new Ray(new Vector3(), new Vector3(0, 1, 0));
   const ceiling = bvh.getBoundingBox(new Box3()).max.y + 1;
   const before = new Vector3();
   const bounds = new Box3();
@@ -42,11 +51,20 @@ export function collisionWorld(scene: Object3D) {
   const delta = new Vector3(), shift = new Vector3(), normal = new Vector3();
   const up = new Vector3(0, 1, 0);
 
-  // The parks have a continuous floor under the wooden structures. A short
-  // truck probe alone can mistake that hidden floor for a rideable surface.
+  // Look down from above to reject the floor hidden inside a solid ramp.
+  // The first face above the board distinguishes the inside of a ramp from
+  // the open space below a bridge, including several layers of skywalks.
   function top(position: Vector3) {
     ray.origin.set(position.x, ceiling, position.z);
-    return bvh.raycastFirst(ray, DoubleSide, 0, ceiling);
+    const highest = bvh.raycastFirst(ray, DoubleSide, 0, ceiling);
+    if (!highest || highest.point.y <= position.y + .18) return highest;
+    // During the sweep gravity can place the board just below its support.
+    // Start the upwards test beyond the ordinary step-up tolerance.
+    underside.origin.copy(position).y += .18;
+    const roof = bvh.raycastFirst(underside, DoubleSide, 0, ceiling - position.y);
+    if (!roof?.face || roof.face.normal.y >= 0 || roof.distance < .92) return highest;
+    ray.origin.copy(position).y += .18;
+    return bvh.raycastFirst(ray, DoubleSide, 0, ray.origin.y);
   }
   function buried(position: Vector3) {
     const y = surfaceHeight(position);
@@ -98,6 +116,12 @@ export function collisionWorld(scene: Object3D) {
         },
       });
       position.add(shift);
+      for (const gate of gates) {
+        if (!gate.closed || !gate.bounds.containsPoint(position)) continue;
+        position.copy(before);
+        velocity.setScalar(0);
+        break;
+      }
       const height = surfaceHeight(position);
       if (height > 1e-5 && height - position.y > .18) {
         // A seam or an opposing contact pushed the board through a solid.
@@ -135,6 +159,15 @@ export function collisionWorld(scene: Object3D) {
       normal.copy(center.face.normal);
       material = surfaces[Math.floor(center.face.a / 3)] ?? material;
     }
+    for (const platform of platforms) {
+      const { center: c, half: h } = platform;
+      if (Math.abs(position.x-c.x) <= h.x && Math.abs(position.z-c.z) <= h.z &&
+          c.y > height && c.y <= position.y + .18 && c.y >= position.y - .4) {
+        height = c.y;
+        normal.copy(up);
+        material = platform.node.userData.material ?? 'metal';
+      }
+    }
     return { height, normal: normal.normalize(), material };
   }
 
@@ -143,14 +176,36 @@ export function collisionWorld(scene: Object3D) {
   }));
   const floor = scene.getObjectByName('col_floor')!;
   const area = new Box3().setFromObject(floor);
-  const hazard = scene.getObjectByName('hazard_water');
-  const water = hazard && new Box3().setFromCenterAndSize(hazard.getWorldPosition(new Vector3()),
-    new Vector3().fromArray(hazard.userData.size));
+  const water: Box3[] = [];
+  const platforms: { node: Object3D; home: Vector3; center: Vector3; half: Vector3 }[] = [];
+  const gates: { node: Object3D; bounds: Box3; closed: boolean }[] = [];
   const spawns: Object3D[] = [];
-  scene.traverse(node => { if (node.name.startsWith('spawn_')) spawns.push(node); });
+  scene.traverse(node => {
+    if (node.name.startsWith('spawn_')) spawns.push(node);
+    if (!node.userData.size) return;
+    const center = node.getWorldPosition(new Vector3());
+    const size = new Vector3().fromArray(node.userData.size);
+    if (/^hazard_(water|fall)/.test(node.name)) water.push(new Box3().setFromCenterAndSize(center, size));
+    if (node.name.startsWith('moving_gondola')) {
+      platforms.push({ node, center, home: center.clone(), half: size.multiplyScalar(.5) });
+    }
+    if (node.name.startsWith('gate_')) gates.push({ node, bounds: new Box3().setFromCenterAndSize(center, size), closed: true });
+  });
+  const deltaMotion = new Vector3();
+  function movePlatforms(tick: number, p: Vector3, riding: boolean) {
+    for (const { node, center, home, half } of platforms) {
+      center.copy(home).add(displacement(node,tick-1,deltaMotion));
+      const onboard = riding && Math.abs(p.y-center.y)<.01 && Math.abs(p.x-center.x)<=half.x && Math.abs(p.z-center.z)<=half.z;
+      if (onboard) p.sub(center);
+      center.copy(home).add(displacement(node,tick,deltaMotion));
+      if (onboard) p.add(center);
+      node.position.copy(center);
+    }
+  }
   const spawn = scene.getObjectByName('spawn_start');
   if (!spawn) throw new Error('Missing spawn_start');
-  return { scene, area, water, floor: floor.userData.material as string, spawns, ramps,
+  return { scene, area, water: water[0], hazards: water, gates, platforms, movePlatforms,
+    floor: floor.userData.material as string, spawns, ramps,
     spawn: spawn.getWorldPosition(new Vector3()), yaw: Number(spawn.userData.yaw), bvh, sweep, ground, buried, surfaceHeight };
 }
 

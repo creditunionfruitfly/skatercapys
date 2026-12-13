@@ -11,16 +11,29 @@ const directions = action.push | action.brake | action.left | action.right;
 
 export function skateLines(world: World, s: RideState) {
   const { position: p, velocity: v } = s;
-  const rails: { name: string; line: Line3; material: string; ferrySpeed?: number; boardingLength?: number }[] = [];
+  const rails: { name: string; line: Line3; material: string; ferrySpeed?: number; boardingLength?: number;
+    next: number; previous: number; length: number }[] = [];
   world.scene.traverse(node => {
     if (!/^(rail|ledge|coping)_/.test(node.name)) return;
     const points = node.userData.points;
+    const first = rails.length;
+    let length = 0;
     for (let i = 3; i < points.length; i += 3) {
       const { material, boardingLength, ferrySpeed } = node.userData;
-      rails.push({ name: node.name, material, boardingLength, ferrySpeed,
-        line: new Line3(new Vector3().fromArray(points, i - 3), new Vector3().fromArray(points, i)) });
+      const line = new Line3(new Vector3().fromArray(points, i - 3), new Vector3().fromArray(points, i));
+      length += line.distance();
+      rails.push({ name: node.name, material, boardingLength, ferrySpeed, line, length,
+        next:i+3 < points.length ? rails.length+1 : -1, previous:i > 3 ? rails.length-1 : -1 });
     }
+    if (first === rails.length) return;
+    const last = rails.length - 1;
+    if (rails[first]!.line.start.distanceToSquared(rails[last]!.line.end) < .0001) {
+      rails[first]!.previous = last;
+      rails[last]!.next = first;
+    }
+    for (let i=first;i<=last;i++) rails[i]!.length = length;
   });
+  let segment: typeof rails[number] | undefined, forward = true;
   const nearest = new Vector3(), tangent = new Vector3(), end = new Vector3();
   const next = new Vector3();
   const ray = new Ray(), wallNormal = new Vector3();
@@ -33,6 +46,7 @@ export function skateLines(world: World, s: RideState) {
     airTap = upTap = s.railPending = false;
     s.balance = 0;
     s.rail = '';
+    segment = undefined;
     ferry = false;
   }
 
@@ -114,6 +128,9 @@ export function skateLines(world: World, s: RideState) {
     if (dot < 0) tangent.negate();
     const lip = selected.name.startsWith('coping_') && s.approach > 45;
     s.rail = selected.name;
+    segment = selected;
+    forward = dot >= 0;
+    s.railDistance = 0;
     s.surface = selected.material;
     ferry = !!selected.ferrySpeed;
     if (selected.ferrySpeed) { s.speed = selected.ferrySpeed; s.taxi = 'start'; }
@@ -195,11 +212,34 @@ export function skateLines(world: World, s: RideState) {
       else if (s.mode === 'grind') {
         if (!ferry) s.speed = Math.max(0, s.speed - (rules.railDrag + rules.gravity * tangent.y) * dt);
         v.copy(tangent).multiplyScalar(s.speed);
-        if (end.distanceTo(p) <= s.speed * dt || !s.speed) {
+        let distance = s.speed * dt;
+        // Follow authored bends and closed loops, preserving the unused fraction
+        // of each tick. A loop counts only after riding its entire circumference.
+        while (segment) {
+          const remaining = end.distanceTo(p);
+          s.railDistance += Math.min(distance,remaining);
+          if (s.railDistance >= segment.length - 1e-6) s.railComplete = segment.name;
+          if (distance < remaining && s.speed) {
+            if (distance === s.speed * dt) p.addScaledVector(v, dt);
+            else p.addScaledVector(tangent,distance);
+            break;
+          }
           if (s.speed) p.copy(end);
-          if (ferry) s.taxi = 'complete';
-          exit(false);
-        } else p.addScaledVector(v, dt);
+          const nextSegment = rails[forward ? segment.next : segment.previous];
+          if (!nextSegment || !s.speed) {
+            if (ferry) s.taxi = 'complete';
+            if (s.speed) s.railComplete = segment.name;
+            exit(false);
+            break;
+          }
+          segment = nextSegment;
+          distance -= remaining;
+          segment.line.delta(tangent).normalize();
+          if (!forward) tangent.negate();
+          end.copy(forward ? segment.line.end : segment.line.start);
+          s.yaw = Math.atan2(tangent.z,tangent.x);
+          v.copy(tangent).multiplyScalar(s.speed);
+        }
       }
       return 'locked';
     }

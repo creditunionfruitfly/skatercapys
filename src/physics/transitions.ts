@@ -18,14 +18,15 @@ export function transitions(world: World, s: RideState) {
   let pump = 0, popWork = 0, available = 0;
   const edge = (r: Ramp) => r.x + r.dir * r.height;
   const inside = (r: Ramp) => Math.abs(p.z - r.z) <= r.width / 2;
-  const height = (r: Ramp, angle: number) => r.height * (1 - Math.cos(angle));
+  const height = (r: Ramp, angle: number) => (r.y ?? 0) + r.height * (1 - Math.cos(angle));
+  const rim = (r: Ramp) => (r.y ?? 0) + r.height;
   // Buffer a release on the last stretch of flat. The board still rolls and steers
   // normally until it reaches this specific wall, rather than jumping into its face.
   function bufferOllie() {
     if (s.speed < rules.halfpipePumpStart) return false;
     const forward = Math.cos(s.yaw);
     for (const r of world.ramps) {
-      if (!r.halfpipe || forward * r.dir <= .65) continue;
+      if (!r.halfpipe || forward * r.dir <= .65 || Math.abs((r.y ?? 0) - p.y) > .25) continue;
       const seconds = (r.x - p.x) / (s.speed * forward);
       if (seconds < 0 || seconds > rules.halfpipeOllieLeadSeconds ||
           Math.abs(p.z + s.speed * Math.sin(s.yaw) * seconds - r.z) > r.width / 2) continue;
@@ -75,7 +76,7 @@ export function transitions(world: World, s: RideState) {
           if (r.halfpipe) {
             // Specific work (J/kg) is bounded by the normal speed limit. Calculate
             // it once on entry so repeated presses cannot stack within one ascent.
-            const limit = rules.maxSpeed * (s.boosted ? 1.1 : 1);
+            const limit = (rules.maxSpeed + s.speedBonus) * (s.boosted ? 1.1 : 1);
             available = Math.max(0, (limit ** 2 - s.speed ** 2) / 2);
             const effort = MathUtils.smoothstep(s.speed, rules.halfpipePumpStart, rules.halfpipePumpFull);
             pump = Math.min(available, rules.halfpipePumpWork * effort);
@@ -100,14 +101,14 @@ export function transitions(world: World, s: RideState) {
         const apex = p.y + ascent * ascent / (2 * rules.gravity);
         target = world.ramps.find(r => inside(r) && ramp && r.dir === -ramp.dir
           && Math.abs(edge(r) - edge(ramp)) <= rules.transferDistance
-          && v.y >= 0 && apex > Math.max(r.height, ramp.height) + 0.035);
+          && v.y >= 0 && apex > Math.max(rim(r), rim(ramp)) + 0.035);
         if (target) s.transfer = true;
         else revert = Math.round(rules.revertSeconds / dt);
       }
       const origin = target ?? ramp;
       const touchdown = height(origin, launch);
-      if (target && p.y >= ramp.height) {
-        const remaining = (v.y + Math.sqrt(Math.max(0, v.y ** 2 + 2 * rules.gravity * (p.y - target.height)))) / rules.gravity;
+      if (target && p.y >= rim(ramp)) {
+        const remaining = (v.y + Math.sqrt(Math.max(0, v.y ** 2 + 2 * rules.gravity * (p.y - rim(target))))) / rules.gravity;
         const goal = target.x + target.dir * target.height * Math.sin(launch);
         v.x = (goal - p.x) / Math.max(dt, remaining);
       } else if (target && v.y < 0) {
@@ -156,9 +157,9 @@ export function transitions(world: World, s: RideState) {
     const returning = along < 0;
     if (Math.cos(s.yaw) * direction < 0 && !s.reverted) s.backwards = !s.backwards;
     s.yaw = direction > 0 ? 0 : Math.PI;
-    s.speed = Math.min(Math.abs(along), rules.maxSpeed * (s.boosted ? 1.1 : 1));
+    s.speed = Math.min(Math.abs(along), (rules.maxSpeed + s.speedBonus) * (s.boosted ? 1.1 : 1));
     if (slope <= 0 && returning) {
-      p.set(ramp.x + ramp.dir * ramp.height * slope, 0, p.z);
+      p.set(ramp.x + ramp.dir * ramp.height * slope, ramp.y ?? 0, p.z);
       v.set(direction * s.speed, 0, 0);
       s.pitch = 0;
       leave();
