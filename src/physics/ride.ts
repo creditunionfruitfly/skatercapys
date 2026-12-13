@@ -22,19 +22,40 @@ export function createRide(world: World, assisted = false) {
     bailTicks: 0, recoveryTick: 0, boardPosition: position.clone(), boardAngle: 0,
     reverted: false, transfer: false, acidDrop: false, flick: false,
     landed: false, landedSpeed: 0, missed: false, assisted,
-    speed: 0, pitch: 0, cooldown: 0, impact: 0, substeps: 1,
+    speed: 0, speedBonus: 0, pitch: 0, cooldown: 0, impact: 0, substeps: 1,
+    railDistance: 0, railComplete: '', launch, crash,
     surface: world.floor, splash: false, respawned: false, taxi: '' as '' | 'start' | 'complete',
   };
 
   const ramp = transitions(world, state);
   const bail = recovery(world, state, ramp.slide);
   const lines = skateLines(world, state);
-  let rescue = 0;
+  let rescue = 0, tick = 0;
+  function crash() {
+    if (state.mode === 'bail') return;
+    ramp.leave();
+    lines.reset();
+    bail.start();
+  }
+  function launch(x: number, y: number, z: number) {
+    if (state.mode === 'bail') return;
+    ramp.leave();
+    lines.reset();
+    state.mode = 'air';
+    state.grounded = false;
+    state.upright = true;
+    state.spin = state.pitch = state.charge = 0;
+    state.speed = Math.hypot(x,z);
+    if (state.speed > 0) state.yaw = Math.atan2(z,x);
+    velocity.set(x,y,z);
+  }
   function advance(frame: Frame, rng?: Rng) {
     const { held, pressed, released } = frame;
     state.wallie = state.reverted = state.transfer = state.acidDrop = state.flick = false;
     state.landed = state.missed = false;
     state.taxi = '';
+    state.railComplete = '';
+    world.movePlatforms(++tick, position, state.mode === 'grounded' || state.mode === 'manual');
     state.splash = state.respawned = false;
     if (rescue) {
       if (--rescue === 0) {
@@ -47,7 +68,7 @@ export function createRide(world: World, assisted = false) {
     }
     const { min, max } = world.area;
     const outside = position.x < min.x || position.x > max.x || position.z < min.z || position.z > max.z;
-    if (world.water?.containsPoint(position) || outside && world.water) {
+    if (world.hazards.some(box => box.containsPoint(position)) || outside && world.water) {
       // Keep the bail visible before rescue so the scoring reducer drops the combo.
       ramp.leave();
       lines.reset();
@@ -79,13 +100,13 @@ export function createRide(world: World, assisted = false) {
       state.flick = state.landed && state.landedSpeed >= rules.heavyLandingSpeed;
       return;
     }
-    const limit = rules.maxSpeed * (state.boosted ? 1.1 : 1);
+    const limit = (rules.maxSpeed + state.speedBonus) * (state.boosted ? 1.1 : 1);
     const manual = state.mode === 'manual';
     if (state.grounded) {
       state.cooldown = Math.max(0, state.cooldown - 1);
-      if (!manual && (held & action.push) && !state.cooldown && state.speed < rules.maxPush) {
+      if (!manual && (held & action.push) && !state.cooldown && state.speed < rules.maxPush + state.speedBonus) {
         state.cooldown = Math.round(rules.pushInterval / dt);
-        state.speed = Math.min(rules.maxPush, state.speed + (state.upright ? rules.pushStanding : rules.pushLow));
+        state.speed = Math.min(rules.maxPush + state.speedBonus, state.speed + (state.upright ? rules.pushStanding : rules.pushLow));
         if (++state.pushes >= rules.popUpMinPushes && state.speed >= rules.maxPush * rules.popUpFraction) state.upright = true;
       }
       if (pressed & action.spinLeft) state.backwards = !state.backwards;
