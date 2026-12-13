@@ -1,0 +1,6 @@
+source: art/stages/sugarloaf/course.py
+tool: Blender 5.3.1 glTF exporter and Cycles, Pillow and Basis Universal
+date: 2026-12-12
+license: original
+author_role: environment
+notes: Original geometry, painted details, collision, props and lighting. Embedded CC0 Poly Haven WebP albedo sources documented in art/stages/pantanal/textures/deck.ktx2.prov.yaml, art/stages/pantanal/textures/ply.ktx2.prov.yaml.

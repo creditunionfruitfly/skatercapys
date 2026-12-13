@@ -29,3 +29,9 @@ Each stop opens facing +X, with its own signature line ahead. The `spawn_*` mark
 | 4 | Two roofs across a brick alley | Low wires under moving kites | Tank drop and washing lines |
 | 5 | Headwater descent and mist jump | Linked catwalks | Return beneath the turbine pipes |
 | 6 | Hold the goal crossbar | Trophy halfpipe and replay spine | Bleachers and control box |
+| 7 | X-ray scanner | Baggage carousel and walkway | Escalator and apron |
+| 8 | Jackpot rim | Velvet rope link | Extended felt pad |
+| 9 | Moving cabin roof | Cable across the peaks | Glass observation terrace |
+| 10 | Piranha river | Three spring leaves | Log and treehouse |
+| 11 | Dome drop | Manual into marble | Four reflecting pool rails |
+| 12 | Cloud launch | Hot-spring geysers | Twin lava walls |
