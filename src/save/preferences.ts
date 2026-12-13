@@ -8,12 +8,13 @@ type Controls = Pick<Settings, 'classic' | 'keys' | 'pad' | 'assisted' | 'tapTic
 
 function read() {
   const settings = {
-    version: 1, volumes: { ...defaults }, muted: false, disabled: [] as number[],
+    version: 1, language: 'en', volumes: { ...defaults }, muted: false, disabled: [] as number[],
     captions: false, reduce: false, size: 100, quality: 'auto', bindings: undefined as Controls | undefined,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? '{}').settings;
     if (saved?.version !== 1) return settings;
+    if (saved.language === 'pt-BR') settings.language = saved.language;
     for (const bus of Object.keys(defaults) as Bus[]) {
       const value = saved.volumes?.[bus];
       if (Number.isFinite(value)) settings.volumes[bus] = Math.min(1, Math.max(0, value));

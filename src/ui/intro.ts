@@ -55,7 +55,7 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
     video.load();
     screen.remove();
     root.hidden = false;
-    root.querySelector<HTMLElement>(replay ? '#replay' : '#play')?.focus();
+    root.querySelector<HTMLElement>(replay ? '#replay' : '#career, #play')?.focus();
   }
 
   function sync() {

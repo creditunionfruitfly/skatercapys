@@ -1,6 +1,12 @@
 import { effects, sounds } from '../audio/effects.ts';
 import { foley } from '../audio/foley.ts';
-import { applySettings } from '../save/preferences.ts';
+import { loadProfile, saveProfile } from '../save/profile.ts';
+import { applyResult, type Mode, type Result } from '../modes/index.ts';
+import { settings } from '../input/layouts.ts';
+import { canPlay, decks, tourPanels, venues, type StageRow } from './tour.ts';
+import build from 'virtual:build-info';
+import { formatStamp } from '../core/build-info.ts';
+import { prefs, save, applySettings } from '../save/preferences.ts';
 import { optionsPanel } from './options.ts';
 import type { StageControls, StageHooks } from '../stages/session.ts';
 import stages from '../../data/stages.json' with { type: 'json' };
@@ -24,15 +30,27 @@ const icons = {
 const icon = (id: keyof typeof icons) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="${icons[id]}"/></svg>`;
 
-export function mountTitle(params: URLSearchParams, park: HTMLElement) {
+export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   applySettings();
   const portuguese = params.get('lang') === 'pt-BR';
   document.documentElement.lang = portuguese ? 'pt-BR' : 'en';
   const labels = portuguese ? pt : en;
-  const { menu:m, run:r } = labels;
+  const { menu:m, run:r, game:g } = labels;
+  let profile = await loadProfile();
+  const practice = ['flags','spawn','meter','debug'].some(key => params.has(key));
+  let pending = Promise.resolve(true);
+  function persist() {
+    const snapshot = profile;
+    if (!practice) pending = pending.then(()=>saveProfile(snapshot)).catch(()=>false);
+    return pending;
+  }
   const enabled = (id:string) => flags.flags.some(f => f.id === id && f.enabled) || params.get('flags')?.split(',').includes(id);
   const playable = enabled('free-skate') && enabled('stage-pantanal');
-  const stage = stages.stages.find(s => s.id === 'pantanal')!;
+  let stage = venues[0]!;
+  let mode: Mode = 'free', heats:number[] = [];
+  const names = {free:m.freeSkate, career:m.career, single:m.singleSession, school:m.skateSchool, competition:g.event};
+  const first = enabled('career') ? '#career' : '#play';
+  const enabledFlag = (id:string) => !!enabled(id);
   const music = createMusic(update);
   const fx = effects(music);
   const sticker = (id: string) => assetUrl('art/characters/'+id+'.svg');
@@ -42,10 +60,13 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
       <h1><img src="${sticker('wordmark')}" alt="${document.title}" /></h1>
       <nav>
         <img src="${sticker('board')}" alt="" />
-        ${playable ? `<button id="play">${icon('play')}<span>${m.play}<small>${m.freeSkate} · Pantanal</small></span></button>` : ''}
+        ${enabled('career') ? `<button id="career">${icon('credits')}<span>${m.career}</span></button>` : ''}
+        ${enabled('single-session') ? `<button id="single">${icon('play')}<span>${m.singleSession}</span></button>` : ''}
+        ${playable ? `<button id="play">${icon('play')}<span>${m.freeSkate}</span></button>` : ''}
+        ${enabled('skate-school') ? `<button id="school">${icon('controls')}<span>${m.skateSchool}</span></button>` : ''}
         <button id="controls">${icon('controls')}<span>${m.controls}</span></button>
         <button id="options">${icon('sound')}<span>${m.options}</span></button>
-        <button id="credits">${icon('credits')}<span>${m.credits}</span></button>
+        <button id="extras">${icon('credits')}<span>${m.extras}</span></button>
       </nav>
       <section id="player" aria-label="${m.soundtrack}">
         <div class="record" aria-hidden="true"></div>
@@ -125,6 +146,7 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
     container.append(b);
     return b;
   }
+  const tour = tourPanels(article,labels,item);
   function show(label:string, render:()=>void, back?:()=>void) {
     parent = back ?? (paused ? pauseMenu : undefined);
     panel.clear();
@@ -146,27 +168,168 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
   function options() {
     show(m.options,() => {
       item(m.soundOptions,() => show(m.soundOptions,panel.sound,options));
+      item(m.controls,() => show(m.controls,panel.controls,options));
       item(m.video,() => show(m.video,panel.video,options));
+      item(g.language+' · '+(portuguese ? g.portuguese : g.english),()=>{
+        prefs.language = portuguese ? 'en' : 'pt-BR';
+        save();
+        const url = new URL(location.href);
+        url.searchParams.set('lang',prefs.language);
+        location.replace(url);
+      });
+      tour.line(formatStamp(build),'hint');
       item(m.accessibility,() => show(m.accessibility,panel.accessibility,options));
     });
   }
   get('#controls').onclick = () => show(m.controls,panel.controls);
   get('#options').onclick = options;
-  get('#credits').onclick = () => show(m.credits,() => {
+  function credits(backTo:()=>void) {
+    show(m.credits,() => {
+    item(m.back,backTo);
     article.innerHTML = `<p>${m.creditLine}</p><p>${m.originalAudio}</p><h3>${m.musicBy}</h3>`;
     for (const t of tracks) {
       const line = document.createElement('div');
       line.textContent = t.title+' — '+t.artist;
       article.append(line);
     }
-  });
+    },backTo);
+  }
+  function extras() {
+    show(m.extras,()=>{
+      item(m.decks,()=>show(m.decks,()=>{
+        for (const [id,venue] of Object.entries(decks)) {
+          const locked = venue && !profile.stages[venue]?.gag;
+          const choice = item((profile.equipped === id ? '✓ ' : '')+(locked ? '???' : g[id==='default'?'standard':id as 'tray'|'briefcase']),()=>{
+            profile = {...profile,equipped:id};
+            void persist();
+            extras();
+          });
+          choice.disabled = !!locked;
+        }
+      },extras));
+      item(m.unlocks,()=>show(m.unlocks,()=>{
+        for (const s of venues.filter(s=>s.number<=profile.unlocked && enabled('stage-'+s.id))) {
+          const row = profile.stages[s.id]!;
+          tour.line(s.name+' · '+row.goals.length+'/7'+(row.medal?' ★ '+g[row.medal]:''),'ribbon');
+          tour.line(row.gag ? labels.secrets[s.number-1]! : '???');
+          if (row.gag && s.id==='rio-airport') tour.line(g.speed,'won');
+        }
+      },extras));
+      item(m.credits,()=>credits(extras));
+    });
+  }
+  get('#extras').onclick = extras;
+  function permitted(row:StageRow, selected:Mode) {
+    return canPlay(row,selected,profile,enabledFlag);
+  }
+  function begin(row:StageRow, selected:Mode, prior:number[] = []) {
+    if (!permitted(row,selected)) return;
+    if (controls || dispose) leave();
+    dialog.close();
+    stage = row;
+    mode = selected;
+    heats = prior;
+    void launch();
+  }
+  function openStage(row:StageRow, selected:Mode) {
+    if (selected !== 'career') return begin(row,selected);
+    show(row.name,()=>{
+      item(g.start+' · '+m.goals,()=>begin(row,'career'));
+      if (row.competition && enabled('competitions')) {
+        item(g.event,()=>begin(row,'competition'));
+        tour.line(g.eventHelp,'hint');
+        const medals = row.medalThresholds!;
+        tour.line(g.bronze+' '+medals.bronze+' · '+g.silver+' '+medals.silver+' · '+g.gold+' '+medals.gold);
+      }
+      tour.list(row,profile);
+    },()=>selectStage('career'));
+  }
+  function selectStage(selected:Mode) {
+    if (controls) quit();
+    show(names[selected]+' / '+g.select,()=>{
+      if (selected === 'career' && !enabled('stage-sao-paulo')) tour.line(g.preview,'hint');
+      if (practice) tour.line(g.diagnostic,'hint');
+      tour.select(selected,profile,settings(params,prefs.bindings).assisted,enabledFlag,row=>openStage(row,selected));
+    });
+  }
+  let finished = false;
+  function finish(result:Result, exit=false) {
+    if (finished) return;
+    finished = paused = true;
+    fx.silence();
+    notice.replaceChildren();
+    title.append(player);
+    const previous = profile;
+    const token = generation;
+    profile = applyResult(previous,result);
+    const saved = persist();
+    const finalHeat = result.heats.length === 3;
+    const creditsEarned = stage.id==='onsen' && ((result.medal && !previous.stages.onsen?.medal) || result.gag);
+    if (exit && !creditsEarned) {
+      void saved.then(ok=>{
+        if (generation !== token) return;
+        if (ok) quit();
+        else show(g.saveError,()=>item(m.returnTitle,quit),quit);
+      });
+      return;
+    }
+    void fx.fire(result.medal?'ui_medal':profile.unlocked>previous.unlocked?'ui_unlock':'ui_horn');
+    function results() {
+      show(stage.name+' / '+(result.school ? m.skateSchool : g.final),()=>{
+        const actions = document.createElement('div');
+        actions.className = 'result-actions';
+        article.append(actions);
+        if (mode==='competition' && !finalHeat) {
+          item(g.again,()=>begin(stage,mode,result.heats),actions);
+        }
+        item(mode==='competition'?g.retryEvent:m.retry,()=>begin(stage,mode),actions);
+        const next = venues[stage.number];
+        const selected = mode==='competition'?'career':mode;
+        if (selected!=='school') {
+          if (next && selected==='career' && permitted(next,selected) && (mode!=='competition' || finalHeat)) {
+            item(m.nextStage,()=>{quit();openStage(next,selected);},actions);
+          }
+          item(g.select,()=>selectStage(selected),actions);
+        }
+        item(m.quit,quit,actions);
+        if (practice) tour.line(g.diagnostic,'hint');
+        void saved.then(ok=>{
+          if (!ok && generation===token && actions.isConnected) tour.line(g.saveError,'won');
+        });
+        tour.summary(stage,previous,profile,result);
+      },quit);
+    }
+    if (creditsEarned) credits(results);
+    else results();
+  }
+  function leavePrompt() {
+    if (mode==='free' || mode==='school') return quit();
+    const competition = mode==='competition';
+    show(competition ? g.leaveEvent : g.ask,()=>{
+      if (!competition) item(g.save,()=>finish(controls!.finish(),true));
+      item(g.discard,quit);
+      item(g.cancel,()=>controls?.resume());
+    },pauseMenu);
+  }
   function pauseMenu() {
     show(m.pause,() => {
       const stats = document.createElement('small');
       stats.textContent = stage.name+' · '+r.best+' '+best;
       article.append(stats);
       item(m.continue,() => controls?.resume());
-      item(m.restart,() => { best = 0; found = new Set(); controls?.restart(); });
+      item(mode==='free' ? m.restart : mode==='competition' ? g.retryEvent : m.retry,() => {
+        if (mode==='competition') return begin(stage,mode);
+        best = 0; found = new Set(); controls?.restart();
+      });
+      if (mode==='career') item(m.goals,()=>show(m.goals,()=>{
+        const run = controls!.progress;
+        tour.line([...stage.letters].map((letter,i)=>run.letters[i]?letter:'_').join('  '),'ribbon');
+        if (stage.id==='pantanal') tour.line(labels.stageTasks[0]+'  '+run.crates+'/3');
+        tour.list(stage,profile,[...run.goals]);
+      }));
+      if (mode!=='free' && mode!=='school') {
+        item(mode==='competition'?g.continueEvent:m.endRun,()=>finish(controls!.finish()));
+      }
       item(m.gapList+'  '+found.size+'/'+stage.gaps!.length,() => show(m.gapList,() => {
         for (const g of stage.gaps!) {
           const line = document.createElement('p');
@@ -174,6 +337,7 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
           article.append(line);
         }
       }));
+      if (mode==='free') {
       const cameraButton = item(m.freeCamera+(camera ? ' ✓' : ''),() => {
         camera = !camera;
         controls?.freeCamera(camera);
@@ -181,11 +345,12 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
       });
       cameraButton.ariaPressed = String(camera);
       cameraButton.title = m.cameraHelp;
+      }
       item(m.soundOptions,() => show(m.soundOptions,panel.sound));
       item(m.controls,() => { dialog.close(); controls?.showControls(); });
       item(m.video,() => show(m.video,panel.video));
       item(m.accessibility,() => show(m.accessibility,panel.accessibility));
-      item(m.returnTitle,quit);
+      item(m.returnTitle,leavePrompt);
     },() => controls?.resume());
   }
   function pause(value:boolean) {
@@ -200,13 +365,16 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
       dialog.close();
     }
   }
-  function route(stage:boolean) {
+  function route(playing:boolean) {
     const url = new URL(location.href);
-    if (stage) url.searchParams.set('stage','pantanal');
-    else url.searchParams.delete('stage');
+    url.searchParams.delete('mode');
+    if (playing) {
+      url.searchParams.set('stage',stage.id);
+      if (mode!=='free') url.searchParams.set('mode',mode);
+    } else url.searchParams.delete('stage');
     if (location.href !== url.href) history.pushState(null,'',url);
   }
-  function quit() {
+  function leave() {
     ++generation;
     fx.silence();
     dispose?.();
@@ -218,39 +386,60 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
     park.remove();
     loading.hidden = true;
     notice.replaceChildren();
-    route(false);
     root.hidden = false;
     document.body.dataset.ready = 'true';
-    get('#play').focus();
+    get(first).focus();
+  }
+  function quit() {
+    leave();
+    route(false);
   }
   async function launch() {
     const token = ++generation;
+    finished = false;
     root.hidden = true;
     route(true);
     loading.hidden = false;
-    loading.innerHTML = '<small>'+m.stageLabel+' / '+m.freeSkate+'</small><strong>'+stage.name+'</strong><progress></progress>'+m.loading;
+    const badge = mode==='competition' ? g.heat+' '+(heats.length+1)+'/3' : g.stage+' '+String(stage.number).padStart(2,'0');
+    loading.innerHTML = '<small>'+badge+' / '+names[mode]+'</small><strong>'+stage.name+'</strong><progress></progress>'+g.loading;
     document.body.dataset.ready = 'loading';
     park.hidden = false;
     document.body.append(park);
     const canvas = get<HTMLCanvasElement>('#view');
     canvas.ariaLabel = stage.name;
     get('#build-stamp').hidden = get('#hud').hidden = true;
-    const tick = foley(fx);
+    const tick = foley(fx,stage.id);
+    let clock=0, pickups=0, goals=0, lesson=0;
     fx.prime();
     const hooks: StageHooks = {
       onReady(value) { if (generation === token) controls = value; },
+      play:{mode,heats,deck:profile.equipped,speed:mode==='career' && !!profile.stages['rio-airport']?.gag},
+      onResult:finish,
       onPause:pause,
       onTick(state,run,frame,surface,events) {
         found = run.discovered;
         best = run.score.best;
         tick(state,run,frame,surface,events);
+        const progress = controls?.progress;
+        if (!progress) return;
+        if (events.tick===1) clock=pickups=goals=lesson=0;
+        if (progress.seconds && progress.seconds<=10 && clock!==progress.seconds) void fx.fire('ui_tick');
+        if (pickups<progress.pickups.size) void fx.fire('ui_letter',1,2**(pickups/12));
+        if (goals<progress.goals.size || lesson<progress.lesson) void fx.fire('ui_goal');
+        clock=progress.seconds;
+        pickups=progress.pickups.size;
+        goals=progress.goals.size;
+        lesson=progress.lesson;
       },
     };
     try {
       if (!canvas.getContext('webgl2')) throw new Error('WebGL 2 unavailable');
-      const { mountPantanal } = await import('../stages/pantanal.ts');
+      const { mountStage } = await import('../stages/testpark.ts');
+      const wildlife = stage.id==='pantanal' ? (await import('../stages/wildlife.ts')).wildlife : undefined;
       if (generation !== token) return;
-      const cleanup = await mountPantanal(canvas, new URLSearchParams(location.search),hooks);
+      const launchParams = new URLSearchParams(location.search);
+      if (portuguese) launchParams.set('lang','pt-BR');
+      const cleanup = await mountStage(stage.id,canvas,launchParams,hooks,wildlife);
       if (generation !== token) return cleanup();
       dispose = cleanup;
       if (music.playing) nowPlaying();
@@ -264,10 +453,20 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
       item(m.returnTitle,quit,loading);
     }
   }
-  if (playable) get('#play').onclick = launch;
+  if (playable) get('#play').onclick = () => selectStage('free');
+  if (enabled('career')) get('#career').onclick = () => selectStage('career');
+  if (enabled('single-session')) get('#single').onclick = () => selectStage('single');
+  if (enabled('skate-school')) get('#school').onclick = () => begin(stages.stages[0]!,'school');
+  function direct() {
+    const query = new URLSearchParams(location.search);
+    const row = stages.stages.find(s=>s.id===query.get('stage'));
+    const selected = query.get('mode') ?? 'free';
+    if (!row || !Object.hasOwn(names,selected) || !permitted(row,selected as Mode)) return false;
+    begin(row,selected as Mode);
+    return true;
+  }
   window.addEventListener('popstate',() => {
-    if (new URLSearchParams(location.search).get('stage') === 'pantanal' && playable) void launch();
-    else if (root.hidden && !document.getElementById('intro')) quit();
+    if (!document.getElementById('intro') && !direct() && root.hidden) leave();
   });
   root.addEventListener('focusin', () => { if (music.context) void fx.fire('ui_move',.4); });
   document.addEventListener('click',e => {
@@ -280,7 +479,7 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
     replay.id = 'replay';
     replay.innerHTML = `${icon('play')}<span>${m.replayIntro}</span>`;
   }
-  if (params.get('stage') === 'pantanal' && playable) void launch();
+  if (direct()) return menuInput(dialog,() => music.interact(),panel,back);
   else if (audition) {
     show('Sound check',() => {
       for (const sound of sounds) sound.files.forEach((file,i) => item(file.split('/').pop()!,() => {
@@ -289,7 +488,7 @@ export function mountTitle(params: URLSearchParams, park: HTMLElement) {
       }));
     });
   } else {
-    if (playable) get('#play').focus();
+    if (playable) get(first).focus();
     showIntro(root,music,m.skip);
   }
   menuInput(dialog,() => music.interact(),panel,back);
