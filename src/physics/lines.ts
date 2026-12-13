@@ -45,6 +45,12 @@ export function skateLines(world: World, s: RideState) {
     return Math.hypot(ahead, side, nearest.y - point.y);
   }
 
+  function blockedExit(point: Vector3, direction: number) {
+    ray.origin.copy(point).y += .3;
+    ray.direction.copy(tangent).multiplyScalar(direction);
+    return !!world.bvh.raycastFirst(ray, DoubleSide, 0, rules.railSnapRadius);
+  }
+
   function snap(held: number) {
     let selected: typeof rails[number] | undefined;
     let range = rules.railSnapRadius;
@@ -94,8 +100,14 @@ export function skateLines(world: World, s: RideState) {
     const carve = upTap || (s.mode === 'vert' && v.y < 0 && !arrows);
     if (carve && selected.name.startsWith('coping_') && Math.abs(dot) < Math.SQRT1_2) {
       const steer = Number(!!(arrows & action.right)) - Number(!!(arrows & action.left));
-      dot = steer ? steer * (tangent.z * x - tangent.x * z)
-        : p.distanceToSquared(selected.line.end) >= p.distanceToSquared(selected.line.start) ? 1 : -1;
+      if (steer) dot = steer * (tangent.z * x - tangent.x * z);
+      else {
+        // Prefer the longer ride unless it sends Spike straight into a post.
+        const { start, end } = selected.line;
+        const longer = p.distanceToSquared(end) >= p.distanceToSquared(start) ? 1 : -1;
+        const blocked = blockedExit(end, 1), reverseBlocked = blockedExit(start, -1);
+        dot = blocked === reverseBlocked ? longer : blocked ? -1 : 1;
+      }
     }
     s.approach = MathUtils.radToDeg(Math.acos(Math.min(1, Math.abs(dot))));
     end.copy(dot < 0 ? selected.line.start : selected.line.end);

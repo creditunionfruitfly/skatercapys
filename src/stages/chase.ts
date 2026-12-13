@@ -57,7 +57,8 @@ export function chaseCamera(world: World, state: RideState, view = chaseViews[0]
     const k = rules.chaseSpring / (1 - lead * (1 - scale));
     velocity.addScaledVector(offset.subVectors(desired, eye), k * k * dt).multiplyScalar(1 / (1 + 2 * k * dt));
     eye.addScaledVector(velocity, dt);
-    ray.origin.copy(p).y += scale < 1 ? 0.07 : 0.65;
+    // A high deck can hide the board as it drops away from a coping grind.
+    ray.origin.copy(p).y += scale < 1 || state.mode === 'air' ? 0.07 : 0.65;
     ray.direction.subVectors(eye, ray.origin).normalize();
     const hit = world.bvh.raycastFirst(ray, DoubleSide, 0, eye.distanceTo(ray.origin));
     if (hit) {

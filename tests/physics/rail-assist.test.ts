@@ -97,12 +97,14 @@ it.each([false, true])('keeps the landing manual beside a rail (nose = %s)', nos
 
 it.each([
   { keys: ['ArrowUp'], mode: 'grind', trick: 'nosegrind' },
+  { keys: ['ArrowUp', 'ArrowLeft'], mode: 'grind', trick: 'crooked', side: -1 },
+  { keys: ['ArrowUp', 'ArrowRight'], mode: 'grind', trick: 'crooked', side: 1 },
   { keys: ['KeyW'], mode: 'lip', trick: 'rock-to-fakie' },
   { keys: ['ArrowUp', 'KeyW'], mode: 'lip', trick: 'nose-stall' },
   { keys: ['ArrowUp'], mode: 'lip', trick: 'nose-stall', stagger: true },
   { keys: ['KeyW'], mode: 'grind', trick: '50-50', descending: true },
   { keys: ['ArrowUp', 'KeyW'], mode: 'lip', trick: 'nose-stall', descending: true },
-])('chooses $trick at the coping (descending = $descending)', ({ keys, mode, trick, descending, stagger }) => {
+])('chooses $trick at the coping (descending = $descending)', ({ keys, mode, trick, descending, stagger, side }) => {
   const { s, frame, input, run } = skate();
   const spawn = world.scene.getObjectByName('spawn_halfpipe')!;
   s.position.copy(spawn.position);
@@ -125,5 +127,6 @@ it.each([
   for (const key of keys) input.key(key, false);
   for (let i = 0; i < 4 && !s.rail; i++) frame();
   expect(s).toMatchObject({ mode, rail: 'coping_half_right' });
+  if (side) expect(Math.sign(s.velocity.z)).toBe(side);
   expect(run.score.combo.map(entry => entry.id)).toEqual([trick]);
 });
