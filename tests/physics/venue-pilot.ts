@@ -78,6 +78,7 @@ export function skate(world: World, id: string, targets: Target[], options: Opti
 
 // Short routes to each golden fruit, usable before and after the airport bonus.
 export const golden: Record<string,Target[]> = {
+  pantanal: [[-32,-25,'collect']],
   'sao-paulo': [[-30,-19.5],[36,-19.5],[36,-22,'collect']],
   'copacabana': [[-38,25,'collect']],
   'morro': [[-35,21],[25,21],[35,25,'collect']],
