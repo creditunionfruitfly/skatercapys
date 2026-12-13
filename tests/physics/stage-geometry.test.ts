@@ -85,4 +85,12 @@ it.each([0,Math.PI])('follows a complete carousel from the middle of a segment h
   expect(s.railComplete).toBe('rail_carousel');
   expect(s.position.length()).toBeLessThan(.4);
   expect(s.railDistance).toBeGreaterThanOrEqual(14);
+  step({held:0,pressed:0,released:0});
+  expect(s.railComplete).toBe('');
+});
+
+it('rejects collapsed closed-loop rails before the first physics step', () => {
+  const { add, world } = fixture();
+  add('rail_invalid',0,0,0,{points:[1,1,1,1,1,1]});
+  expect(()=>createRide(world())).toThrow('Degenerate rail segment rail_invalid');
 });

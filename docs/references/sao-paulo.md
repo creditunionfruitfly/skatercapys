@@ -1,0 +1,33 @@
+# Stage 2 — São Paulo High School
+
+Environment Artist, 2026-12-12. Pre-blockout brief for Cidade Universitária São Paulo. References stay linked only.
+
+## Sources to study
+
+- [Wikipedia](https://en.wikipedia.org/wiki/São_Paulo) for context and the site’s broad profile.
+- [Wikimedia Commons](https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=Cidade%20Universit%C3%A1ria%20S%C3%A3o%20Paulo) for material and color studies. No Commons photographs shipped.
+- [Maps](https://www.google.com/maps/search/?api=1&query=Cidade%20Universit%C3%A1ria%20S%C3%A3o%20Paulo), [Earth](https://earth.google.com/web/search/Cidade%20Universit%C3%A1ria%20S%C3%A3o%20Paulo) and [street-level study](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-23.561,-46.727) are viewing links for scale and approach only. Interactive views were unavailable in the build environment. No tracing, reconstruction or generator inputs.
+
+## Keep
+
+Summer campuses give the school a deep concrete arcade, strips of glazing and a yellow bus loop. A tiled courtyard looks between two rooftop courts.
+
+## Change for skating
+
+Split the gym slab into two roofs with a launch pad and wrap the court with an alley of lunch tables. Keep a through route under the hall monitor’s patrol. The Gym Roof Transfer approach faces down the start lane. Follow the CAPY route between the central approach, the technical return and the perimeter.
+
+## Leave out
+
+No school crest or real student names. Keep real people, brands and logos out of the course.
+
+## Textures
+
+| Surface | Source | License | Sidecar under art/stages |
+| --- | --- | --- | --- |
+| Main deck | Poly Haven | CC0-1.0 | sao-paulo/textures/concrete.ktx2.prov.yaml |
+| Transitions | Poly Haven | CC0-1.0 | pantanal/textures/ply.ktx2.prov.yaml |
+| Baked light | Blender Cycles | original | sao-paulo/textures/sun.webp.prov.yaml |
+
+## Signage and checks
+
+Pictograms and numbers only. Portuguese gap labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.

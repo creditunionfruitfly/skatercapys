@@ -63,6 +63,14 @@
         "name": "Gym Roof Transfer",
         "points": 500
       },
+      "gaps": [
+        {"id":"gym-roof-transfer","name":"Gym Roof Transfer","ptBR":"Transfer na cobertura do ginásio","points":500},
+        {"id":"bus-loop","name":"Bus Loop","ptBR":"Volta de ônibus","points":250},
+        {"id":"lunch-break","name":"Lunch Break","ptBR":"Intervalo","points":400},
+        {"id":"bird-watch","name":"Bird Watch","ptBR":"De olho na ave","points":200},
+        {"id":"school-bell","name":"School Bell","ptBR":"Sinal da escola","points":300},
+        {"id":"last-period","name":"Last Period","ptBR":"Última aula","points":350}
+      ],
       "stageTask": "Cross the courtyard without a hit from the hall-monitor toucan.",
       "gag": "Mystery Meat Canteen"
     },
@@ -83,13 +91,21 @@
         "name": "Lifeguard Tower Spine",
         "points": 500
       },
+      "gaps": [
+        {"id":"lifeguard-tower-spine","name":"Lifeguard Tower Spine","ptBR":"Espinha do posto de salvamento","points":500},
+        {"id":"tide-turn","name":"Tide Turn","ptBR":"Virada da maré","points":250},
+        {"id":"kiosk-line","name":"Kiosk Line","ptBR":"Linha dos quiosques","points":400},
+        {"id":"parasol-hop","name":"Parasol Hop","ptBR":"Pulo da sombrinha","points":200},
+        {"id":"beach-break","name":"Beach Break","ptBR":"Pausa na praia","points":300},
+        {"id":"wave-rider","name":"Wave Rider","ptBR":"Na onda","points":350}
+      ],
       "stageTask": "Umbrella Sweep — knock over five unattended umbrellas to open the lifeguard-tower spine.",
       "gag": "The Bossa Busker"
     },
     {
       "id": "morro",
       "number": 4,
-      "name": "Morro Rooftops",
+      "name": "Telhados do Morro",
       "tier": 1,
       "letters": "CAPY",
       "competition": false,
@@ -103,6 +119,14 @@
         "name": "Brick Alley Transfer",
         "points": 500
       },
+      "gaps": [
+        {"id":"brick-alley-transfer","name":"Brick Alley Transfer","ptBR":"Transfer sobre o beco","points":500},
+        {"id":"clothesline","name":"Clothesline","ptBR":"Varal","points":250},
+        {"id":"kite-run","name":"Kite Run","ptBR":"Pista das pipas","points":400},
+        {"id":"water-tank","name":"Water Tank","ptBR":"Caixa d’água","points":200},
+        {"id":"laundry-day","name":"Laundry Day","ptBR":"Dia de lavar roupa","points":300},
+        {"id":"hill-view","name":"Hill View","ptBR":"Vista do morro","points":350}
+      ],
       "stageTask": "Kite-String Chaos — grind the wires while dodging the kites.",
       "gag": "Rooftop Hot Tub Party"
     },
@@ -123,6 +147,14 @@
         "name": "Mist-Wall Vert",
         "points": 500
       },
+      "gaps": [
+        {"id":"mist-wall-vert","name":"Mist-Wall Vert","ptBR":"Vertical na névoa","points":500},
+        {"id":"turbine-turn","name":"Turbine Turn","ptBR":"Curva da turbina","points":250},
+        {"id":"cross-current","name":"Cross Current","ptBR":"Corrente cruzada","points":400},
+        {"id":"floodgate","name":"Floodgate","ptBR":"Comporta","points":200},
+        {"id":"river-bend","name":"River Bend","ptBR":"Curva do rio","points":300},
+        {"id":"drainage-run","name":"Drainage Run","ptBR":"Canal de fuga","points":350}
+      ],
       "stageTask": "Link both catwalk rails over the spillway.",
       "gag": "Piracema"
     },
@@ -148,6 +180,14 @@
         "name": "Goalie Lip-Stall",
         "points": 500
       },
+      "gaps": [
+        {"id":"goalie-lip-stall","name":"Goalie Lip-Stall","ptBR":"Parada na trave","points":500},
+        {"id":"bench-warmers","name":"Bench Warmers","ptBR":"Banco de reservas","points":250},
+        {"id":"extra-time","name":"Extra Time","ptBR":"Prorrogação","points":400},
+        {"id":"kick-off","name":"Kick Off","ptBR":"Início de jogo","points":200},
+        {"id":"touchline","name":"Touchline","ptBR":"Linha lateral","points":300},
+        {"id":"final-whistle","name":"Final Whistle","ptBR":"Apito final","points":350}
+      ],
       "stageTask": "Transfer across the jumbotron spine.",
       "gag": "Smash the control box to replay the worst bail in slow motion to polite applause."
     },
@@ -168,6 +208,14 @@
         "name": "Customs Check",
         "points": 1000
       },
+      "gaps": [
+        {"id":"customs-check","name":"Customs Check","ptBR":"Inspeção da alfândega","points":1000},
+        {"id":"cabin-crew","name":"Cabin Crew","ptBR":"Tripulação","points":500},
+        {"id":"gate-change","name":"Gate Change","ptBR":"Troca de portão","points":800},
+        {"id":"air-pocket","name":"Air Pocket","ptBR":"Vácuo","points":400},
+        {"id":"jet-stream","name":"Jet Stream","ptBR":"Corrente de jato","points":600},
+        {"id":"final-call","name":"Final Call","ptBR":"Última chamada","points":700}
+      ],
       "stageTask": "Grind a full lap of the luggage carousel.",
       "gag": "Emotional Support Carry-On"
     },
@@ -188,6 +236,14 @@
         "name": "High-Roller Jackpot",
         "points": 1000
       },
+      "gaps": [
+        {"id":"high-roller-jackpot","name":"High-Roller Jackpot","ptBR":"Prêmio máximo","points":1000},
+        {"id":"velvet-drop","name":"Velvet Drop","ptBR":"Salto de veludo","points":500},
+        {"id":"night-swim","name":"Night Swim","ptBR":"Mergulho noturno","points":800},
+        {"id":"gold-leaf","name":"Gold Leaf","ptBR":"Folha de ouro","points":400},
+        {"id":"last-dance","name":"Last Dance","ptBR":"Última dança","points":600},
+        {"id":"after-hours","name":"After Hours","ptBR":"Madrugada","points":700}
+      ],
       "stageTask": "Ride both velvet ropes in a single combo.",
       "gag": "Unfazed Pit Boss"
     },
@@ -208,6 +264,14 @@
         "name": "Gondola Roof Transfer",
         "points": 1000
       },
+      "gaps": [
+        {"id":"gondola-roof-transfer","name":"Gondola Roof Transfer","ptBR":"Transfer na cabine","points":1000},
+        {"id":"granite-cut","name":"Granite Cut","ptBR":"Corte na pedra","points":500},
+        {"id":"bay-crossing","name":"Bay Crossing","ptBR":"Travessia da baía","points":800},
+        {"id":"sky-walk","name":"Sky Walk","ptBR":"Passarela no céu","points":400},
+        {"id":"cloud-bank","name":"Cloud Bank","ptBR":"Banco de nuvens","points":600},
+        {"id":"lookout","name":"Lookout","ptBR":"Mirante","points":700}
+      ],
       "stageTask": "Grind a cable from peak to peak.",
       "gag": "Look through the binoculars to find a giant capybara statue in a T-pose."
     },
@@ -228,6 +292,14 @@
         "name": "Piranha Pit",
         "points": 1000
       },
+      "gaps": [
+        {"id":"piranha-pit","name":"Piranha Pit","ptBR":"Poço das piranhas","points":1000},
+        {"id":"field-notes","name":"Field Notes","ptBR":"Diário de campo","points":500},
+        {"id":"vine-swing","name":"Vine Swing","ptBR":"Balanço de cipó","points":800},
+        {"id":"tree-line","name":"Tree Line","ptBR":"Linha das árvores","points":400},
+        {"id":"amber-glow","name":"Amber Glow","ptBR":"Brilho de âmbar","points":600},
+        {"id":"river-mist","name":"River Mist","ptBR":"Névoa do rio","points":700}
+      ],
       "stageTask": "Bounce across three lily pads without touching the river.",
       "gag": "The Megafauna Cousin"
     },
@@ -248,6 +320,14 @@
         "name": "Saucer Drop-In",
         "points": 1000
       },
+      "gaps": [
+        {"id":"saucer-drop-in","name":"Saucer Drop-In","ptBR":"Descida no disco","points":1000},
+        {"id":"white-arc","name":"White Arc","ptBR":"Arco branco","points":500},
+        {"id":"reflection","name":"Reflection","ptBR":"Reflexo","points":800},
+        {"id":"plaza-shift","name":"Plaza Shift","ptBR":"Volta na praça","points":400},
+        {"id":"twin-towers","name":"Twin Towers","ptBR":"Torres gêmeas","points":600},
+        {"id":"rubber-stamp","name":"Rubber Stamp","ptBR":"Carimbo","points":700}
+      ],
       "stageTask": "Link a plaza manual to a marble ledge grind.",
       "gag": "Bureaucratic Stamp Rally"
     },
@@ -273,6 +353,14 @@
         "name": "Cloud 900",
         "points": 1000
       },
+      "gaps": [
+        {"id":"cloud-900","name":"Cloud 900","ptBR":"Nuvem 900","points":1000},
+        {"id":"hot-stones","name":"Hot Stones","ptBR":"Pedras quentes","points":500},
+        {"id":"steam-bath","name":"Steam Bath","ptBR":"Banho de vapor","points":800},
+        {"id":"citrus-peel","name":"Citrus Peel","ptBR":"Casca de yuzu","points":400},
+        {"id":"sage-path","name":"Sage Path","ptBR":"Caminho do sábio","points":600},
+        {"id":"cloud-nine","name":"Cloud Nine","ptBR":"Nas nuvens","points":700}
+      ],
       "stageTask": "Ride three steam geysers in one run.",
       "gag": "Peak Chill"
     }

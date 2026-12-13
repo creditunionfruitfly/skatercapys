@@ -41,6 +41,13 @@ export function foley(fx: Effects, venue = 'pantanal'): NonNullable<StageHooks['
       void fire('voice_whistle');
     }
     if (!grind || events.taxi === 'complete') taxi = false;
+    if (venue==='capivarao') loop('stands','extra_crowd',.32);
+    if (events.clap) void fire('extra_applause',.75);
+    if (events.nibble) {
+      void fire('flip_catch',.85,1.8);
+      void fire('voice_grumble',.8,1.4);
+    }
+    if (events.gag) void fire('ui_unlock');
     loop('environment',ambience,.72);
     loop('contact',taxi ? 'pantanal_taxi' : grind ? 'grind_slide_'+rail :
       s.mode === 'manual' ? 'balance_manual' : s.mode === 'wallride' ? 'balance_wallride' :

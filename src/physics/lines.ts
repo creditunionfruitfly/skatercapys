@@ -16,12 +16,17 @@ export function skateLines(world: World, s: RideState) {
   world.scene.traverse(node => {
     if (!/^(rail|ledge|coping)_/.test(node.name)) return;
     const points = node.userData.points;
+    if (!Array.isArray(points) || points.length < 6 || points.length % 3 || !points.every(Number.isFinite)) {
+      throw new Error('Invalid rail points '+node.name);
+    }
     const first = rails.length;
     let length = 0;
     for (let i = 3; i < points.length; i += 3) {
       const { material, boardingLength, ferrySpeed } = node.userData;
       const line = new Line3(new Vector3().fromArray(points, i - 3), new Vector3().fromArray(points, i));
-      length += line.distance();
+      const span = line.distance();
+      if (span <= .001) throw new Error('Degenerate rail segment '+node.name);
+      length += span;
       rails.push({ name: node.name, material, boardingLength, ferrySpeed, line, length,
         next:i+3 < points.length ? rails.length+1 : -1, previous:i > 3 ? rails.length-1 : -1 });
     }
@@ -131,6 +136,7 @@ export function skateLines(world: World, s: RideState) {
     segment = selected;
     forward = dot >= 0;
     s.railDistance = 0;
+    s.railLength = selected.length;
     s.surface = selected.material;
     ferry = !!selected.ferrySpeed;
     if (selected.ferrySpeed) { s.speed = selected.ferrySpeed; s.taxi = 'start'; }
@@ -217,8 +223,9 @@ export function skateLines(world: World, s: RideState) {
         // of each tick. A loop counts only after riding its entire circumference.
         while (segment) {
           const remaining = end.distanceTo(p);
+          const prior = s.railDistance;
           s.railDistance += Math.min(distance,remaining);
-          if (s.railDistance >= segment.length - 1e-6) s.railComplete = segment.name;
+          if (prior < segment.length-1e-6 && s.railDistance >= segment.length-1e-6) s.railComplete = segment.name;
           if (distance < remaining && s.speed) {
             if (distance === s.speed * dt) p.addScaledVector(v, dt);
             else p.addScaledVector(tangent,distance);

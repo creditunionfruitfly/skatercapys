@@ -189,7 +189,9 @@ export function collisionWorld(scene: Object3D) {
     if (node.name.startsWith('moving_gondola')) {
       platforms.push({ node, center, home: center.clone(), half: size.multiplyScalar(.5) });
     }
-    if (node.name.startsWith('gate_')) gates.push({ node, bounds: new Box3().setFromCenterAndSize(center, size), closed: true });
+    if (node.name.startsWith('gate_')) gates.push({
+      node, bounds: new Box3().setFromCenterAndSize(center, size).expandByScalar(rig.capsules.Biped.radius), closed:true,
+    });
   });
   const deltaMotion = new Vector3();
   function movePlatforms(tick: number, p: Vector3, riding: boolean) {

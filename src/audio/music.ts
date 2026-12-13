@@ -21,7 +21,7 @@ export function createMusic(onChange: () => void) {
   let track = tracks.find(t => enabled(t.id)) ?? tracks[0]!;
   const played = new Set([track.id]);
   const history: number[] = [];
-  let advance = false;
+  let advance = false, ducked = false;
   const broken = new Set<number>();
 
   function bus(id: Bus) {
@@ -36,7 +36,7 @@ export function createMusic(onChange: () => void) {
     return node;
   }
   function mix() {
-    if (context) bus('music').gain.value = prefs.muted ? 0 : prefs.volumes.music * track.gain;
+    if (context) bus('music').gain.value = prefs.muted || ducked ? 0 : prefs.volumes.music * track.gain;
     onChange();
   }
   function activate() {
@@ -161,6 +161,11 @@ export function createMusic(onChange: () => void) {
 
   return {
     audio, play, pause, interact, next, previous, select, enabled, setEnabled, bus,
+    duck(value:boolean) {
+      if (value === ducked) return;
+      ducked = value;
+      if (context) bus('music').gain.setTargetAtTime(value || prefs.muted ? 0 : prefs.volumes.music*track.gain,context.currentTime,.08);
+    },
     get context() { return context; },
     get track() { return track; },
     get playing() { return !audio.paused; },

@@ -147,15 +147,14 @@ it('advances School in order through a landed flip, grind, manual, vert and bank
   expect(applyResult(newProfile(),game.result!).school).toBe(true);
 });
 
-it('clears all seven goals from the normal Pantanal start in a single unassisted run', () => {
-  const game = createMode('career','pantanal',world.scene);
-  const { state, run, step } = createSession(world,'pantanal',settings(new URLSearchParams()),'pantanal');
+it.each(['career','free','single'] as const)('replays the seven-goal line from the normal Pantanal start in %s', mode => {
+  const play = {mode,heats:[],deck:'default',speed:false};
+  const { progress:game, run, step } = createSession(world,'pantanal',settings(new URLSearchParams()),'pantanal',true,0,play);
   // [60 Hz ticks, Smart held mask]. Four charged 540s with alternating W directions.
   let previous = 0, ticks = 0;
   function skate(trace: [number,number][]) {
     for (const [count,held] of trace) for (let i=0; i<count; i++) {
       step({held, pressed:held & ~previous, released:previous & ~held});
-      game.step(state,run);
       previous = held;
       ticks++;
     }
@@ -170,11 +169,18 @@ it('clears all seven goals from the normal Pantanal start in a single unassisted
     [4,1],[24,17],[118,1]]);
   // Carve into the halfpipe for A, brake and let the timer expire.
   skate([[38,5],[57,1],[39,5],[259,1],[300,2]]);
-  expect(game.pickups.size).toBe(5);
-  expect(game.crates).toBe(3);
+  expect(game.pickups.size).toBe(mode === 'career' ? 5 : 0);
+  expect(game.crates).toBe(mode === 'career' ? 3 : 0);
   skate([[7200-ticks,0]]);
+  expect(run.score.points).toBe(87844);
+  expect(game.done).toBe(mode !== 'free');
+  if (mode === 'free') return;
   expect(game.result).toMatchObject({
-    assisted:false, points:87844, best:35250, goals:['high','pro','sick','yuzu','task','signature','letters'],
-    gaps:['yuzu-express','dock-skip','the-marshmallow-hop'],
+    assisted:false, points:87844, best:35250,
+    goals:mode === 'career' ? ['high','pro','sick','yuzu','task','signature','letters'] : [],
+    gaps:mode === 'career' ? ['yuzu-express','dock-skip','the-marshmallow-hop'] : [],
   });
+  const profile = applyResult(newProfile(),game.result!);
+  expect(profile.unlocked).toBe(mode === 'career' ? 2 : 1);
+  expect(profile.stages.pantanal![mode]).toBe(87844);
 });
