@@ -40,7 +40,7 @@ it('completes a fresh Career with only stage-start input, saves between venues a
     expect(scored.points,id).toBeGreaterThanOrEqual(row.scoreThresholds!.sick);
     profile=applyResult(profile,scored);
     expect(profile.unlocked).toBe(number);
-    const {progress,run}=skate(world,id,id==='pantanal'?[[-32,-25,'collect']]:golden[id]!,{play});
+    const {progress,run}=skate(world,id,golden[id]!,{play});
     const fruit=progress.end(run);
     expect(fruit.goals,id).toContain('yuzu');
     profile=applyResult(profile,fruit);

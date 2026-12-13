@@ -192,9 +192,9 @@ it('reveals the distant Sugarloaf statue through the binoculars after the street
   world.bvh.geometry.dispose();
 });
 
-it('earns Peak Chill from a fresh zero meter through twelve manual links and a seven-figure central landing',async()=>{
+it.each(['career','free','single','competition'] as const)('only Career rolls credits on the million-point Onsen landing in %s',async mode=>{
   const {start,world} = await venue('onsen',false);
-  const {hold,run,state,events,progress,interactions} = start();
+  const {hold,run,state,events,progress,interactions} = start('start',mode);
   const spin = a.spinRight;
   hold(35,a.ollie);
   for (let i=0;i<3;i++) {
@@ -224,8 +224,16 @@ it('earns Peak Chill from a fresh zero meter through twelve manual links and a s
   }
   expect(progress.gag).toBe(false);
   hold(93);
-  expect(events.gag).toBe(914);
   expect(run.score.latest).toBe(1148640);
+  if (mode !== 'career') {
+    expect(events.gag).toBeUndefined();
+    hold(130,a.push);
+    expect(progress.done).toBe(false);
+    expect(state.speed).toBeGreaterThan(0);
+    world.bvh.geometry.dispose();
+    return;
+  }
+  expect(events.gag).toBe(914);
   expect(progress.gag).toBe(true);
   const landing = state.position.clone();
   // An unchanged idle track can leave the same hips transform in place for
@@ -247,5 +255,7 @@ it('earns Peak Chill from a fresh zero meter through twelve manual links and a s
   interactions!.pose(model,1022,true);
   expect(hips.position.y).toBe(stationary);
   expect(state.position.equals(landing)).toBe(true);
+  hold(15);
+  expect(progress.result?.gag).toBe(true);
   world.bvh.geometry.dispose();
 });
