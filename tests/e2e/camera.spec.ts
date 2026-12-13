@@ -11,14 +11,20 @@ test('cycles chase distance only during active play', async ({page,isMobile},inf
   await camera('default');
   const {width,height} = page.viewportSize()!;
   const x = width / 2, y = height / 3;
+  const cdp = isMobile ? await page.context().newCDPSession(page) : undefined;
+  const finger = {x,y,id:1};
   const tap = () => page.touchscreen.tap(x,y);
   const cycle = async () => {
-    if (isMobile) { await tap(); await tap(); }
-    else await page.keyboard.press('Tab');
+    if (!cdp) return page.keyboard.press('Tab');
+    // Timestamp actual touches so software rendering between protocol calls
+    // cannot stretch the gesture past the game's 350 ms double-tap window.
+    const now = Date.now()/1000;
+    for (const start of [now - .20, now - .05]) {
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger],timestamp:start});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:start + .05});
+    }
   };
-  if (isMobile) {
-    const cdp = await page.context().newCDPSession(page);
-    const finger = {x,y,id:1};
+  if (cdp) {
     await tap();
     await camera('default');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger]});
