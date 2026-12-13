@@ -23,13 +23,14 @@ export function createRide(world: World, assisted = false) {
     reverted: false, transfer: false, acidDrop: false, flick: false,
     landed: false, landedSpeed: 0, missed: false, assisted,
     speed: 0, speedBonus: 0, pitch: 0, cooldown: 0, impact: 0, substeps: 1,
-    railDistance: 0, railComplete: '', launch, crash,
+    railDistance: 0, railLength: 0, railComplete: '', launch, crash,
     surface: world.floor, splash: false, respawned: false, taxi: '' as '' | 'start' | 'complete',
   };
 
   const ramp = transitions(world, state);
   const bail = recovery(world, state, ramp.slide);
   const lines = skateLines(world, state);
+  const hillStarts = world.scene.getObjectByName('col_floor')?.userData.pumpHills;
   let rescue = 0, tick = 0;
   function crash() {
     if (state.mode === 'bail') return;
@@ -116,7 +117,12 @@ export function createRide(world: World, assisted = false) {
       const rate = rules.turnRateSlow + (rules.turnRateAtMaxSpeed - rules.turnRateSlow) * state.speed / rules.maxSpeed;
       state.yaw += steer * rate * dt * Math.PI / 180;
       const slope = Math.sin(state.pitch);
-      state.speed -= rules.gravity * slope * dt;
+      // Long street banks can start a metre from spawn. While actively
+      // pushing, pump enough to keep the first low-stance stroke moving
+      // uphill until the next one. Unpowered coasting still rolls back.
+      const uphill = hillStarts && (held & action.push) && slope > 0;
+      const drag = uphill ? Math.min(rules.gravity*slope,rules.pushLow/(2*rules.pushInterval)) : rules.gravity*slope;
+      state.speed -= drag * dt;
       if (state.speed < 0) {
         state.speed *= -1;
         state.yaw += Math.PI;
