@@ -14,6 +14,9 @@
 #session .break { right:var(--inset); }
 #session .balance { width:18vmin; height:1.2vmin; position:fixed; left:50%; top:40%; transform:translateX(-50%); background:linear-gradient(90deg,var(--rust) 15%,var(--paper) 15% 48%,black 48% 52%,var(--paper) 52% 85%,var(--rust) 85%); border:3px solid #111; }
 #session .vertical { left:60%; top:55%; transform:translateX(-50%) rotate(90deg); }
+body:has(#view[data-camera="medium"]) #session .balance:not(.vertical) { top:28%; }
+body:has(#view[data-camera="close-up"]) #session .balance:not(.vertical) { top:21%; }
+body:has(#view[data-camera="close-up"]) #session .vertical { left:calc(50% + 23vmin); }
 #session .balance i { position:absolute; top:50%; left:var(--needle); width:2vmin; height:2vmin; background:#ffcf51; border:3px solid #111; transform:translate(-50%,-50%) rotate(45deg); }
 #session .feed { position:fixed; bottom:9vh; left:50%; width:86vw; text-align:center; transform:translateX(-50%) skew(-8deg); pointer-events:none; }
 #session .feed > :not(:empty) { display:table; margin:auto; padding:.18em .5em; background:var(--coal); }
