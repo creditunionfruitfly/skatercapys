@@ -185,8 +185,8 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   get('#options').onclick = options;
   function credits(backTo:()=>void) {
     show(m.credits,() => {
-    item(m.back,backTo);
     article.innerHTML = `<p>${m.creditLine}</p><p>${m.originalAudio}</p><h3>${m.musicBy}</h3>`;
+    item(m.back,backTo);
     for (const t of tracks) {
       const line = document.createElement('div');
       line.textContent = t.title+' — '+t.artist;
@@ -257,6 +257,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     if (finished) return;
     finished = paused = true;
     fx.silence();
+    music.duck(false);
     notice.replaceChildren();
     title.append(player);
     const previous = profile;
@@ -357,6 +358,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     paused = value;
     if (value) {
       fx.silence();
+      music.duck(false);
       notice.replaceChildren();
       dialog.append(player);
       pauseMenu();
@@ -377,6 +379,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   function leave() {
     ++generation;
     fx.silence();
+    music.duck(false);
     dispose?.();
     dispose = controls = undefined;
     pause(false);
@@ -409,7 +412,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     canvas.ariaLabel = stage.name;
     get('#build-stamp').hidden = get('#hud').hidden = true;
     const tick = foley(fx,stage.id);
-    let clock=0, pickups=0, goals=0, lesson=0;
+    let clock=0, pickups=0, goals=0, lesson=0, bossa=false;
     fx.prime();
     const hooks: StageHooks = {
       onReady(value) { if (generation === token) controls = value; },
@@ -422,7 +425,18 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
         tick(state,run,frame,surface,events);
         const progress = controls?.progress;
         if (!progress) return;
-        if (events.tick===1) clock=pickups=goals=lesson=0;
+        if (events.tick===1) {
+          clock=pickups=goals=lesson=0;
+          bossa=false;
+        }
+        if (stage.id==='copacabana' && events.gag) bossa=true;
+        if (bossa && music.playing && !paused && !music.muted) {
+          fx.loop('busker','extra_bossa',music.volume);
+          music.duck(true);
+        } else if (bossa) {
+          music.duck(false);
+          fx.loop('busker');
+        }
         if (progress.seconds && progress.seconds<=10 && clock!==progress.seconds) void fx.fire('ui_tick');
         if (pickups<progress.pickups.size) void fx.fire('ui_letter',1,2**(pickups/12));
         if (goals<progress.goals.size || lesson<progress.lesson) void fx.fire('ui_goal');

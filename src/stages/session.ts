@@ -6,7 +6,7 @@ import { createRide, type RideState } from '../physics/ride.ts';
 import type { World } from '../physics/world.ts';
 import { createRun } from '../tricks/run.ts';
 import { readGaps } from './gaps.ts';
-
+import { createInteractions,type StageActions } from './interactions.ts';
 import { createMode, type Mode, type ModeState, type Result } from '../modes/index.ts';
 
 export type Stage = typeof stages.stages[number]['id'];
@@ -24,7 +24,7 @@ export interface StageControls {
   showControls(): void;
   freeCamera(value: boolean): void;
 }
-export interface StageEvents {
+export interface StageEvents extends StageActions {
   splash: boolean;
   taxi: RideState['taxi'];
   tick: number;
@@ -43,10 +43,13 @@ export function createSession(world: World, stage: Stage, options: Settings, see
   const progress = createMode(play?.mode ?? 'free',stage,world.scene,play?.heats);
   const rng = createRng(seed).fork('simulation');
   const gaps = readGaps(world.scene, data.gaps!);
-  const run = createRun({ gaps, tapTicks: options.tapTicks, ollieGaps: stage === 'pantanal', initialMeter });
+  const interactions = data.number > 1 ? createInteractions(world,stage,play?.mode!=='competition') : undefined;
+  const ordinary = interactions ? gaps.filter(g=>g.id!==data.signatureGap?.id) : gaps;
+  const run = createRun({ gaps:ordinary, tapTicks: options.tapTicks, ollieGaps: data.number > 0, initialMeter });
   const ride = createRide(world, enabled && options.assisted);
   const { state } = ride;
-  let tick = 0;
+  if (play?.speed) state.speedBonus = 1;
+  let tick = 0, chillAt = 0;
   function step(frame: Frame): StageEvents {
     if (enabled) {
       if (state.grounded && options.classic) frame.pressed &= ~button.spinRight;
@@ -54,13 +57,22 @@ export function createSession(world: World, stage: Stage, options: Settings, see
       run.tapThreshold = options.tapTicks;
     }
     ride.step(frame, rng);
+    interactions?.before(state,frame,tick+1);
     if (enabled) {
       run.step(frame, state);
       if (state.taxi === 'complete' && data.bonus) run.bonus(data.bonus.points);
       state.boosted = run.score.boosted;
     }
-    progress.step(state,run,{},options.assisted);
-    return { tick: ++tick, splash: state.splash, taxi: state.taxi };
+    tick++;
+    const actions = interactions?.step(state,run,frame,tick);
+    if (actions?.gag && !progress.overtime) {
+      if (stage==='morro') run.bonus(1000);
+      if (stage==='rio-airport' && play?.mode==='career') state.speedBonus = 1;
+      if (stage==='onsen' && play?.mode!=='competition') chillAt = tick+120;
+    }
+    progress.step(state,run,actions,options.assisted);
+    if (chillAt===tick) progress.end(run);
+    return { tick, splash: state.splash, taxi: state.taxi, ...actions };
   }
-  return { ride, state, run, gaps, progress, bonus: data.bonus, step };
+  return { ride, state, run, gaps, progress, interactions, bonus: data.bonus, step };
 }

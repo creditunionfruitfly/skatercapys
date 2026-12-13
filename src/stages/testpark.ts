@@ -8,6 +8,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import en from '../../data/strings/en.json' with { type:'json' };
+import pt from '../../data/strings/pt-BR.json' with { type:'json' };
+import stages from '../../data/stages.json' with { type:'json' };
 import flags from '../../data/flags.json' with { type: 'json' };
 import { button, settings } from '../input/layouts.ts';
 import { prefs } from '../save/preferences.ts';
@@ -16,6 +19,8 @@ import { assetUrl } from '../core/assets.ts';
 import { runPark } from '../input/controls.ts';
 import { loadSkater } from '../skater/player.ts';
 import { chaseCamera, chaseViews } from './chase.ts';
+import { stageArt } from './stage-art.ts';
+import { createCoach } from './coach.ts';
 import { collectibles } from './collectibles.ts';
 import { freeCamera } from './free-camera.ts';
 import { createSession, type Stage, type StageHooks } from './session.ts';
@@ -30,6 +35,7 @@ type Wildlife = (park: Object3D, skater: Object3D) => (tick: number, rail: strin
 export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params: URLSearchParams,
   hooks: StageHooks, wildlife?: Wildlife) {
   const wetland = stage === 'pantanal';
+  const venue = stages.stages.find(s=>s.id===stage)!;
   const loader = new GLTFLoader();
   const [level, actor] = await Promise.all([
     loader.loadAsync(assetUrl(`art/stages/${stage}/park.glb`)), loadSkater(params),
@@ -70,7 +76,10 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
     color: 0x292538, transparent: true, opacity: 0.36, depthWrite: false,
   }));
   shadow.geometry.scale(0.56, 0.25, 1).rotateX(-Math.PI / 2);
-  scene.add(park, skater, sun, shadow, new HemisphereLight(0xfff8ed, 0xccc7ca, 1.9));
+  const fill = new HemisphereLight(0xfff8ed,0xccc7ca,1.9);
+  scene.add(park,skater,sun,shadow,fill);
+  stageArt(scene,skater,camera,renderer,park,sun,fill,stage,hooks.play?.deck);
+  const coach = hooks.play?.mode==='school' ? createCoach(park) : undefined;
   const composer = new EffectComposer(renderer);
   const fxaa = new ShaderPass(FXAAShader);
   composer.addPass(new RenderPass(scene, camera));
@@ -146,7 +155,9 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       splash = events.splash ? 12 : Math.max(0, splash - 1);
       const award = bonus && events.taxi === 'complete' ? (portuguese ? bonus.ptBR : bonus.name)+' +'+bonus.points : '';
       pickups?.update(events.tick,session.progress.pickups,reducedMotion());
-      hud?.draw(state, award);
+      const secret = events.gag && hooks.play?.mode!=='career' ?
+        (portuguese ? pt : en).secrets[venue.number-1] : '';
+      hud?.draw(state, award || secret);
       hooks.onTick?.(state, run, frame, state.surface, events);
       if (session.progress.done && session.progress.result && hooks.onResult) {
         options.paused = true;
@@ -156,6 +167,8 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       actor.reducedMotion = reduced;
       const clip = actor.step(state, frame.held, enabled ? run.active : undefined);
       update?.(events.tick, state.rail, reduced);
+      coach?.(session.progress.lesson,events.tick,reduced);
+      session.interactions?.pose(skater,events.tick,reduced);
       if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
       current.copy(skater.position);
       rotation.copy(skater.quaternion);
@@ -177,6 +190,7 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       shadow.visible = !wetland || (state.rail !== 'rail_caiman' && p.y >= -.01);
       if (!free.render(p, options.paused)) {
         chase.render(camera, alpha);
+        session.interactions?.present(camera,reducedMotion());
         if (splash && !reducedMotion()) camera.position.y += Math.sin((splash-alpha)*1.7) * splash * .004;
       }
       composer.render(0);
@@ -194,9 +208,12 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   }, enabled ? options : undefined);
   return () => {
     delete canvas.dataset.camera;
+    delete canvas.dataset.motion;
+    delete canvas.dataset.clip;
     session.hud?.dispose();
     free.dispose();
     pickups?.dispose();
+    coach?.dispose();
     stop?.();
     actor.dispose();
     window.removeEventListener('resize', resize);
@@ -208,6 +225,7 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
         mat.dispose();
       }
     });
+    sun.shadow.dispose();
     world.bvh.geometry.dispose();
     for (const pass of composer.passes) pass.dispose();
     composer.dispose();
