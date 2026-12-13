@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Actions } from '../../src/input/actions.ts';
-import { settings } from '../../src/input/layouts.ts';
+import { skate } from './venue-pilot.ts';
 import { collisionWorld } from '../../src/physics/world.ts';
-import { createSession } from '../../src/stages/session.ts';
 import { loadLevel } from '../../tools/levels/pantanal.ts';
 
 type Lap = [number,number][];
@@ -36,76 +34,57 @@ const laps: Record<string,[Lap,Lap,Lap]> = {
     [[-35,25],[24,25],[24,20.5],[-39,20.5],[-39,0]],
     [[-29,-16],[11,-16],[11,-8],[-39,-8],[-39,0]],
   ],
+  'rio-airport': [
+    [[-29,-13],[-17,-13],[-17,-6],[-39,-6],[-39,0]],
+    [[-29,24],[24,24],[24,28],[-39,28],[-39,0]],
+    [[30,0],[30,-6],[-39,-6],[-39,0]],
+  ],
+  'neon-lounge': [
+    [[-29,14],[12,14],[12,9],[-39,9],[-39,0]],
+    [[-29,24],[29,24],[29,17],[-39,17],[-39,0]],
+    [[30,0],[30,9],[-39,9],[-39,0]],
+  ],
+  'sugarloaf': [
+    [[-29,-16],[-20,-16],[-20,-7],[-39,-7],[-39,0]],
+    [[-29,24],[24,24],[24,21],[-39,21],[-39,0]],
+    [[27,0],[27,-8],[-39,-8],[-39,0]],
+  ],
+  'amazon': [
+    [[-34,-26],[-18,-26],[-18,-18],[-39,-18],[-39,0]],
+    [[-29,24],[24,24],[24,21],[-39,21],[-39,0]],
+    [[26,0],[26,-7],[-39,-7],[-39,0]],
+  ],
+  'brasilia': [
+    [[-29,-14],[-9,-14],[-9,-7],[-39,-7],[-39,0]],
+    [[-29,24],[24,24],[24,21],[-39,21],[-39,0]],
+    [[-31,8],[-21,8],[33,8],[33,14],[34,18],[35,21],[-39,21],[-39,0]],
+  ],
+  'onsen': [
+    [[-25,10],[-24,18],[-9,18],[-9,5],[-39,4],[-39,0]],
+    [[-24,24],[28,24],[28,28],[-24,28],[-24,5],[-39,4],[-39,0]],
+    [[23,0],[23,-28],[-39,-28],[-39,0]],
+  ],
 };
 
 for (const [id,routes] of Object.entries(laps)) {
   const world = collisionWorld(await loadLevel('public/assets/art/stages/'+id+'/park.glb'));
   describe.each(['smart','classic'])(id+' %s', layout => {
     it.each(['return','express','landmark'])('completes the %s lap from spawn_start', name => {
-      const config = settings(new URLSearchParams({layout}));
-      const input = new Actions();
-      input.layout = config.keys;
-      const jump = config.classic ? 'Space' : 'KeyS';
-      const grind = config.classic ? 'KeyL' : 'KeyW';
-      const {state,run,step} = createSession(world,id,config,'circuits');
       const route = routes[name === 'return' ? 0 : name === 'express' ? 1 : 2];
       const targets: Lap = [...route,[world.spawn.x,world.spawn.z]];
       const landmark = name === 'landmark';
       const express = name === 'express';
       const rail = express ? 'rail_express' : id === 'rio-airport' ? 'rail_xray'
         : id === 'neon-lounge' ? 'rail_jackpot' : id === 'brasilia' ? 'ledge_marble' : '';
-      const approach = name !== 'return' && rail ? world.scene.getObjectByName(rail)!.userData.points : null;
-      let tick = 0, corner = 0, coast = 0, peak = 0, landed = 0;
-      let task = false, signature = false, mounted = '';
-      expect(state.upright).toBe(false);
-
-      while (corner < targets.length && tick < 2200) {
-        const [x,z] = targets[corner]!;
-        const p = state.position;
-        const heading = Math.atan2(z-p.z,x-p.x) - state.yaw;
-        const steering = Math.atan2(Math.sin(heading),Math.cos(heading));
-        // Brake before tight turns, then coast to avoid starting a manual.
-        const tight = express && corner > 0 && (
-          id === 'capivarao' && p.x > 12 || id === 'rio-airport' && p.x > 15 ||
-          id === 'onsen' && p.x > 22
-        ) || id === 'amazon' && landmark && p.x > 11 || id === 'onsen' && corner >= 2 && p.x < -20;
-        const braking = tight && state.speed > 5.4;
-        coast = braking ? 23 : Math.max(0,coast-1);
-        const keys: string[] = braking ? ['ArrowDown'] : tight || coast ? [] : ['ArrowUp'];
-        if (state.mode === 'grind' && Math.abs(state.balance) > .09) {
-          keys.push(state.balance > 0 ? 'ArrowLeft' : 'ArrowRight');
-        }
-        if (Math.abs(steering) > .022 && state.grounded && state.mode !== 'grind') {
-          keys.push(steering > 0 ? 'ArrowRight' : 'ArrowLeft');
-        }
-        if (approach && !mounted && Math.abs(p.z-approach[2]) < 1.3 &&
-          p.x > approach[0]-.62 && p.x < approach[3]) keys.push(grind);
-        if (landmark && (
-          id === 'morro' && p.x > -5.6 && p.x < -2.25 && Math.abs(p.z) < 2 ||
-          id === 'capivarao' && state.mode === 'vert' ||
-          id === 'sugarloaf' && tick >= 330 && tick < 342
-        )) keys.push(jump);
-
-        for (const key of input.keys) if (!keys.includes(key)) input.key(key,false);
-        for (const key of keys) if (!input.keys.has(key)) input.key(key,true);
-        const events = step(input.read(++tick));
-        if (state.mode === 'bail' || state.respawned || state.splash) {
-          throw new Error('Interrupted at tick '+tick+' on the way to '+x+', '+z);
-        }
-        signature ||= !!events.signature;
-        task ||= !!events.task;
-        mounted ||= state.rail;
-        peak = Math.max(peak,p.y);
-        if (state.landed) landed++;
-        const radius = corner === route.length ? .35 : tight ? 2.1 : 3.52;
-        if (Math.hypot(x-p.x,z-p.z) < radius) corner++;
-      }
+      const lap = skate(world,id,targets,{layout,landmark,finish:true,rail:name === 'return' ? '' : rail});
+      const {state,run,corner,mounted,task,signature,peak,landed} = lap;
+      expect(lap.initialStance).toBe(false);
       expect(corner).toBe(targets.length);
       expect(state.position.distanceTo(world.spawn)).toBeLessThan(.35);
       expect(Math.cos(state.yaw-world.yaw)).toBeGreaterThan(.93);
       expect(state.grounded && state.upright).toBe(true);
       expect(state.speed).toBeGreaterThan(3);
-      if (approach) expect(mounted).toBe(rail);
+      if (name !== 'return' && rail) expect(mounted).toBe(rail);
       if (express) expect(run.discovered.size).toBeGreaterThan(0);
       if (!landmark) return;
       if (id === 'copacabana' || id === 'capivarao') expect(task).toBe(true);
