@@ -40,6 +40,18 @@ it.each(['KeyW', 'ArrowUp'])('catches an off-centre jetty approach with a short 
   }
 });
 
+it.each([-.5, -.3, -.1, .1, .3, .5])('catches a crossing before Up passes the rail at offset %f', offset => {
+  const { s, frame, tap, jetty, run } = skate();
+  jetty(offset);
+  s.position.y = .6;
+  s.yaw = -Math.sign(offset) * Math.PI / 2;
+  s.velocity.set(0, -1, -Math.sign(offset) * 7);
+  tap('ArrowUp');
+  for (let i = 0; i < 5 && !s.rail; i++) frame();
+  expect(s.rail).toBe('rail_jetty');
+  expect(run.score.combo.map(entry => entry.id)).toEqual(['boardslide']);
+});
+
 it('honours explicit Classic rebindings over the W shortcut', () => {
   const { input, options } = skate(true);
   rebind(options.keys, 'KeyL', 'KeyP');

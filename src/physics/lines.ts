@@ -22,6 +22,7 @@ export function skateLines(world: World, s: RideState) {
     }
   });
   const nearest = new Vector3(), tangent = new Vector3(), end = new Vector3();
+  const next = new Vector3();
   const ray = new Ray(), wallNormal = new Vector3();
   const fallback = createRng('testpark').fork('simulation');
   let buffer = 0, elapsed = 0, lastArrow = 0, arrowAge = 0, manual = 0, immunity = 0;
@@ -33,6 +34,15 @@ export function skateLines(world: World, s: RideState) {
     s.balance = 0;
     s.rail = '';
     ferry = false;
+  }
+
+  // Forgive sideways aim while retaining the original vertical and forward reach.
+  function airDistance(point: Vector3, x: number, z: number) {
+    const dx = nearest.x - point.x, dz = nearest.z - point.z;
+    const ahead = dx * x + dz * z;
+    if (ahead < -1e-6) return Infinity;
+    const side = (dz * x - dx * z) * rules.railSnapRadius / rules.railAirWidth;
+    return Math.hypot(ahead, side, nearest.y - point.y);
   }
 
   function snap(held: number) {
@@ -49,12 +59,7 @@ export function skateLines(world: World, s: RideState) {
         if (rail.ferrySpeed) {
           if (upTap || buffer <= rules.railAirBufferTicks - rules.railBufferTicks) continue;
         } else {
-          const dx = nearest.x - p.x, dz = nearest.z - p.z;
-          const ahead = dx * x + dz * z;
-          if (ahead < -1e-6) continue;
-          // Forgive sideways aim while retaining the original vertical and forward reach.
-          const side = (dz * x - dx * z) * rules.railSnapRadius / rules.railAirWidth;
-          d = Math.hypot(ahead, side, nearest.y - p.y);
+          d = airDistance(p, x, z);
           // Include the fall when deciding whether W could still catch this line.
           // A horizontal-only estimate can award a flip just before the grind.
           const time = buffer * dt;
@@ -63,12 +68,17 @@ export function skateLines(world: World, s: RideState) {
           if (upTap && d <= range && buffer > 1) {
             // Allow a slightly staggered Up + W plant or Up–Down manual.
             // Commit immediately on the last reachable tick of a jump.
-            const y = p.y + v.y * dt - rules.gravity * dt * dt / 2;
+            next.copy(p).addScaledVector(v, dt);
+            next.y -= rules.gravity * dt * dt / 2;
             const descending = s.mode === 'air' && v.y < 0;
-            const landing = descending && y <= world.ground(p, s.yaw).height + 1e-6;
+            const landing = descending && next.y <= world.ground(next, s.yaw).height + 1e-6;
             const grace = rules.railAirBufferTicks - buffer < rules.railChordTicks;
-            const above = descending && y > nearest.y && ahead < s.speed * dt;
-            if (!landing && (grace || above) && Math.hypot(ahead, side, nearest.y - y) <= rules.railSnapRadius) continue;
+            const ahead = (nearest.x - p.x) * x + (nearest.z - p.z) * z;
+            const above = descending && next.y > nearest.y && ahead < s.speed * dt;
+            if (!landing && (grace || above)) {
+              rail.line.closestPointToPoint(next, true, nearest);
+              if (airDistance(next, x, z) <= rules.railSnapRadius) continue;
+            }
           }
         }
       }
