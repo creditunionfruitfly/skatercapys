@@ -281,10 +281,11 @@ body:has(#title) #session time.timed {display:block}
 }
 
 /* Keep Spike's lotus pose visible beside the Onsen credits. */
-#panel:has(.final-roll) {margin:auto 3vw auto auto; width:min(40vw,26em); max-height:90dvh;}
+body:has(#panel[open] .final-roll) :is(#session,#touch-controls) {visibility:hidden;}
+#panel:has(.final-roll) {box-sizing:border-box;margin:auto 3vw auto auto; width:min(40vw,26em); max-height:90dvh;}
 #panel:has(.final-roll)::backdrop {background:linear-gradient(90deg,#100e0c22 50%,#100e0cb0);}
 #panel:has(.final-roll) h2 {color:#ffcf51; font-size:1.38em;}
-#panel .final-roll {max-height:clamp(6em, 90dvh - 13em, 50dvh);overflow:auto;line-height:1.5;text-align:center;}
+#panel .final-roll {max-height:clamp(4em, 90dvh - 15em, 50dvh);overflow:auto;line-height:1.5;text-align:center;}
 #panel .final-roll h3 {margin:.6em 0; color:#ffcf51; text-transform:uppercase;}
 #panel .final-roll section div {padding:.35em 0; border-top:1px solid #fff2;}
 @media (orientation:portrait) {

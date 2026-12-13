@@ -207,6 +207,8 @@ export function performers(scene: Object3D, stage: string) {
       const t = reduced ? 1 : MathUtils.smoothstep(elapsed,0,48);
       camera.position.lerp(portrait,t);
       camera.lookAt(delta.copy(skaterAt).setY(skaterAt.y+.83));
+      // Reserve the right side of the portrait for the credits on landscape phones.
+      camera.translateX(.72*t);
     }
   }
   function pose(skater: Object3D, now: number, reduced: boolean) {

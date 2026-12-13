@@ -58,7 +58,7 @@ export function modeHud(root:HTMLElement, play:ModeState, options:Settings, labe
     if (stage && (play.goals.size > complete || play.gag && !gag)) {
       const fresh = [...play.goals].slice(complete).map(id=>goalName(labels,stage,id));
       if (!gag && play.gag) fresh.push(labels.secrets[stage.number-1]!);
-      banner.textContent = '✓  '+fresh.join('   ·   ');
+      banner.textContent = play.stage==='onsen' && play.gag ? labels.secrets[11]! : '✓  '+fresh.join('   ·   ');
       complete = play.goals.size;
       gag = play.gag;
       hide = tick+150;
