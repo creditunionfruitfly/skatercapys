@@ -1,3 +1,4 @@
+import rules from '../../data/physics.json' with { type: 'json' };
 import { watchGaps, type Gap, type Point } from './gaps.ts';
 import { button as b } from '../input/layouts.ts';
 import type { Frame } from '../input/actions.ts';
@@ -8,6 +9,7 @@ export interface Motion {
   mode: 'grounded' | 'air' | 'vert' | 'grind' | 'lip' | 'manual' | 'wallride' | 'bail';
   spin: number;
   approach: number;
+  railPending?: boolean;
   backwards: boolean;
   noseManual: boolean;
   wallie: boolean;
@@ -113,9 +115,9 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
     }
     if (active) active = nextPhase(active, mode, held);
     const airborne = mode === 'vert' || mode === 'air';
-    // Smart taps wait out the nine-tick rail snap window. Do not award a flip on contact.
+    // A nearby line can still catch an early tap. Keep the usual flip timing in open air.
     if (mode === 'grind' || mode === 'lip' || mode === 'wallride') pending = '';
-    else if (!airborne || clock >= resolveAt) flush();
+    else if (!airborne || (clock >= resolveAt && !m.railPending)) flush();
     const arrows = pressed & directions;
     if (clock - arrowTick > 18) first = last = 0;
     if (arrows) {
@@ -124,9 +126,9 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
       arrowTick = clock;
     }
     let dir = (held | pressed) & directions;
-    if (pressed & (trick | grind)) {
+    if ((pressed & (trick | grind)) || (m.railPending && (pressed & up))) {
       gripDirection = dir;
-      gripUntil = clock + 9;
+      gripUntil = clock + (m.railPending ? rules.railAirBufferTicks : rules.railBufferTicks);
     }
     // A fresh arrow at contact overrides the chord that armed the rail snap.
     if (entered && (mode === 'grind' || mode === 'lip') && clock < gripUntil) {
@@ -147,8 +149,11 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
       perform('revert');
       linkUntil = clock + 9;
     } else if (edge) perform(edge & 1 ? 'wallie' : edge & 2 ? 'spine-transfer' : 'acid-drop');
-    else if (mode === 'grind' && (entered || (dir && (pressed & (trick | grind))))) perform(railMove(m, dir));
-    else if (entered && mode === 'lip') perform(lips[single] ?? 'rock-to-fakie');
+    else if (mode === 'grind' && (entered || (dir && (pressed & (trick | grind))))) {
+      // A late W after Up has already caught the rail only counts if the grind changes.
+      const id = railMove(m, dir);
+      if (entered || active?.id !== id) perform(id);
+    } else if (entered && mode === 'lip') perform(lips[single] ?? 'rock-to-fakie');
     else if (entered && mode === 'manual') perform(m.noseManual ? 'nose-manual' : 'manual');
     else if (entered && mode === 'wallride') perform('wallride');
     else if (airborne) {
@@ -156,7 +161,7 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
         heldSince = clock;
         direction = single;
       }
-      if (pressed & grab || (held & trick && heldSince >= 0 && clock - heldSince >= tapTicks)) {
+      if (pressed & grab || (held & trick && heldSince >= 0 && clock - heldSince >= tapTicks && !m.railPending)) {
         flush();
         perform(grabs[single || direction] ?? 'indy');
         heldSince = -1;
@@ -167,13 +172,13 @@ export function createRun({ tapTicks = 15, initialMeter = 0, gaps = [] as Gap[],
         if (!upgrade) flush();
         if (!pending) {
           replace = !!upgrade;
-          resolveAt = released & trick ? heldSince + 9 : clock;
+          resolveAt = released & trick ? heldSince + rules.railBufferTicks : clock;
         }
         taps = upgrade ? taps + 1 : 1;
         tapped = id;
         tapTick = clock;
         pending = (taps === 3 ? 'triple-' : taps === 2 ? 'double-' : '') + id;
-        if (clock >= resolveAt) flush();
+        if (clock >= resolveAt && !m.railPending) flush();
         heldSince = -1;
       }
     }
