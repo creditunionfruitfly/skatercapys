@@ -4,7 +4,7 @@ import { dt } from '../core/loop.ts';
 import type { RideState } from './ride.ts';
 import type { World } from './world.ts';
 
-export function recovery(world: World, s: RideState) {
+export function recovery(world: World, s: RideState, slideRamp: () => boolean) {
   const { position: p, velocity: v, boardPosition: board } = s;
   const flight = new Vector3();
   function start() {
@@ -26,6 +26,7 @@ export function recovery(world: World, s: RideState) {
       p.copy(nearest.position);
       s.yaw = Number(nearest.userData.yaw);
       s.respawned = true;
+      s.impact = 0;
     }
     s.surface = world.floor;
     v.setScalar(0);
@@ -40,20 +41,24 @@ export function recovery(world: World, s: RideState) {
     s.bailTicks++;
     s.recoveryTick++;
     if (s.recoveryPhase === 'fall' || s.recoveryPhase === 'slide') {
-      const speed = Math.hypot(v.x, v.z);
-      const drag = Math.max(0, 1 - rules.slideFriction * dt / (speed || 1));
-      v.x *= drag;
-      v.z *= drag;
-      v.y -= rules.gravity * dt;
-      world.sweep(p, v, dt, s.yaw, false);
-      const { height } = world.ground(p, s.yaw);
-      if (p.y <= height) { p.y = height; v.y = 0; s.grounded = true; }
-      s.speed = speed * drag;
+      if (!slideRamp()) {
+        const speed = Math.hypot(v.x, v.z);
+        const drag = Math.max(0, 1 - rules.slideFriction * dt / (speed || 1));
+        v.x *= drag;
+        v.z *= drag;
+        v.y -= rules.gravity * dt;
+        world.sweep(p, v, dt, s.yaw, false);
+        const { height } = world.ground(p, s.yaw);
+        s.grounded = p.y <= height;
+        if (s.grounded) { p.y = height; v.y = 0; }
+        s.speed = speed * drag;
+      }
       flight.y -= rules.gravity * dt;
       board.addScaledVector(flight, dt);
       s.boardAngle += flight.length() * dt * 3;
-      if (board.y <= 0) {
-        board.y = 0;
+      const floor = world.surfaceHeight(board);
+      if (board.y <= floor) {
+        board.y = floor;
         flight.multiplyScalar(0.66);
         flight.y *= -0.6;
       }

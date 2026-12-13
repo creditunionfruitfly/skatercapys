@@ -26,11 +26,11 @@ export function createRide(world: World, assisted = false) {
     surface: world.floor, splash: false, respawned: false, taxi: '' as '' | 'start' | 'complete',
   };
 
-  const bail = recovery(world, state);
   const ramp = transitions(world, state);
+  const bail = recovery(world, state, ramp.slide);
   const lines = skateLines(world, state);
   let rescue = 0;
-  function step(frame: Frame, rng?: Rng) {
+  function advance(frame: Frame, rng?: Rng) {
     const { held, pressed, released } = frame;
     state.wallie = state.reverted = state.transfer = state.acidDrop = state.flick = false;
     state.landed = state.missed = false;
@@ -75,7 +75,7 @@ export function createRide(world: World, assisted = false) {
       state.spin += turn * rules.airSpin * dt;
     }
     if (ramp.step(frame)) {
-      if (state.missed) { ramp.leave(); bail.start(); }
+      if (state.missed) bail.start();
       state.flick = state.landed && state.landedSpeed >= rules.heavyLandingSpeed;
       return;
     }
@@ -145,6 +145,51 @@ export function createRide(world: World, assisted = false) {
     lines.after();
     state.flick = state.landed && state.landedSpeed >= rules.heavyLandingSpeed;
     if (state.missed || state.impact >= rules.bailImpactSpeed) bail.start();
+  }
+
+  const anchor = position.clone(), probe = new Vector3(), back = new Vector3();
+  let stalled = 0, turned = false;
+  function hasRoom(yaw: number) {
+    const distance = 2 * rules.stuckDistance;
+    probe.copy(position);
+    back.set(Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(distance);
+    world.sweep(probe, back, 1, yaw, state.upright);
+    return probe.distanceTo(position) >= distance - .01 &&
+      Math.abs(world.ground(probe, yaw).height - position.y) < .18;
+  }
+  function step(frame: Frame, rng?: Rng) {
+    advance(frame, rng);
+    // Opposing contacts can report nonzero speed without moving the board.
+    // Never time out a stationary plant, an idle player or intentional braking.
+    const pushing = state.mode === 'grounded' && (frame.held & action.push) && !(frame.held & action.brake);
+    if ((!pushing && state.mode !== 'air') || state.respawned ||
+        position.distanceToSquared(anchor) > rules.stuckDistance ** 2) {
+      stalled = 0;
+      turned = false;
+      anchor.copy(position);
+    } else stalled++;
+    if (rescue || state.respawned) return;
+    const invalid = world.buried(position) ||
+      (state.mode === 'bail' && state.bailTicks >= rules.maxRecoverySeconds / dt);
+    if (!invalid && stalled < rules.stuckSeconds / dt) return;
+    ramp.leave();
+    lines.reset();
+    stalled = 0;
+    if (!invalid && pushing && !turned && hasRoom(state.yaw + Math.PI) &&
+        (hasRoom(state.yaw - Math.PI/2) || hasRoom(state.yaw + Math.PI/2))) {
+      // Let the next push roll away from a single wall without teleporting.
+      state.yaw += Math.PI;
+      state.speed = state.cooldown = state.pitch = 0;
+      velocity.setScalar(0);
+      turned = true;
+      return;
+    }
+    // A narrow pocket or invalid position needs a fresh, playable spawn.
+    bail.reset(true);
+    state.bailTicks = 0;
+    state.mode = 'bail';
+    state.recoveryPhase = 'shake';
+    turned = false;
   }
   return { state, step };
 }

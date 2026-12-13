@@ -139,7 +139,7 @@ export function transitions(world: World, s: RideState) {
       const assist = (pump + (along < 0 ? popWork : 0)) / (ramp.height * launch);
       const gravity = rules.gravity * Math.sin(slope);
       // Near the flat, rolling resistance must not reverse a slow rollback every tick.
-      const drag = ramp.halfpipe && along < 0 && gravity <= rules.friction ? 0 : rules.friction;
+      const drag = along < 0 && gravity <= rules.friction ? 0 : rules.friction;
       const acceleration = assist - gravity - Math.sign(along) * drag;
       const previous = slope;
       slope += (along * dt + acceleration * dt * dt / 2) / ramp.height;
@@ -177,5 +177,9 @@ export function transitions(world: World, s: RideState) {
     }
     return true;
   }
-  return { step, leave, bufferOllie, get transferring() { return !!target; } };
+  // A missed landing still follows the return arc. The flat, horizontal
+  // recovery capsule would straddle the steep face and resolve underneath it.
+  const coast = { held: 0, pressed: 0, released: 0 };
+  function slide() { return !!ramp && step(coast); }
+  return { step, leave, slide, bufferOllie, get transferring() { return !!target; } };
 }
