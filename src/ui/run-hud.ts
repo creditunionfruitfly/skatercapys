@@ -1,3 +1,5 @@
+import type { ModeState } from '../modes/index.ts';
+import { modeHud } from './mode-hud.ts';
 import { remember } from '../save/preferences.ts';
 import en from '../../data/strings/en.json' with { type: 'json' };
 import pt from '../../data/strings/pt-BR.json' with { type: 'json' };
@@ -7,7 +9,7 @@ import type { Gap } from '../tricks/gaps.ts';
 import './run.css';
 
 export function runHud(run: ReturnType<typeof createRun>, options: Settings, gaps: Gap[], portuguese: boolean,
-  onPause?: (paused:boolean) => void) {
+  onPause?: (paused:boolean) => void, play?:ModeState) {
   const {menu:m, run:t, touch} = portuguese ? pt : en;
   document.documentElement.lang = portuguese ? 'pt-BR' : 'en';
   const label = (gap: Gap) => portuguese ? gap.ptBR : gap.name;
@@ -147,10 +149,13 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
   tap.oninput = threshold;
   threshold();
 
+  const updateMode = play && modeHud(root,play,options,portuguese ? pt : en);
   let last = run.score, ticks = 0, vanish = 0, bonusUntil = 0, bonus = '';
   function draw(state: Motion & {balance:number;rail?:string}, award = '') {
     const { score } = run;
-    if (++ticks % 60 === 0) time.textContent = Math.floor(ticks/3600)+':'+String(ticks/60%60).padStart(2,'0');
+    ticks++;
+    if (updateMode) updateMode(ticks);
+    else if (ticks % 60 === 0) time.textContent = Math.floor(ticks/3600)+':'+String(ticks/60%60).padStart(2,'0');
     const show = (state.mode === 'grind' && state.rail !== 'rail_caiman') || state.mode === 'manual' || state.mode === 'lip';
     if (balance.hidden === show) balance.hidden = !show;
     if (show) {

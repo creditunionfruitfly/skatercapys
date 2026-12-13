@@ -16,6 +16,7 @@ import { assetUrl } from '../core/assets.ts';
 import { runPark } from '../input/controls.ts';
 import { loadSkater } from '../skater/player.ts';
 import { chaseCamera, chaseViews } from './chase.ts';
+import { collectibles } from './collectibles.ts';
 import { freeCamera } from './free-camera.ts';
 import { createSession, type Stage, type StageHooks } from './session.ts';
 import { collisionWorld } from '../physics/world.ts';
@@ -39,7 +40,7 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   const requested = params.get('flags')?.split(',') ?? [];
   const enabled = flags.flags.some(f => f.id === 'tricks' && f.enabled) ||
     requested.some(id => ['tricks','classic','combos','hud','gaps','specials'].includes(id));
-  const options = settings(params, wetland ? prefs.bindings : undefined);
+  const options = settings(params, hooks.play || wetland ? prefs.bindings : undefined);
   const portuguese = params.get('lang') === 'pt-BR';
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
   const reducedMotion = () => document.body.dataset.motion === 'reduce' || prefersReduced.matches;
@@ -48,11 +49,12 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   park.traverse(node => {
     if (node.name.startsWith('letter_') || node.name === 'yuzu_golden') node.visible = false;
   });
+  const pickups = hooks.play?.mode === 'career' ? collectibles(park) : undefined;
   let view = 0;
   canvas.dataset.camera = chaseViews[view]!.name;
   function start() {
-    const session = createSession(world, stage, options, params.get('seed') ?? stage, enabled);
-    const hud = enabled ? runHud(session.run, options, session.gaps, portuguese, hooks.onPause) : undefined;
+    const session = createSession(world, stage, options, params.get('seed') ?? stage, enabled, 0, hooks.play);
+    const hud = enabled ? runHud(session.run, options, session.gaps, portuguese, hooks.onPause, hooks.play ? session.progress : undefined) : undefined;
     return { ...session, hud, chase: chaseCamera(world, session.state, chaseViews[view]) };
   }
   let session = start();
@@ -106,12 +108,15 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   const rotation = skater.quaternion.clone(), prior = rotation.clone();
   let splash = 0;
   hooks.onReady?.({
+    get progress() { return session.progress; },
+    finish() { return session.progress.end(session.run); },
     resume() { session.hud?.resume(); },
     showControls() { session.hud?.showControls(); },
     freeCamera(value) { free.enable(value, current); },
     restart() {
       session.hud?.dispose();
       session = start();
+      pickups?.update(0,session.progress.pickups,true);
       splash = 0;
       actor.restart();
       canvas.dataset.clip = actor.step(session.state, 0);
@@ -140,8 +145,13 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       const events = session.step(frame);
       splash = events.splash ? 12 : Math.max(0, splash - 1);
       const award = bonus && events.taxi === 'complete' ? (portuguese ? bonus.ptBR : bonus.name)+' +'+bonus.points : '';
+      pickups?.update(events.tick,session.progress.pickups,reducedMotion());
       hud?.draw(state, award);
       hooks.onTick?.(state, run, frame, state.surface, events);
+      if (session.progress.done && session.progress.result && hooks.onResult) {
+        options.paused = true;
+        hooks.onResult(session.progress.result);
+      }
       const reduced = reducedMotion();
       actor.reducedMotion = reduced;
       const clip = actor.step(state, frame.held, enabled ? run.active : undefined);
@@ -186,6 +196,7 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
     delete canvas.dataset.camera;
     session.hud?.dispose();
     free.dispose();
+    pickups?.dispose();
     stop?.();
     actor.dispose();
     window.removeEventListener('resize', resize);
