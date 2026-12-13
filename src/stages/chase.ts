@@ -4,7 +4,13 @@ import type { RideState } from '../physics/ride.ts';
 import { dt } from '../core/loop.ts';
 import rules from '../../data/physics.json' with { type: 'json' };
 
-export function chaseCamera(world: World, state: RideState) {
+export const chaseViews = [
+  { name:'default', distance:rules.chaseDistance, height:rules.chaseHeight },
+  { name:'medium', distance:rules.mediumDistance, height:rules.mediumHeight },
+  { name:'close-up', distance:rules.closeDistance, height:rules.closeHeight },
+];
+
+export function chaseCamera(world: World, state: RideState, view = chaseViews[0]!) {
   const ray = new Ray();
   const eye = new Vector3(), previous = new Vector3(), velocity = new Vector3();
   const target = new Vector3(), lastTarget = new Vector3();
@@ -19,21 +25,27 @@ export function chaseCamera(world: World, state: RideState) {
     bearing += Math.max(-turn, Math.min(turn, delta));
     const yaw = bearing + orbit;
     const x = Math.cos(yaw), z = Math.sin(yaw);
-    const distance = rules.chaseDistance;
-    desired.set(p.x - distance * x, p.y + rules.chaseHeight, p.z - distance * z);
-    if (state.mode === 'vert') desired.y -= 1;
+    const { distance, height } = view;
+    const scale = distance / rules.chaseDistance;
+    desired.set(p.x - distance * x, p.y + height, p.z - distance * z);
+    if (state.mode === 'vert') desired.y -= scale;
     // On a spine the far landing is hidden behind two copings. Move alongside the
     // skater while airborne and keep the side view through the rollout.
     if (state.transfer) crossing = true;
     if (state.mode !== 'vert' && (state.mode !== 'grounded' || state.pitch >= -0.05)) crossing = false;
-    if (crossing) desired.set(p.x + 1.2 * x - distance * z, p.y + rules.chaseHeight, p.z + 1.2 * z + distance * x);
+    if (crossing) {
+      // Widen the tightest angle through the side switch so the camera misses Spike's head.
+      const side = Math.max(distance, rules.mediumDistance);
+      desired.set(p.x + 1.2 * x - side * z, p.y + Math.max(height, rules.mediumHeight), p.z + 1.2 * z + side * x);
+    }
     if (state.mode === 'grind') {
-      desired.set(p.x - x * 2.8 - z * 2, p.y + 1.1, p.z - z * 2.8 + x * 2);
+      desired.set(p.x - (x * 2.8 + z * 2) * scale, p.y + 0.65 + 0.45 * scale, p.z + (x * 2 - z * 2.8) * scale);
     }
     if (!initial && state.mode === 'bail' && state.bailTicks <= 24) desired.copy(eye);
     lastTarget.copy(target);
     lead = crossing ? 0 : Math.min(1, lead + 4 * dt);
-    target.set(p.x + 2 * x * lead, p.y + 0.6 - 0.3 * lead, p.z + 2 * z * lead);
+    const look = lead * scale;
+    target.set(p.x + 2 * x * look, p.y + 0.6 - 0.3 * look, p.z + 2 * z * look);
     if (state.mode === 'vert' || state.mode === 'bail' || Math.abs(delta) > turn) target.copy(p).y += 0.6;
     if (initial || desired.distanceToSquared(eye) > 100) {
       eye.copy(desired);
@@ -41,10 +53,12 @@ export function chaseCamera(world: World, state: RideState) {
       lastTarget.copy(target);
     }
     previous.copy(eye);
-    const k = rules.chaseSpring;
+    // Keep spring lag proportional to the framing distance, especially during vert returns.
+    const k = rules.chaseSpring / (1 - lead * (1 - scale));
     velocity.addScaledVector(offset.subVectors(desired, eye), k * k * dt).multiplyScalar(1 / (1 + 2 * k * dt));
     eye.addScaledVector(velocity, dt);
-    ray.origin.copy(p).y += 0.65;
+    // A high deck can hide the board as it drops away from a coping grind.
+    ray.origin.copy(p).y += scale < 1 || state.mode === 'air' ? 0.07 : 0.65;
     ray.direction.subVectors(eye, ray.origin).normalize();
     const hit = world.bvh.raycastFirst(ray, DoubleSide, 0, eye.distanceTo(ray.origin));
     if (hit) {
@@ -55,6 +69,10 @@ export function chaseCamera(world: World, state: RideState) {
   step(true);
   return {
     step,
+    setView(next: typeof view, immediate: boolean) {
+      view = next;
+      if (immediate) step(true);
+    },
     render(camera: Camera, alpha: number) {
       camera.position.lerpVectors(previous, eye, alpha);
       camera.lookAt(offset.lerpVectors(lastTarget, target, alpha));

@@ -45,16 +45,21 @@ export class Actions {
   private buffered = new Map<number, number>();
   layout: Layout = smartKeys;
 
+  private binding(code: string) {
+    // W also works alongside Classic's default L, without overriding a rebind.
+    return this.layout[code] ?? (code === 'KeyW' && this.layout.KeyL === action.grind ? action.grind : 0);
+  }
+
   private sync() {
     let combined = this.pad | this.fingers;
-    for (const code of this.keys) combined |= this.layout[code] ?? 0;
+    for (const code of this.keys) combined |= this.binding(code);
     this.pressed |= combined & ~this.held;
     this.released |= this.held & ~combined;
     this.held = combined;
   }
 
   key(code: string, down: boolean) {
-    if (!this.layout[code]) return false;
+    if (!this.binding(code)) return false;
     if (down) this.keys.add(code);
     else this.keys.delete(code);
     this.device = 'keyboard';

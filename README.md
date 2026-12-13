@@ -4,7 +4,7 @@
 
 Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of Brasília, chaining flips, grabs, grinds and manuals into combos inside two-minute runs. Spike starts every run on all fours like a real capybara, stands up once he's rolling, and wipes out flat on his belly with his hair over his snout.
 
-> **Status:** [P4 Sound](docs/sprints/P4.md), [P5 Pantanal Free Skate](docs/sprints/P5.md) and [P5.5 landscape touch](docs/sprints/P55.md). The full game roadmap continues below.
+> **Status:** [P4 Sound](docs/sprints/P4.md), [P5 Pantanal Free Skate](docs/sprints/P5.md), [P5.5 landscape touch](docs/sprints/P55.md) and [playtest improvements](docs/sprints/P55-playtest.md). The full game roadmap continues below.
 >
 > **Playtest build:** <https://creditunionfruitfly.github.io/skatercapys/> (latest `main`, live from Sprint 0)
 >
@@ -146,7 +146,7 @@ Pressing ollie while still on all fours fires the pop-up and the ollie together,
 
 | Key | On the ground | In the air | On a rail, coping or in a manual |
 | --- | --- | --- | --- |
-| ↑ | Push and lean forward | Trick direction | Balance toward the nose |
+| ↑ | Push and lean forward | Tap again to catch a rail or coping, or use as a trick direction | Balance toward the nose |
 | ↓ | Brake | Trick direction | Balance toward the tail |
 | ← → | Steer | Trick direction | Balance left or right |
 | W | Smart grind or lip, if a rail or coping is in reach | Smart trick: flip, grab, grind or wallride, by context | Trick out of the grind; W plus an arrow switches grinds |
@@ -154,21 +154,24 @@ Pressing ollie while still on all fours fires the pop-up and the ollie together,
 | A | Tap: switch stance | Hold: spin left | Spin left on the way out |
 | D | Tap: nollie stance | Hold: spin right | Spin right on the way out |
 | Esc or Enter | Pause | Pause | Pause |
+| Tab | Cycle the chase camera | Cycle the chase camera | Cycle the chase camera |
 
 **How W picks a trick**, in priority order:
 
-1. **A rail, ledge or coping within the 1 m snap radius:** grind or lip trick, chosen by approach angle and arrow.
+1. **Near a rail, ledge or coping** Spike grinds or plants according to the approach and arrow.
 2. **Airborne beside a near-vertical wall with W held:** wallride. S off a wallride is a wallie.
 3. **W tapped and released within 0.25 s:** a flip trick. Neutral is a kickflip, ← a heelflip, → a varial kickflip, ↑ an impossible and ↓ a pop shove-it. A double tap doubles the flip; a triple tap triples it.
 4. **W held past 0.25 s:** a grab. ← is a melon, → an indy, ↑ a nosegrab and ↓ a tailgrab; points build while it's held.
 5. **Manuals:** ↑ then ↓ (manual), or ↓ then ↑ (nose manual), within 0.3 s before landing or on flat ground.
 6. **Specials:** with a full special meter, two arrows and then W.
 
-Inputs are buffered for 150 ms, so a W pressed just before reaching a rail still lands the grind.
+**Catching a line.** Aim along a rail or ledge and ollie. In the air, tap W or tap ↑ as you approach. If you held ↑ for speed, let go and press it again. Holding it through takeoff lets you jump over the line. The game remembers a tap for 0.30 s in the air and allows up to 1.3 m of sideways error. The usual 0.15 s buffer and 1 m reach apply on the ground. The caiman still requires the grind button.
 
-**One change from the pitch's control sheet** (kept in `docs/reference/pitch/`): there, ↑ and ↓ also pitched Spike's body in the air, and W with ↑ was both a frontflip and an impossible. Arrows in the air are now trick directions only, and body flips moved to the specials (↑,↑ then W for a frontflip; ↓,↓ then W for a backflip), so every input means one thing.
+**At the halfpipe lip.** Tap ↑ in vert air near the coping to grind along it. Steer left or right to choose a side. For a head-on plant, tap W on the way up or use ↑ + W for a nose stall. Tap W alone on the way down to grind. You can still link ↑ then ↓ or ↓ then ↑ into a manual on landing.
 
-**Classic layout** (Settings → Controls), for players who know the genre's four-button scheme. Keyboard: Space ollies, J flips, K grabs, L grinds, the arrows give direction, A and D spin, Q nollies and E reverts.
+**Air tricks.** The [original pitch](docs/reference/pitch/) also used ↑ and ↓ to tilt Spike. In play, use the arrows to direct tricks or catch a line. Body flips are specials with a full meter. Press ↑ twice then W for a frontflip, or ↓ twice then W for a backflip.
+
+**Classic layout** (Settings → Controls). Space ollies, J flips, K grabs and L grinds. W also grinds while L has its default binding and W is free. The arrows give direction, A and D spin, Q nollies and E reverts.
 
 **Gamepads** use the standard mapping. Smart layout: the left stick or d-pad acts as the arrows, A as S (ollie), X as W (smart trick), the bumpers as A and D, and Start pauses. Classic layout: A ollies, X flips, B grabs, Y grinds, the bumpers spin, the left trigger nollies and the right trigger reverts.
 
@@ -182,13 +185,14 @@ Inputs are buffered for 150 ms, so a W pressed just before reaching a rail still
 
 **States:** grounded, air, vert air, grind, lip, manual, wallride and bail. Each 60 Hz step reads input, changes state, integrates, sweeps the capsule against the world, resolves contacts, and hands animation its parameters.
 
-- **Pushing.** Holding ↑ pushes every 0.45 s: +1.2 m/s per push on all fours, +1.5 m/s standing, up to `maxPush`. Above that, only slopes add speed, up to `maxSpeed`.
+- **Pushing.** Holding ↑ adds 1.2 m/s on all fours or 1.5 m/s standing every 0.45 s up to `maxPush`. Slopes and halfpipe pumping can carry Spike faster.
 - **Slopes and carving.** Gravity acts along the surface. Rolling friction and the brake slow Spike down. Turn rate falls with speed.
-- **Ollie.** Hold S to crouch for up to 0.4 s (+25% height), release to pop.
+- **Ollie.** Hold S to crouch for up to 0.4 s (+25% launch speed), then release to pop.
+- **Halfpipe.** Build speed across the flat. At 7–8 m/s Spike clears the 3 m coping by about 0.8–1.2 m. For more air, charge an ollie and release in the last 0.32 s before the curve or while climbing it. A charged approach from the halfpipe spawn clears the lip by about 2.3 m. The pump applies once per wall and the extra speed comes off on the way down.
 - **Landing.** Spike lands if the board's up vector is within 35° of the surface normal and his heading is within 30° of his travel, forward or fakie. Anything else is a bail.
 - **Vert.** Leaving a surface steeper than 70° with upward velocity enters vert air: velocity is projected onto the ramp's plane, so Spike comes back down the same ramp, the genre's signature behavior, while spins and tricks still work.
 - **Reverts, spine transfers and acid drops.** S within 0.15 s of a vert landing reverts into the next line. S at a coping with a second, opposite-facing coping within 2 m behind is a spine transfer. S while airborne within 1.5 m above a downward transition drops into it.
-- **Grinds.** W within the snap radius of a rail at 2 m/s or faster snaps Spike to it. Speed decays along the rail and slopes still pull. A balance needle drifts with growing instability, the arrows correct it, and it bails at the edge. Spike rolls off the end with his exit velocity.
+- **Grinds.** At 2 m/s or faster, tap W or press ↑ in the air to catch a nearby line ahead. Speed decays along the rail and slopes still pull. Use the arrows to keep the balance needle centered. Spike bails if it reaches the edge and rolls off the end with his exit velocity otherwise.
 - **Lips and manuals** use the same balance needle: vertical for lips, nose and tail for manuals.
 - **Wallrides.** Airborne beside a wall between 75° and 105°, at 4 m/s or faster, with W held: gravity drops to 35% for up to 1.2 s.
 - **Bails.** A failed landing, an impact at 6 m/s or faster, a lost balance needle, or a stage hazard such as deep water. Spike slides belly-down with friction while the board tumbles as a simple spinning body with bounce. Once the slide stops, he shakes off and remounts. Out of bounds, he respawns at the nearest safe point.
@@ -206,14 +210,17 @@ Inputs are buffered for 150 ms, so a W pressed just before reaching a rail still
 | Turn rate | 180°/s slow, 110°/s at top speed | Carving |
 | Air spin | 720°/s | Scaled by the spin stat |
 | Landing tolerance | 35° of tilt, 30° of heading | +2° per landing-stat point above 5 |
-| Rail snap radius | 1 m | Smart grind and lip |
+| Rail snap radius | 1 m | Airborne side reach extends to 1.3 m |
+| Grind input window | 0.15 s ground / 0.30 s air | 9 or 18 simulation ticks |
 | Balance drift growth | 15% a second | Slowed by the balance stats |
 | Wallride | 75°–105° walls, 4 m/s, 1.2 s, gravity × 0.35 | |
 | Bail impact | 6 m/s | Into a wall or a ledge face |
 
 **Physics tests** (`tests/physics/`): ollie height within 5% of target; the vert apex off a 3 m quarter-pipe at 10 m/s; a rail snap at 0.9 m that succeeds and one at 1.1 m that doesn't; both edges of the landing tolerance; replay determinism; and no tunneling through a 5 cm rail at 14 m/s.
 
-**Camera.** A chase camera 4 m behind and 1.8 m above Spike with a 75° field of view, spring-damped, looking ahead along his velocity. On vert it stays outside the ramp and tilts up to keep the air in frame; on grinds it drops low and slides to the side; on a bail it holds, then slowly orbits. Raycasts pull it in front of walls. Free Skate adds an optional free camera.
+**Camera.** During play, press Tab or double-tap an open part of the playfield with one finger to cycle Default → Medium → Close-up → Default. The three views sit 4 m, 2.8 m and 1.85 m behind Spike at heights of 1.8 m, 1.27 m and 0.83 m respectively. Close-up brings the camera down toward his eye level. Restart and Free Camera preserve the selection. Returning to the title resets it to Default.
+
+The chase camera has a 75° field of view and looks ahead along Spike’s velocity. It tilts up on vert, slides to the side on grinds and slowly orbits after a bail. Raycasts keep walls out of the way.
 
 ## Tricks, combos and scoring
 
@@ -369,9 +376,12 @@ Twelve stages remix the genre's classic locations into Brazil. They come from th
 | [Poly Haven](https://polyhaven.com/license) | Photoscanned materials (asphalt, concrete, wood, metal, stone) and HDRI skies; every asset is CC0, commercial use included | `CC0-1.0` |
 | [ambientCG](https://www.patreon.com/ambientcg) | More public-domain materials | `CC0-1.0` |
 | The owner's own photos | Signature surfaces, shot on location or supplied by the owner | `original` |
+| Original `image_gen` textures | Environment Artist agents may generate tileable, photographic surfaces informed by locality references in the stage dossier | `original` |
 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | Only files marked CC0, public domain or CC BY, credited in `CREDITS.md`. Each file carries its own license; CC BY-SA files are reference only | `CC0-1.0` or `CC-BY-4.0` |
 
 Never ship Google Maps, Google Earth or Street View imagery, stock photos without a license, or textures taken from other games.
+
+For a generated texture, describe the local materials, color and weathering in the prompt. Record the dossier link, tool (`image_gen`), prompt, date and `author_role: environment` in the texture's `.prov.yaml`. Use `license: original` for the newly generated surface. Keep licenses and credits for third-party sources. Google imagery is for visual research only and must stay out of generation inputs.
 
 **Texture workflow.** De-light the photo (remove baked shadows and highlights), make it tile, scale it to 1024² (2048² for hero surfaces on desktop), match it to the stage's color grade and compress it to KTX2. Lighting is then baked in Blender (Cycles) into lightmaps on the second UV set: photo diffuse plus baked light is the look. Normal maps are optional, on desktop, for close-up surfaces.
 
@@ -474,7 +484,7 @@ In P5, Play leads directly to Pantanal Halfpipe in Free Skate. The title also of
 
 ## Platforms and budgets
 
-On a phone or tablet, rotate to landscape. Drag the left stick up to push, down to brake and sideways to steer. On the right, hold **S** and release to ollie. Slide from **S** to **W** to jump into a trick. Tap **W** to flip, hold it for a grab or grind, and spin with **A** or **D**. Tap **Ⅱ** to pause. Turning the device upright pauses an active run. Turn it back and tap Continue to resume.
+On a phone or tablet, rotate to landscape. Drag the left stick up to push, down to brake and sideways to steer. On the right, hold **S** and release to ollie. Slide from **S** to **W** to jump into a trick. Tap **W** to flip, hold it for a grab, and spin with **A** or **D**. In the air near a rail, tap **W** or flick the stick up from neutral to grind. Double-tap away from the controls with one finger to cycle the camera. Tap **Ⅱ** to pause. Turning the device upright pauses an active run. Turn it back and tap Continue to resume.
 
 | Setting | Desktop high | Desktop default | Low (integrated graphics) |
 | --- | --- | --- | --- |
@@ -695,7 +705,7 @@ The [title sprint](docs/sprints/P05.md) splits S0 after its first task. Resume S
 
 **Real places.** Stages are stylized parodies built from public references. Landmark, stadium and attraction names can be trademarks, and some monuments carry image rights, so the game uses fictional names where the plan says so, keeps Christ the Redeemer out of view, and gives no operator, airline or club its branding. Check the final stage names with counsel before a commercial release. This README is not legal advice.
 
-**References and textures.** Google Maps, Earth and Street View are for looking only. Shipped textures are CC0, owner-made, or CC BY with credit, each with a `.prov.yaml` sidecar.
+**References and textures.** Google Maps, Earth and Street View are for looking only. Shipped textures may be CC0, CC BY with credit, owner-made or original `image_gen` surfaces inspired by local references. Each has a `.prov.yaml` sidecar.
 
 **Music.** The owner supplies the twelve songs and warrants the right to stream them publicly; each ships with a sidecar under `owner-licensed`.
 

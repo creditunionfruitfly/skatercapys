@@ -16,7 +16,36 @@ export function radial(dx:number, dy:number, travel:number) {
     | (vertical ? dy < 0 ? action.push : action.brake : 0) };
 }
 
-export function bindTouch(input:Actions, signal:AbortSignal, portuguese:boolean) {
+// Watch all touches so a second finger on a control cancels a tap in the scene.
+function doubleTap(signal: AbortSignal, cycleCamera: () => void) {
+  const options = { capture:true, passive:true, signal };
+  const blocked = (el: Element | null) => !el || !!el.closest('button, dialog, select, input, a, #touch-controls, #boarding');
+  let down: PointerEvent | undefined;
+  let first: PointerEvent | undefined;
+  function clear() { down = first = undefined; }
+  const moved = (a: PointerEvent,b: PointerEvent) => Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  window.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !e.isPrimary || !(e.target instanceof Element) || blocked(e.target)) return clear();
+    down = e;
+  }, options);
+  window.addEventListener('pointermove', e => {
+    if (down && down.pointerId === e.pointerId && moved(down,e) > 14) clear();
+  }, options);
+  window.addEventListener('pointerup', e => {
+    if (!down || e.pointerId !== down.pointerId || e.timeStamp-down.timeStamp > 275 ||
+        moved(down,e) > 14 || blocked(document.elementFromPoint(e.clientX,e.clientY))) return clear();
+    down = undefined;
+    if (first && e.timeStamp-first.timeStamp <= 350 && moved(first,e) <= 36) {
+      clear();
+      cycleCamera();
+    } else first = e;
+  }, options);
+  window.addEventListener('pointercancel', clear, options);
+  return clear;
+}
+
+export function bindTouch(input:Actions, signal:AbortSignal, portuguese:boolean, cycleCamera:()=>void) {
+  const clearTaps = doubleTap(signal,cycleCamera);
   const labels = (portuguese ? pt : en).touch;
   const root = document.createElement('div');
   root.id = 'touch-controls';
@@ -87,6 +116,7 @@ export function bindTouch(input:Actions, signal:AbortSignal, portuguese:boolean)
     sync();
   }
   function reset() {
+    clearTaps();
     owners.clear();
     center();
     sync();

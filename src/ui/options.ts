@@ -89,11 +89,12 @@ export function optionsPanel(article: HTMLElement, labels: typeof english, music
     choose(m.textSize,['100%','125%','150%'],(prefs.size-100)/25,i => { prefs.size = 100+i*25; });
   }
   function controls() {
-    if (document.body.dataset.touch) {
-      const hint = document.createElement('p');
-      hint.textContent = labels.touch.help;
-      article.append(hint);
-    }
+    const hint = document.createElement('p');
+    hint.textContent = document.body.dataset.touch ? labels.touch.chaseHelp : m.chaseHelp;
+    article.append(hint);
+    const moves = document.createElement('p');
+    moves.textContent = document.body.dataset.touch ? labels.touch.help : m.skateHelp;
+    article.append(moves);
     const current = settings(params, prefs.bindings);
     const names: Record<number,string> = {
       [button.push]:m.push,[button.brake]:m.brake,[button.left]:m.steer+' ←',[button.right]:m.steer+' →',

@@ -15,7 +15,7 @@ import { runHud } from '../ui/run-hud.ts';
 import { assetUrl } from '../core/assets.ts';
 import { runPark } from '../input/controls.ts';
 import { loadSkater } from '../skater/player.ts';
-import { chaseCamera } from './chase.ts';
+import { chaseCamera, chaseViews } from './chase.ts';
 import { freeCamera } from './free-camera.ts';
 import { createSession, type Stage, type StageHooks } from './session.ts';
 import { collisionWorld } from '../physics/world.ts';
@@ -48,10 +48,12 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   park.traverse(node => {
     if (node.name.startsWith('letter_') || node.name === 'yuzu_golden') node.visible = false;
   });
+  let view = 0;
+  canvas.dataset.camera = chaseViews[view]!.name;
   function start() {
     const session = createSession(world, stage, options, params.get('seed') ?? stage, enabled);
     const hud = enabled ? runHud(session.run, options, session.gaps, portuguese, hooks.onPause) : undefined;
-    return { ...session, hud, chase: chaseCamera(world, session.state) };
+    return { ...session, hud, chase: chaseCamera(world, session.state, chaseViews[view]) };
   }
   let session = start();
   const renderer = new WebGLRenderer({ canvas, powerPreference: 'low-power' });
@@ -123,6 +125,13 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
     },
   });
   const stop = runPark(params, {
+    cycleCamera() {
+      if (free.active) return;
+      view = (view + 1) % chaseViews.length;
+      const preset = chaseViews[view]!;
+      session.chase.setView(preset, reducedMotion());
+      canvas.dataset.camera = preset.name;
+    },
     step(frame) {
       const { state, run, bonus, chase, hud } = session;
       if (enabled && frame.pressed & button.pause) return hud?.pause();
@@ -174,6 +183,7 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
     },
   }, enabled ? options : undefined);
   return () => {
+    delete canvas.dataset.camera;
     session.hud?.dispose();
     free.dispose();
     stop?.();

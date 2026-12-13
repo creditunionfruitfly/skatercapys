@@ -17,7 +17,7 @@ export function createRide(world: World, assisted = false) {
     position, velocity, yaw: world.yaw, upright: false, grounded: true, pushes: 0,
     charge: 0, spin: 0, idle: 0, backwards: false, nollie: false, boosted: false,
     mode: 'grounded' as 'grounded' | 'air' | 'vert' | 'bail' | 'manual' | 'grind' | 'lip' | 'wallride',
-    rail: '', approach: 0, balance: 0, noseManual: false, wallie: false, wallSide: 0, wallContact: new Vector3(),
+    rail: '', railPending: false, approach: 0, balance: 0, noseManual: false, wallie: false, wallSide: 0, wallContact: new Vector3(),
     recoveryPhase: 'none' as 'none' | 'fall' | 'slide' | 'shake' | 'remount',
     bailTicks: 0, recoveryTick: 0, boardPosition: position.clone(), boardAngle: 0,
     reverted: false, transfer: false, acidDrop: false, flick: false,
@@ -64,7 +64,7 @@ export function createRide(world: World, assisted = false) {
       return bail.reset(true);
     }
     if (state.mode === 'bail') { lines.reset(); return bail.step(); }
-    const result = lines.step(frame, rng);
+    const result = lines.step(frame, rng, ramp.transferring);
     if (result !== 'free') {
       ramp.leave();
       if (result === 'bail') bail.start();
@@ -107,7 +107,7 @@ export function createRide(world: World, assisted = false) {
       if (state.idle >= rules.idleSeconds / dt) { state.upright = false; state.pushes = 0; }
       velocity.set(Math.cos(state.yaw) * state.speed, 0, Math.sin(state.yaw) * state.speed);
       if (held & action.ollie) state.charge = Math.min(1, state.charge + dt / rules.chargeSeconds);
-      if (released & action.ollie) {
+      if (released & action.ollie && !ramp.bufferOllie()) {
         state.grounded = false;
         state.upright = true;
         velocity.y = rules.ollieSpeed * (1 + rules.ollieChargeBonus * state.charge);

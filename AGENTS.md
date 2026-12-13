@@ -13,7 +13,7 @@ Codex loads this file on every run, so it stays under 12 KiB. The spec is README
 
 1. **Feel first.** 60 fps on the Low tier. Physics changes ship with physics tests and a golden replay; tuning lives in `data/physics.json`.
 2. **Spike is canon.** He starts every run on all fours, pops up at 35% of `maxPush` after two pushes, rides on two legs, and every bail ends on all fours. Keep the hair swoop, the head flick and the chain swing working.
-3. **Photo-textured stages, low-poly capybaras.** Stage textures are photographic: Poly Haven, ambientCG, the owner's photos, or Commons files that are CC0, public domain or CC BY. Characters stay flat-shaded and low-poly.
+3. **Photo-textured stages, low-poly capybaras.** Use Poly Haven, ambientCG, the owner's photos, or Commons files that are CC0, public domain or CC BY. Environment Artist agents may also create original photographic textures with `image_gen` using locality references. Use `license: original` for these generations and record the source, tool, prompt and dossier link. Keep characters flat-shaded and low-poly.
 4. **Reference every named place; copy nothing.** Write `docs/references/<stage>.md` from Wikipedia, Commons and public Google Maps, Earth and Street View before blockout. Look only: never ship, trace or rebuild from Google imagery, and keep links, not screenshots.
 5. **Original and respectful.** No real brands, logos, liveries, crests, religious figures or real people; no Tony Hawk or Activision names, levels, art or music. Signage in correct Brazilian Portuguese; no crime or poverty tropes.
 6. **Engines decide, scenes perform.** The trick resolver and scoring are pure TypeScript. Physics is deterministic at a fixed 60 Hz with seeded RNG; no `Math.random` or wall-clock time in simulation code.
@@ -78,6 +78,7 @@ Owns Spike, the board, every NPC and every clip.
 Owns the stages.
 
 - A reference dossier per named place before blockout; blockouts from the test park's metric kit; photo-texture art passes; Blender lightmap bakes.
+- May generate new surface textures with `image_gen` from local material and color references. Record the generation in the sidecar. Keep Google's images out of generation inputs.
 - Collision meshes, rail, ledge and coping curves, gap volumes, letters, the Golden Yuzu, spawns and hazards, per README's export conventions.
 - Done when `npm run levels:check` passes and the stage skates on the live build.
 - Never ships a texture without an allowed license, or anything taken from Google imagery.

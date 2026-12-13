@@ -8,7 +8,7 @@ import './run.css';
 
 export function runHud(run: ReturnType<typeof createRun>, options: Settings, gaps: Gap[], portuguese: boolean,
   onPause?: (paused:boolean) => void) {
-  const {menu:m, run:t} = portuguese ? pt : en;
+  const {menu:m, run:t, touch} = portuguese ? pt : en;
   document.documentElement.lang = portuguese ? 'pt-BR' : 'en';
   const label = (gap: Gap) => portuguese ? gap.ptBR : gap.name;
   const names = new Map(gaps.map(gap => ['gap:'+gap.id, label(gap)]));
@@ -24,6 +24,7 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
     <dialog aria-label="${m.pause}">
       <button class="resume">${m.continue}</button><h2>${m.pause}</h2>
       <p></p>
+      <p>${document.body.dataset.touch ? touch.chaseHelp : m.chaseHelp}</p>
       <label>${m.controls} <select><option>${t.smart}</option><option>${t.classic}</option></select></label>
       <label><input type="checkbox"> ${t.assist}</label>
       <label>${t.threshold} <input type="range" min="6" max="30"><output></output></label>

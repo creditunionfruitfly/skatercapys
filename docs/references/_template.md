@@ -1,6 +1,6 @@
 # Stage N: Stage name — reference dossier
 
-Written by the Environment Artist before blockout (AGENTS.md golden rule 4). Links only: no screenshots or downloaded images in the repository.
+Written by the Environment Artist before blockout (AGENTS.md golden rule 4). Keep study references as links only. Leave screenshots and downloaded reference images out of the repository.
 
 - **Stage:** N. Stage name
 - **Real place or places:**
@@ -12,7 +12,7 @@ Written by the Environment Artist before blockout (AGENTS.md golden rule 4). Lin
 | --- | --- | --- |
 | Wikipedia | | History, dimensions, materials |
 | Wikimedia Commons | | Photos to study; note each file's license if it might ship |
-| Google Maps, Earth or Street View | | Layout, scale and sightlines; look only, never trace or copy |
+| Google Maps, Earth or Street View | | Study layout, scale and sightlines by eye only. Never trace, copy or supply this imagery to a generator. |
 | Owner photos | | Surfaces that may ship as textures (`original`) |
 
 ## Keep
@@ -32,6 +32,20 @@ Brands, logos, liveries, crests, religious figures, real people, anything that w
 | Surface | Source | License key | Sidecar |
 | --- | --- | --- | --- |
 | | Poly Haven, ambientCG, owner photo or Commons file | `CC0-1.0`, `original` or `CC-BY-4.0` | |
+| | Original `image_gen` texture and the locality references that informed it | `original` | |
+
+Environment Artist agents may generate original photographic textures with `image_gen`. Link the relevant locality sources above and describe the surface details you used. Preserve any third-party license obligations and credit CC BY work in `CREDITS.md`.
+
+Example `planks.png.prov.yaml` for a generated texture. Substitute the actual source, date and prompt for each run.
+
+```yaml
+source: Original pier planks based on the owner photo linked under Sources to study
+tool: image_gen
+date: 2026-12-12
+license: original
+author_role: environment
+prompt: Seamless overhead photograph of sun-bleached timber planks, gray grain, rust stains around nail holes, even diffuse light.
+```
 
 ## Signage
 
