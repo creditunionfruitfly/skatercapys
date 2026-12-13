@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { existsSync, readFileSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
 import { Box3, Mesh, Ray, Vector3, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import stages from '../../data/stages.json' with { type: 'json' };
@@ -8,7 +9,7 @@ import { readGaps } from '../../src/stages/gaps.ts';
 
 // CI fetches runtime LFS objects. Measure the actual embedded VP8 images and
 // associate each with a credited texture source, which can still be a pointer.
-function checkTextures(bytes: Buffer) {
+function checkTextures(bytes: Buffer, stage:string) {
   const length = bytes.readUInt32LE(12);
   const { materials, textures, images, bufferViews } = JSON.parse(bytes.toString('utf8', 20, 20 + length));
   const bakes = new Set<number>();
@@ -24,8 +25,13 @@ function checkTextures(bytes: Buffer) {
     assert.equal(webp.toString('ascii', 8, 16), 'WEBPVP8 ', image.name);
     const width = webp.readUInt16LE(26) & 0x3fff, height = webp.readUInt16LE(28) & 0x3fff;
     assert(width > 0 && height > 0 && width <= 2048 && height <= 2048, 'Invalid dimensions ' + image.name);
-    const source = 'art/stages/pantanal/textures/' + image.name + (bakes.has(index) ? '.webp' : '.ktx2');
-    assert(existsSync(source) && existsSync(source + '.prov.yaml'), 'Missing credited plate ' + source);
+    const bake = bakes.has(index);
+    // Sun bakes are specific to the authored layout. The photographic plates
+    // come from the two shared source libraries, each with one CC0 sidecar.
+    const folders = bake || stage === 'pantanal' ? [stage] : ['pantanal','sao-paulo'];
+    const name = image.name + (bake ? '.webp' : '.ktx2');
+    const paths = folders.map(id=>'art/stages/'+id+'/textures/'+name);
+    assert(paths.some(path=>existsSync(path) && existsSync(path+'.prov.yaml')), 'Missing credited plate ' + name);
   }
 }
 
@@ -34,7 +40,7 @@ export async function loadLevel(path = 'public/assets/art/stages/pantanal/park.g
   const bytes = readFileSync(path);
   assert.equal(bytes.toString('ascii', 0, 4), 'glTF', 'Pull stage assets from LFS.');
   assert(bytes.length <= 25_000_000, 'Stage exceeds 25 MB');
-  checkTextures(bytes);
+  checkTextures(bytes, basename(dirname(path)));
   const loader = new GLTFLoader().register(parser => ({
     name: 'geometry-only',
     beforeRoot() {

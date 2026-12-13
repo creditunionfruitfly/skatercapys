@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { checkPark } from './testpark.ts';
 import { checkPantanal, loadLevel } from './pantanal.ts';
+import { checkVenue } from './tour.ts';
+import flags from '../../data/flags.json' with { type: 'json' };
 import { extname, join, parse, relative, sep } from 'node:path';
 import { ASSET_EXTENSIONS, checkSidecar } from '../provenance/sidecar.ts';
 
@@ -34,3 +36,12 @@ if (!process.exitCode) console.log(`Stage dossiers OK (${stages.size} stages wit
 
 if (stages.has('testpark')) await checkPark('public/assets/art/stages/testpark/park.glb');
 if (stages.has('pantanal')) console.log('Pantanal OK', checkPantanal(await loadLevel()));
+for (const item of flags.flags) {
+  if (item.enabled && item.id.startsWith('stage-') && !downloads.has(item.id.slice(6))) {
+    throw new Error('No runtime assets for enabled '+item.id);
+  }
+}
+for (const id of downloads.keys()) {
+  if (id === 'testpark' || id === 'pantanal') continue;
+  console.log(id,checkVenue(await loadLevel('public/assets/art/stages/'+id+'/park.glb'),id));
+}
