@@ -149,6 +149,7 @@ export function performers(scene: Object3D, stage: string) {
   const tipped = new Map<string,number>();
   const target = new Vector3(), delta = new Vector3();
   const skaterAt = new Vector3();
+  const portrait = new Vector3();
   const prop = actors.find(a=>a.node.name.startsWith('reveal_'));
   if (prop) new Box3().setFromObject(prop.node).getCenter(target);
   let tick = 0, opened = -Infinity, hitAt = -Infinity;
@@ -202,12 +203,19 @@ export function performers(scene: Object3D, stage: string) {
       camera.position.addScaledVector(delta,Math.max(0,1-13/delta.length())*t);
       camera.lookAt(target);
     }
+    if (stage === 'onsen' && active) {
+      const t = reduced ? 1 : MathUtils.smoothstep(elapsed,0,48);
+      camera.position.lerp(portrait,t);
+      camera.lookAt(delta.copy(skaterAt).setY(skaterAt.y+.83));
+    }
   }
   function pose(skater: Object3D, now: number, reduced: boolean) {
     if (stage !== 'onsen' || !Number.isFinite(opened)) return;
     const t = reduced ? 1 : MathUtils.smoothstep(now-opened,0,42);
     const hips = skater.getObjectByName('Hips');
-    if (hips) hips.position.y += t*(.36+(reduced ? 0 : .052*Math.sin(now/29)));
+    // The mixer caches identical channels and can leave the last rendered
+    // value untouched. Use a bounded absolute height, never incremental lift.
+    if (hips) hips.position.y = .46+t*(.415+(reduced ? 0 : .045*Math.sin(now/29)));
     for (const side of ['L','R']) {
       const sign = side === 'L' ? 1 : -1;
       skater.getObjectByName('Thigh_'+side)?.rotation.set(sign*t*.98,0,1.15*t);
@@ -215,7 +223,12 @@ export function performers(scene: Object3D, stage: string) {
       skater.getObjectByName('Arm_'+side)?.rotation.set(sign*t*.69,0,.3*t);
     }
     const head = skater.getObjectByName('Head');
-    if (head && prop) prop.node.position.copy(scene.worldToLocal(head.localToWorld(delta.set(.18,.15,0))));
+    if (head && prop) {
+      head.rotation.z = t*.12;
+      prop.node.scale.setScalar(.76);
+      prop.node.position.copy(scene.worldToLocal(head.localToWorld(delta.set(.246,.075,.068))));
+    }
+    portrait.copy(skater.localToWorld(delta.set(1.54,1.12,.76)));
   }
   return { update, reveal, present, pose, burst:fx.burst, hasReplay:()=>!!replay?.ready(),
     tip(name: string,now: number) { tipped.set(name,now); },

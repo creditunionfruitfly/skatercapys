@@ -11,12 +11,12 @@ const actors: Record<string,string[]> = {
   morro:['rail_wire_1','rail_wire_2','npc_kite_1','npc_kite_2','gag_1'],
   itaipu:['rail_catwalk_1','rail_catwalk_2','launch_mist','npc_fish_1','npc_fish_2','npc_fish_3','gag_1'],
   capivarao:['task_1','coping_goal','screen_replay','gag_1'],
-  'rio-airport':['rail_carousel','rail_xray','walkway_1','npc_customs'],
-  'neon-lounge':['rail_rope_1','rail_rope_2','rail_jackpot','npc_marlowe','gag_1'],
-  sugarloaf:['rail_cable','launch_tower','moving_gondola','gag_1'],
-  amazon:['task_1','task_2','task_3','launch_pit','gag_1'],
-  brasilia:['task_1','ledge_marble','rail_pool_1','rail_pool_2','rail_pool_3','rail_pool_4','npc_clerk'],
-  onsen:['task_1','task_2','task_3','launch_cloud','gag_1'],
+  'rio-airport':['rail_carousel','rail_xray','walkway_1','npc_customs','reveal_scan'],
+  'neon-lounge':['rail_rope_1','rail_rope_2','rail_jackpot','npc_marlowe','gag_1','reveal_stack'],
+  sugarloaf:['rail_cable','launch_tower','moving_gondola','gag_1','reveal_statue'],
+  amazon:['task_1','task_2','task_3','launch_pit','gag_1','reveal_fossil'],
+  brasilia:['task_1','ledge_marble','rail_pool_1','rail_pool_2','rail_pool_3','rail_pool_4','reveal_clerk'],
+  onsen:['task_1','task_2','task_3','launch_cloud','gag_1','reveal_yuzu'],
 };
 function triple(data:unknown): data is number[] {
   return Array.isArray(data) && data.length === 3 && data.every(Number.isFinite);
