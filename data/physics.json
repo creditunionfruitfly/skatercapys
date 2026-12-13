@@ -32,6 +32,7 @@
   "railBufferTicks": 9,
   "railAirWidth": 1.3,
   "railAirBufferTicks": 18,
+  "railChordTicks": 4,
   "railMinSpeed": 2,
   "railDrag": 0.4,
   "wallrideReach": 0.65,

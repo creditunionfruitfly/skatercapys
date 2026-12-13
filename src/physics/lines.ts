@@ -7,6 +7,7 @@ import type { RideState } from './ride.ts';
 import type { World } from './world.ts';
 
 const grip = action.trick | action.grind;
+const directions = action.push | action.brake | action.left | action.right;
 
 export function skateLines(world: World, s: RideState) {
   const { position: p, velocity: v } = s;
@@ -54,11 +55,21 @@ export function skateLines(world: World, s: RideState) {
           // Forgive sideways aim while retaining the original vertical and forward reach.
           const side = (dz * x - dx * z) * rules.railSnapRadius / rules.railAirWidth;
           d = Math.hypot(ahead, side, nearest.y - p.y);
-          if (d <= rules.railSnapRadius + s.speed * buffer * dt) s.railPending = true;
-          // On a parallel descent wait for the board to reach rail height so
-          // the player can finish an Up–Down manual before touchdown.
-          if (upTap && s.mode === 'air' && v.y < 0 && buffer > 1 &&
-              p.y + v.y * dt > nearest.y && ahead < s.speed * dt) continue;
+          // Include the fall when deciding whether W could still catch this line.
+          // A horizontal-only estimate can award a flip just before the grind.
+          const time = buffer * dt;
+          const reach = time * Math.hypot(s.speed, Math.abs(v.y) + rules.gravity * time / 2);
+          if (d <= rules.railSnapRadius + reach) s.railPending = true;
+          if (upTap && d <= range && buffer > 1) {
+            // Allow a slightly staggered Up + W plant or Up–Down manual.
+            // Commit immediately on the last reachable tick of a jump.
+            const y = p.y + v.y * dt - rules.gravity * dt * dt / 2;
+            const descending = s.mode === 'air' && v.y < 0;
+            const landing = descending && y <= world.ground(p, s.yaw).height + 1e-6;
+            const grace = rules.railAirBufferTicks - buffer < rules.railChordTicks;
+            const above = descending && y > nearest.y && ahead < s.speed * dt;
+            if (!landing && (grace || above) && Math.hypot(ahead, side, nearest.y - y) <= rules.railSnapRadius) continue;
+          }
         }
       }
       if (d <= range) { range = d; selected = rail; }
@@ -69,7 +80,7 @@ export function skateLines(world: World, s: RideState) {
     let dot = selected.ferrySpeed ? 0 : tangent.x * x + tangent.z * z;
     // Vert locks yaw perpendicular to the wall. Carve along the coping on Up,
     // or a neutral W on the way down. W on ascent and W + arrows still plant.
-    const arrows = held & (action.push | action.brake | action.left | action.right) || chord;
+    const arrows = held & directions || chord;
     const carve = upTap || (s.mode === 'vert' && v.y < 0 && !arrows);
     if (carve && selected.name.startsWith('coping_') && Math.abs(dot) < Math.SQRT1_2) {
       const steer = Number(!!(arrows & action.right)) - Number(!!(arrows & action.left));
@@ -177,7 +188,7 @@ export function skateLines(world: World, s: RideState) {
     if ((pressed & grip) || request) {
       airTap = airborne;
       upTap = !(pressed & grip);
-      chord = (held | pressed) & (action.push | action.brake | action.left | action.right);
+      chord = (held | pressed) & directions;
       buffer = airTap ? rules.railAirBufferTicks : rules.railBufferTicks;
     }
     if (!immunity && buffer && s.speed >= rules.railMinSpeed && snap(held)) return 'locked';

@@ -35,7 +35,7 @@ it.each(['KeyW', 'ArrowUp'])('catches an off-centre jetty approach with a short 
     const { s, frame, tap, jetty } = skate(classic);
     jetty();
     tap(key);
-    frame();
+    for (let i = 0; i < 5 && !s.rail; i++) frame();
     expect(s).toMatchObject({ mode: 'grind', rail: 'rail_jetty' });
   }
 });
@@ -73,9 +73,10 @@ it.each(['behind', 'out of reach', 'slow', 'already held', 'expired'])('ignores 
 it.each([false, true])('keeps the landing manual beside a rail (nose = %s)', nose => {
   const { s, frame, tap, jetty } = skate();
   jetty(.45);
-  s.position.y = .85;
+  s.position.y = .41;
   s.velocity.y = -3;
   tap(nose ? 'ArrowDown' : 'ArrowUp');
+  frame();
   frame();
   tap(nose ? 'ArrowUp' : 'ArrowDown');
   for (let i = 0; i < 14; i++) frame();
@@ -86,9 +87,10 @@ it.each([
   { keys: ['ArrowUp'], mode: 'grind', trick: 'nosegrind' },
   { keys: ['KeyW'], mode: 'lip', trick: 'rock-to-fakie' },
   { keys: ['ArrowUp', 'KeyW'], mode: 'lip', trick: 'nose-stall' },
+  { keys: ['ArrowUp'], mode: 'lip', trick: 'nose-stall', stagger: true },
   { keys: ['KeyW'], mode: 'grind', trick: '50-50', descending: true },
   { keys: ['ArrowUp', 'KeyW'], mode: 'lip', trick: 'nose-stall', descending: true },
-])('chooses $trick at the coping (descending = $descending)', ({ keys, mode, trick, descending }) => {
+])('chooses $trick at the coping (descending = $descending)', ({ keys, mode, trick, descending, stagger }) => {
   const { s, frame, input, run } = skate();
   const spawn = world.scene.getObjectByName('spawn_halfpipe')!;
   s.position.copy(spawn.position);
@@ -100,12 +102,14 @@ it.each([
     frame();
   }
   expect(s.mode).toBe('vert');
+  if (stagger) for (let i = 0; i < 6; i++) frame();
   if (descending) {
     for (let i = 0; i < 90 && (s.velocity.y >= 0 || s.position.y > 4.1); i++) frame();
     expect(s.mode).toBe('vert');
   }
   for (const key of keys) input.key(key, true);
   frame();
+  if (stagger) { frame(); input.key('KeyW', true); frame(); }
   for (const key of keys) input.key(key, false);
   for (let i = 0; i < 4 && !s.rail; i++) frame();
   expect(s).toMatchObject({ mode, rail: 'coping_half_right' });
