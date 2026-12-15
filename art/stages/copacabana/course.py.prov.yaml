@@ -1,5 +1,6 @@
-source: Copacabana. Original wave paving with umbrella pivots around a tower.
+source: Original wave paving, canopy roofs, mosaic seats and a beach rescue post.
 tool: Blender 5.3.1 and Python
-date: 2026-12-12
+date: 2026-12-15
 license: original
 author_role: environment
+notes: Includes the shared geometry kit in art/stages/sao-paulo/terraces.py.

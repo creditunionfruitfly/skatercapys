@@ -16,6 +16,10 @@ The seafront meets a field of alternating basalt and limestone waves. Treat the 
 
 Draw an independent wave tile. Space loose parasols across the promenade, protect the tower spine with a gate and cut a vert section into the beach. The Lifeguard Tower Spine approach faces down the start lane. Follow the CAPY route between the central approach, the technical return and the perimeter.
 
+### P8 revision, 2026-12-15
+
+Three striped kiosks carry an elevated wooden route from 2.7 to 3.72 m. The promenade cuts under the awnings at the cross-streets. Two smaller kiosks face the parasols, with a sand approach through mosaic seats, planter beds and short grindable edges. Black and white paving stays visible between the clusters and the central rescue tower. See the [route walkthroughs and replay inputs](../review/p8/city.md).
+
 ## Leave out
 
 No hotel names, alcohol or branded canopies. Keep real people, brands and logos out of the course.

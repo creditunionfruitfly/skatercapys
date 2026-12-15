@@ -16,6 +16,10 @@ A resort’s long white balconies, rooftop terraces and stepped skyline set the 
 
 Open a central hall for a sustained felt manual, a jackpot edge and consecutive velvet ropes. The rooftop links back to the atrium. The High-Roller Jackpot approach faces down the start lane. Follow the CAPYBARA route between the central approach, the technical return and the perimeter.
 
+### P8 revision, 2026-12-15
+
+The stair and bank climb to opposite ends of a 3.82 m spa deck. A brass rim offers a continuous grind around the spring. Its centre sits flush for the direct crossing. An aligned felt box catches riders returning down the bank. Two velvet hairpins curl around small felt islands south of the full-length manual pad. Decorative citrus reels have no wagering or payout logic. See the [route walkthroughs and replay inputs](../review/p8/city.md).
+
 ## Leave out
 
 Casino furnishings are scenery only. No real resort identity, stakes, betting or payouts. Keep real people, brands and logos out of the course.

@@ -16,6 +16,10 @@ Summer campuses give the school a deep concrete arcade, strips of glazing and a 
 
 Split the gym slab into two roofs with a launch pad and wrap the court with an alley of lunch tables. Keep a through route under the hall monitor’s patrol. The Gym Roof Transfer approach faces down the start lane. Follow the CAPY route between the central approach, the technical return and the perimeter.
 
+### P8 revision, 2026-12-15
+
+The low courtyard meets the two-metre soccer roofs at the stair flight. The school handrail, terrace and painted sideline continue to the press box at 3.05 m. The long ramp returns beside the parked buses. Across the courtyard, four granite tables and eight benches face the assembly quarter pipe. The roof launch spans the court and the far slab now has a sloped catch. See the [route walkthroughs and replay inputs](../review/p8/city.md).
+
 ## Leave out
 
 No school crest or real student names. Keep real people, brands and logos out of the course.

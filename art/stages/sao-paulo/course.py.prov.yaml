@@ -1,5 +1,6 @@
-source: A concrete school campus with a gym crossing and a patrolled courtyard.
+source: Original courts, linked school roofs, stair rails, canteen and bus circuit.
 tool: Blender 5.3.1 and Python
-date: 2026-12-12
+date: 2026-12-15
 license: original
 author_role: environment
+notes: Includes the shared geometry kit in art/stages/sao-paulo/terraces.py.

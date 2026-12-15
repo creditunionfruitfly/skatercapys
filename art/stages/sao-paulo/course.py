@@ -1,5 +1,6 @@
 """A concrete school campus with a gym crossing and a patrolled courtyard."""
 from kit import *
+from terraces import run,flight,bar,arrows
 
 main('fff1dd','tile')
 pickups([(-24,0), (13,0,2), (14,8), (-13,24)],(36,-22))
@@ -7,19 +8,44 @@ bowl(-4,-13,11,2.6)
 streets(-15,-17,17)
 # Gym courts. Two separate slabs, open room to roll down the far side.
 table('court', [(-23,0),(-14,2),(-2,2)],0,7,'f2efe5',group=surface('precast','concrete',3.4))
-table('gym',[(2,2),(15,2),(24,0)],0,7,'d0dad2',group=env)
-launch('gym',-2.88,0,9,6.1,2)
+# Catch early ollies on a bank instead of the blind face of the second court.
+table('gym',[(-1.6,0),(2,2),(15,2),(24,0)],0,7,'d0dad2',group=env)
+launch('gym',-2.88,0,9,6.1,2,7.04)
+for side in (-1,1):
+    mark(-10,side*2.74,7.1,.16,accent,2.02)
+    mark(2,side*2.74,11,.16,primary,2.02)
+    arrows(-8,side*1.75,1,primary,2)
+    arrows(3.4,side*1.75,1,primary,2)
 gap(0,-2,2.6,0,7)
 ring(paint,accent,8,2.017,0,2)
 mark(7.94,-3.5,.12,7,chalk,2.016)
 for z in (-3.53,3.53):
-    for x in (-14,2):
-        fence(x,z,12,2)
+    if z<0:
+        for x,n in ((-14,2),(-8,6),(2,6)): fence(x,z,n,2)
+    else:
+        for x in (-14,2): fence(x,z,12,2)
 for x in (-12,14):
     for z in (-1.52,1.52):
         rod(env,chalk,(x,2,z),(x,3.74,z),.06)
     rod(env,chalk,(x,3.74,-1.52),(x,3.74,1.52),.06)
-stairs('bleacher',-17,-4.78,6,1.25,.333)
+# Stair flight and crosscourt rail reach the near roof by its open north gate.
+flight('bleacher',-23,-5.04,9,1.54,0,2)
+run('terrace',[(-14,2),(-8,2),(-2,0)],-4.27,1.54)
+bar('school_rail',[(-23,0),(-14,2),(-8,2)],-4.92)
+# The top of the second goal court opens onto another full-height sideline.
+run('gym_walk',[(-10,2),(-3.5,2)],11,6,'6db8ba',cross=True)
+run('gym_west',[(1,0),(8,2)],-4.27,1.54,'6db8ba')
+run('gym_east',[(14,2),(21,0)],-4.27,1.54,'6db8ba')
+bar('balcony',[(-10,2),(-5.42,2)],8.14,cross=True)
+run('annex',[(8,2),(14,2),(20,3.05),(22,3.05),(31,0)],-12.55,5.1,'fff7cc')
+bar('press_box',[(8,2),(14,2),(20,3.05),(22,3.05),(31,0)],-14.87)
+flight('annex_stairs',13.97,-10,9.07,1.52,0,3.05)
+bar('short_return',[(14,0),(23,3.05)],-8.59)
+for xx in (14.84,17.4,20):
+    mark(xx,-14.5,.16,4.2,chalk,2+(min(xx,20)-14)*1.05/6+.04)
+arrows(9,-12,1,primary,2)
+arrows(30.2,-16.2,-1,primary)
+arrows(-29,-4.31,1,primary)
 # Court patrol runs across the paint, perpendicular to the safe return route.
 spawn('courtyard',-27,8)
 for i,x in enumerate((-21,21),1):
@@ -128,3 +154,41 @@ for z in (-16,16):
 for x in (-30,-28,-26):
     for z in (-5.6,4.4): mark(x,z,.64,1.22,chalk)
 for z in (-4.77,4.77): mark(-39,z,17,.137,accent)
+
+# Street furniture splits the lunch line. The two pairs of benches lead to
+# skateable end tables. Players can also slalom through the aisle.
+for j,x in enumerate((-23,-12,-1,10)):
+    for k,z in enumerate((13.77,17.51)):
+        a=x+(.9 if k else .38)
+        key='bench_'+str(j)+'_'+str(k)
+        block(key,'684535',a,z,5.25,.285,.45,'wood')
+        box(env,'c88b45',a-.05,.267,z-.05,5.35,.067,.55)
+        line('ledge_'+key,(a,.334,z),(a+5.25,.334,z),'wood')
+        for dx in (.34,4.75): box(iron,primary,a+dx,.022,z-.07,.15,.24,.59)
+    for dx in (.54,5.9):
+        box(iron,primary,x+dx,.04,14.97,.23,.39,1.78)
+run('lunch_entry',[(-26,0),(-23,.54)],15.84,1.68)
+run('lunch_exit',[(17,.54),(20,0)],15.84,1.68)
+transition('library',-31,-12,7,2.2,-1)
+transition('assembly',30.14,15.3,5.65,2.05,1,.55)
+spawn('annex',21,-12.4,3.05,pi*.92)
+spawn('press',10,-12.2,2)
+spawn('lunch',-30,15.84)
+spawn('gym_gate',-11,0,2)
+spawn('bus_loop',-27,-24)
+spawn('bleachers',-31,-4.31)
+for x,z,d in ((-25,-12,-1),(22,15,1),(8,-24,1),(-2,-24,1)):
+    arrows(x,z,d,primary)
+# A marked low loop connects the bus bays to the north set of handrails.
+for x in range(-36,34,4):
+    mark(x,-21,2,.12,accent)
+    mark(x,-26,2,.12,accent)
+    mark(x,-20.9,.17,.65,chalk)
+for x in (32,39):
+    mark(x,-19,.17,39,accent)
+for z in (7,-6):
+    for i in range(7): mark(32+i,z,.56,1.4,chalk)
+run('bus_island',[(-5,0),(-1,.78),(4,.78),(7,0)],-24,3.8,'ceada5')
+bar('yellow_curb',[(-5,0),(-1,.78),(4,.78),(7,0)],-25.72,h=.31)
+for x in (-4,.5,5):
+    arrows(x,-19.42,-1,primary)
