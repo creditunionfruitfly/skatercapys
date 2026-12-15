@@ -1,5 +1,6 @@
-source: Connected roof terraces above a colorful hillside.
+source: Telhados do Morro. Original multilevel rooftop map, balconies, Portuguese stencil art, cable grinds and hanging fabrics.
 tool: Blender 5.3.1 and Python
-date: 2026-12-12
+date: 2026-12-15
 license: original
 author_role: environment
+notes: User-provided Krita route schematic used for design direction. Shared geometry helpers documented in art/stages/morro/morro_kit.py.prov.yaml.

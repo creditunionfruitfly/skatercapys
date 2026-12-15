@@ -1,6 +1,6 @@
 # Stage 4 — Telhados do Morro
 
-Environment Artist, 2026-12-12. Pre-blockout brief for Santa Teresa Rio de Janeiro. References stay linked only.
+Environment Artist, 2026-12-15. Santa Teresa, Rio de Janeiro. References stay linked only. The supplied Stage 04 Krita drawing informed route connections and relative heights.
 
 ## Sources to study
 
@@ -14,7 +14,9 @@ Use a high viewpoint over occupied roof decks. Mix brick, painted plaster, ribbe
 
 ## Change for skating
 
-Join the roof terraces with a four-metre alley crossing. Low sagging lines follow a separate street. A tank sits below a second rooftop for the acid drop. The Brick Alley Transfer approach faces down the start lane. Follow the CAPY route between the central approach, the technical return and the perimeter.
+The 3 m bank and stair terrace feed a 5.4 m hub. A footbridge leads west to a descending alley. Across the hub a ramp climbs to the 8.5 m laundry roof, then a high bridge reaches the 11.5 m tank roof. Three varais drop to the west deck, hub and court. Each has a tiled approach, striped gateway, hanging shirts and a level runout. The long descent clears the transverse bridge. The court's flared banks receive transfers from the halfpipe.
+
+Brick Alley Transfer retains its central takeoff and landing. A lower bank catches short approaches. The two low wires and moving kites carry Kite Run and the linked-wire goal. Follow CAPY through the entry slope, the landing and the low lane to the pool terrace.
 
 ## Leave out
 
@@ -31,4 +33,4 @@ No poverty or crime caricature, policing or real addresses. Neighborhood and Por
 
 ## Signage and checks
 
-Pictograms and numbers only. Portuguese gap labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+Hand-painted Portuguese signs mark the roof, ascent, lookout, alley and court. Neighborhood and language review with Brazilian players remains open. [P8 route notes](../review/p8/roofs.md) cover the six gaps, loop tests and recovery banks.
