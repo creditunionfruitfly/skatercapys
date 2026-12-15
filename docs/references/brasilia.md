@@ -31,3 +31,7 @@ No state insignia, real officeholders or political campaign symbols. Keep real p
 ## Signage and checks
 
 Pictograms and numbers only. Portuguese gap labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+
+## P8 course pass · 2026-12-15
+
+Sloped twin galleries, plaza stairs, marble pool circuit and a dome-to-saucer drop. The new line uses the existing material set. Geometry, landing marks and rail profiles are original. See the [ride guide](../review/p8/heights.md) for the tested connections.

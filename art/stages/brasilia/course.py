@@ -1,5 +1,6 @@
 """White concrete, twin spires, a dome-to-saucer drop and reflecting pools."""
 from kit import *
+from routes import raised, arc, stair_run, halo
 
 main('fffef4','marble')
 tags['col_floor']['pumpHills']=True
@@ -89,3 +90,63 @@ for i in range(15):
     x=-39+i*.51
     for z in (-2.63,2.63):
         face(paint,accent,(x,.021,z-.34),(x,.021,z+.34),(x+.39,.021,z))
+
+# The two curling galleries touch the same high walk. Their open undersides
+# leave an uninterrupted return to the concrete ramp and the wallride.
+marble=surface('galeria','concrete',4)
+def gallery(name,points,w=5.2,**kw):
+    raised(name,points,w,'f4f7e9','marble',edge=teal,plate=marble,stripe=True,**kw)
+
+for side,name in [(-1,'west'),(1,'east')]:
+    x=side*24
+    start=pi if side<0 else 0
+    orbit=arc(x,-14,8.5,start,start-side*pi/2,4.2,5.6,16)
+    gallery('balcony_'+name,[(side*32.5,0,-2.8)]+orbit,rail_side=side)
+    # Return along a lower rim or cut across the hollow of the saucer.
+    col='col_dish_'+name
+    tags[col]=dict(material='marble')
+    rows=[]
+    for r,dy in [(5.9,0),(4.5,-.54),(3,-.79),(1.7,-.82)]:
+        rows.append(arc(x,-14,r,start,start-side*pi/2,4.2+dy,5.6+dy,16))
+    for a,b in zip(rows,rows[1:]):
+        for i in range(len(a)-1):
+            pts=[a[i],a[i+1],b[i+1],b[i]][::side]
+            for g in (col,marble):
+                face(g,'d9eeed',*pts)
+                face(g,'5f9397',*[(u,v-.25,w) for u,v,w in reversed(pts)])
+    for p,q in zip(rows[-1],rows[-1][1:]):
+        for g in (col,marble):
+            face(g,teal,p,q,(q[0],q[1]-.25,q[2]),(p[0],p[1]-.25,p[2]))
+    path('saucer_'+name,[(u,h+.33,v) for u,h,v in rows[-1]],accent,'marble')
+    for i in (1,6,11,15):
+        u,h,v=orbit[i]
+        for dx in (-1,1):
+            rod(env,chalk,(u,0,v),(u+dx,h-.27,v),.19,7,.36)
+        disc(env,teal,u,.2,v,.41,.42,n=8)
+    halo(side*32.5,0,0,2.05)
+    spawn(name,side*32.5,1,0,-pi/2)
+gallery('skyway',[(-24,5.6,-22.5),(-14,5.6,-22.5),(-5,6.7,-22.5),
+                  (3,6.7,-22.5),(13,5.6,-22.5),(24,5.6,-22.5)],braces=1)
+path('gallery_high',[(-23,6,-25.06),(-14,6,-25.06),(-5,7.1,-25.06),
+                     (3,7.1,-25.06),(12.9,6,-25.06)],teal)
+gallery('dome_link',[(-9,3,-4),(-9,3,-7),(-14,5.6,-19.9),(-14,5.6,-20.1)],4.5)
+stair_run('plenary',-.6,-29,3.9,5.6,30,'cedbdc')
+gallery('landing',[(15,5.6,-27.05),(24,5.6,-27.05)],3.9)
+for x in (-17,18):
+    halo(x,5.6,-22.5,1.9)
+spawn('vista',-16,-22.5,5.6,.55)
+spawn('podium',18,-27,5.6,pi)
+
+# Additional pool-side curb loop. Open corners give a clear channel for
+# turning, while the short polished rails cross between the long edges.
+for i,x in enumerate((-28,-12.5,3,18.5)):
+    ledge('pool_'+str(i),x,18.48,9.9,'e5edee',.34,'marble',.58)
+    for j in (0,1):
+        u=x+(.18 if j==0 else 9.75)
+        path('rim_'+str(i)+'_'+str(j),[(u,.28,16.39),(u,.47,17.36),(u,.41,18.46)],teal)
+# The aiming keys taper to the lip and pick up again in the saucer.
+for z in (-2.9,2.9):
+    for x in range(-10,0,2): mark(x,z,1.47,.24,accent,3.032)
+    for x in (1.4,3.1,4.8): mark(x,z,1.15,.21,teal,.033)
+chevrons(-4,0,teal,3.04,5)
+halo(4,0,0,2.53)

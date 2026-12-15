@@ -76,6 +76,18 @@ describe.each(['spike_lod0', 'spike_lod1'])('%s', file => {
       player.step(s, 0);
       expect(side()).toBeCloseTo(-Math.sin(1.08));
     }
+    // The lateral carve banks toward the intended side through a spin.
+    for (const roll of [-.15,.15]) {
+      s.roll = roll;
+      for (const spin of [0,180,360,900]) {
+        s.spin = spin;
+        player.step(s, 0);
+        const normal = new Vector3(0,1,0).applyQuaternion(scene.quaternion);
+        expect(normal.z).toBeCloseTo(Math.sin(roll), 6);
+        expect(normal.y).toBeGreaterThan(0);
+      }
+    }
+    s.roll = 0;
     s.transfer = true;
     player.step(s, 0);
     s.transfer = false;

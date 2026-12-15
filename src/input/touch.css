@@ -23,8 +23,12 @@
   clip-path:polygon(2% 4%,60% 2%,61% 4%,100% 0,98% 97%,3% 100%,0 60%);
 }
 #rotate p { margin:2em 0 0; font:700 clamp(16px,4.3vw,26px)/1.35 system-ui,sans-serif; }
+body[data-touch] {
+  --btn:clamp(50px,14.7vmin,76px);
+  --stick-edge:max(5vw,calc(env(safe-area-inset-left) + 12px));
+  --keys-edge:max(4.5vw,calc(env(safe-area-inset-right) + 12px));
+}
 #touch-controls {
-  --btn:clamp(46px,14.7vmin,76px);
   position:fixed; inset:0; pointer-events:none; z-index:4; color:#fff5df;
   -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;
 }
@@ -37,7 +41,7 @@ body:has(dialog[open]) #touch-controls, body:has(#boarding:not([hidden])) #touch
 }
 #stick {
   position:absolute; width:calc(2.15*var(--btn)); aspect-ratio:1;
-  left:max(5vw,calc(env(safe-area-inset-left) + 12px)); bottom:max(7vh,calc(env(safe-area-inset-bottom) + 16px));
+  left:var(--stick-edge); bottom:max(7vh,calc(env(safe-area-inset-bottom) + 16px));
   border-radius:50%; background:radial-gradient(circle, #1b1714a8 0 55%,#191814a8 55%)!important;
 }
 #stick::before, #stick::after {
@@ -53,7 +57,7 @@ body:has(dialog[open]) #touch-controls, body:has(#boarding:not([hidden])) #touch
 }
 #stick.held i { background:#ff5746; }
 #trick-pad {
-  position:absolute; right:max(4.5vw,calc(env(safe-area-inset-right) + 12px));
+  position:absolute; right:var(--keys-edge);
   bottom:max(6vh,calc(env(safe-area-inset-bottom) + 16px)); display:grid;
   grid-template-columns:repeat(3,var(--btn)); gap:calc(.095 * var(--btn));
 }
@@ -72,14 +76,68 @@ body:has(dialog[open]) #touch-controls, body:has(#boarding:not([hidden])) #touch
     right:max(18px,calc(env(safe-area-inset-right) + 10px));
     top:max(12px,env(safe-area-inset-top)); min-width:44px; min-height:44px;
   }
-  body[data-touch] #session .tally { left:max(18px,calc(env(safe-area-inset-left) + 10px)); }
-  body[data-touch] #session .feed { width:40vw; left:30vw; transform:none; bottom:max(5vh,env(safe-area-inset-bottom)); }
-  body[data-touch] #captions:not(:empty) { top:9vh; right:50%; bottom:auto; transform:translateX(50%); font-size:clamp(12px,2.8vmin,20px); }
-  body[data-touch] #now-playing:not(:empty) { top:calc(3.6em + 7vmin); bottom:auto; left:max(var(--inset),env(safe-area-inset-left)); font-size:clamp(11px,2.6vmin,19px); }
+  /* Reserve the middle for the timer, meter and skater. Captions sit below
+     pause, opposite the stacked score, collectibles and track announcement. */
+  body[data-touch] {
+    --hud-size:calc(var(--text-scale,1) * clamp(14px,2.6vmin,25px));
+    --hud-top:max(12px,env(safe-area-inset-top));
+    --hud-left:max(18px,calc(env(safe-area-inset-left) + 10px));
+    --track-top:calc(var(--hud-top) + 3.22 * var(--hud-size));
+  }
+  body[data-touch]:has(.letters i) { --track-top:calc(var(--hud-top) + 4.64 * var(--hud-size)); }
+  body[data-touch] #session .tally {
+    top:var(--hud-top); left:var(--hud-left); display:grid; grid-template-columns:auto minmax(0,1fr);
+    width:min(34vw,14em); height:3.68em; box-sizing:border-box; padding:.36em .55em;
+  }
+  body[data-touch] #session strong { margin-left:.2em; text-align:right; font-size:1.35em; }
+  body[data-touch] #session .tally label { grid-column:1/-1; margin-top:.22em; }
+  body[data-touch] #session progress { min-width:0; flex:auto; width:0; }
+  body[data-touch] #session time.timed { top:var(--hud-top); }
+  body[data-touch] #session .letters {
+    top:calc(var(--hud-top) + 3.14em); left:var(--hud-left); transform:skew(-5deg); gap:.1em;
+  }
+  body[data-touch] #session .letters i { min-width:.89em; padding:.03em; }
+  body[data-touch] #session .balance.vertical {
+    left:min(60vw,calc(50% + 12vmin)); top:55%;
+  }
+  body[data-touch]:has(#view[data-camera="close-up"]) #session .balance.vertical {
+    left:min(60vw,calc(50% + 23vmin));
+  }
+  body[data-touch]:has(#view) #session:has(.mission:not(:empty)) .balance:not(.vertical) { top:40%; }
+  body[data-touch] #session:not(:has(time.timed)) .mission:not(:empty) {
+    left:calc(var(--hud-left) + min(34vw,11.2 * var(--hud-size)) + 12px);
+    right:max(82px,calc(env(safe-area-inset-right) + 74px));
+    top:var(--hud-top); width:auto; max-width:none; transform:none; font-size:max(12px,.77em);
+    padding:.32em .5em; line-height:1.14;
+  }
+  body[data-touch]:has(#session .mission:not(:empty)) #captions:not(:empty) {
+    top:calc(var(--hud-top) + max(67px,3.65 * var(--hud-size)));
+  }
+  body[data-touch] #session:has(time.timed) .mission:not(:empty) {
+    top:calc(var(--hud-top) + 2.24 * var(--hud-size)); max-width:24vw;
+    font-size:max(12px,.67em); padding:.2em .4em; line-height:1.14; overflow-wrap:anywhere;
+  }
+  body[data-touch] #session .feed {
+    left:calc(var(--stick-edge) + 2.15 * var(--btn) + 7px);
+    right:calc(var(--keys-edge) + 3.19 * var(--btn) + 7px);
+    width:auto; transform:none; bottom:max(5vh,env(safe-area-inset-bottom)); overflow-wrap:anywhere;
+  }
+  body[data-touch] #captions:not(:empty), body[data-touch] #now-playing:not(:empty) {
+    bottom:auto; box-sizing:border-box; padding:.32em .52em; max-width:34vw; line-height:1.18;
+  }
+  body[data-touch] #captions:not(:empty) {
+    top:calc(var(--hud-top) + max(50px,2.4 * var(--hud-size)));
+    right:max(14px,calc(env(safe-area-inset-right) + 10px));
+    font-size:calc(var(--text-scale,1) * clamp(12px,2.8vmin,20px));
+  }
+  body[data-touch] #now-playing:not(:empty) {
+    left:var(--hud-left); top:var(--track-top);
+    font-size:calc(var(--text-scale,1) * clamp(11px,2.6vmin,19px));
+  }
   body[data-touch] #title { padding-inline:max(5vw,env(safe-area-inset-left)) max(5vw,env(safe-area-inset-right)); }
   body[data-touch] #panel { max-height:78dvh; max-width:calc(88vw - env(safe-area-inset-left) - env(safe-area-inset-right)); }
-  body[data-touch] #panel article button { min-height:42px; }
-  body[data-touch] #panel #player button { width:max(42px,2em); }
+  body[data-touch] #panel article button { min-height:44px; }
+  body[data-touch] #panel #player button { width:max(44px,2em); }
   body[data-touch] #panel label { min-height:44px; }
   body[data-touch] #panel:has(.pause-actions) {
     width:min(750px,87vw); max-height:86dvh; padding:.5em .8em;
@@ -91,4 +149,32 @@ body:has(dialog[open]) #touch-controls, body:has(#boarding:not([hidden])) #touch
     grid-template-columns:minmax(0,1fr) repeat(5,auto) minmax(56px,18%);
   }
   body[data-touch] #panel:has(.pause-actions) .label { grid-column:1; width:100%; }
+}
+
+@media (orientation:landscape) and (max-height:500px) {
+  /* Five rows preserve the eight menu targets even on a 568 x 320 phone. */
+  body[data-touch] #title {
+    grid-template-columns:53fr 47fr; padding-block:2vh max(2vh,env(safe-area-inset-bottom));
+  }
+  body[data-touch] #title nav:has(#career) {
+    grid-template-columns:repeat(2,minmax(0,1fr)); transform:rotate(-2deg); gap:clamp(3px,1vmin,6px);
+  }
+  body[data-touch] #title nav:has(#career) :is(#single,#play,#school,#controls) { grid-column:auto; }
+  body[data-touch] #title nav:has(#career) button:not(#career) {
+    min-height:44px; font-size:calc(var(--text-scale,1) * clamp(12px,2vw,18px));
+    padding:.24em .53em; transform:none;
+  }
+  body[data-touch] #title nav:has(#career) #career {
+    min-height:44px; font-size:calc(var(--text-scale,1) * clamp(17px,5vmin,24px));
+    padding:.16em .42em; transform:translateX(-3%);
+  }
+  body[data-touch] #title #player { margin-top:0; padding-top:1.3vmin; }
+  body[data-touch] #title #player button { min-width:44px; min-height:44px; }
+  body[data-touch] #title #player .label { min-width:0; }
+  body[data-touch] #panel .pause-actions > button { padding:.18em .4em; }
+  body[data-touch] #panel:has(.pause-actions) #close { position:static; width:44px; }
+  body[data-touch] #panel:has(.pause-actions) h2 { margin-block:0 .18em; }
+}
+@media (orientation:landscape) and (max-height:355px) {
+  body[data-touch] #title nav:has(#career) img { display:none; }
 }

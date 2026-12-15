@@ -11,6 +11,7 @@ interface Options {
   rail?: string;
   landmark?: boolean;
   finish?: boolean;
+  slowReturnFrom?: number;
   maxTicks?: number;
 }
 
@@ -40,7 +41,7 @@ export function skate(world: World, id: string, targets: Target[], options: Opti
       id === 'capivarao' && p.x > 12 || id === 'rio-airport' && p.x > 15 ||
       id === 'onsen' && p.x > 22
     ) || id === 'amazon' && landmark && p.x > 11 ||
-      options.finish && id === 'onsen' && corner >= 2 && p.x < -20;
+      options.finish && id === 'onsen' && corner >= (options.slowReturnFrom ?? 2) && p.x < -20;
     const braking = tight && state.speed > 5.4;
     coast = braking ? 23 : Math.max(0,coast-1);
     const keys: string[] = braking ? ['ArrowDown'] : tight || coast ? [] : ['ArrowUp'];
@@ -89,5 +90,5 @@ export const golden: Record<string,Target[]> = {
   'sugarloaf': [[-35,21,'collect']],
   'amazon': [[-29,-19.8],[35,-19.8],[35,-26,'collect']],
   'brasilia': [[-29,21],[36,21,'collect']],
-  'onsen': [[-38,-18],[-36,-25,'collect']],
+  'onsen': [[-34,-20],[-36,-25,'collect']],
 };

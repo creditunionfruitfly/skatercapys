@@ -56,12 +56,16 @@ export function skateLines(world: World, s: RideState) {
   }
 
   // Forgive sideways aim while retaining the original vertical and forward reach.
-  function airDistance(point: Vector3, x: number, z: number) {
+  function airDistance(point: Vector3, x: number, z: number, name: string) {
     const dx = nearest.x - point.x, dz = nearest.z - point.z;
     const ahead = dx * x + dz * z;
     if (ahead < -1e-6) return Infinity;
     const side = (dz * x - dx * z) * rules.railSnapRadius / rules.railAirWidth;
-    return Math.hypot(ahead, side, nearest.y - point.y);
+    // A fast rising board may clear the lip between two key samples. Test
+    // the last tick of vertical travel so Up + W still has chord grace.
+    const rise = s.mode === 'vert' && name.startsWith('coping_') ? Math.max(0, v.y * dt) : 0;
+    const dy = point.y - nearest.y;
+    return Math.hypot(ahead, side, dy > 0 ? Math.max(0, dy - rise) : dy);
   }
 
   function blockedExit(point: Vector3, direction: number) {
@@ -84,7 +88,7 @@ export function skateLines(world: World, s: RideState) {
         if (rail.ferrySpeed) {
           if (upTap || buffer <= rules.railAirBufferTicks - rules.railBufferTicks) continue;
         } else {
-          d = airDistance(p, x, z);
+          d = airDistance(p, x, z, rail.name);
           // Include the fall when deciding whether W could still catch this line.
           // A horizontal-only estimate can award a flip just before the grind.
           const time = buffer * dt;
@@ -102,7 +106,7 @@ export function skateLines(world: World, s: RideState) {
             const above = descending && next.y > nearest.y && ahead < s.speed * dt;
             if (!landing && (grace || above)) {
               rail.line.closestPointToPoint(next, true, nearest);
-              if (airDistance(next, x, z) <= rules.railSnapRadius) continue;
+              if (airDistance(next, x, z, rail.name) <= rules.railSnapRadius) continue;
             }
           }
         }

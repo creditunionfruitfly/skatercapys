@@ -3,7 +3,8 @@ import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/te
 /** The live Pages build, unless LIVE_URL points elsewhere. */
 export const DEFAULT_LIVE_URL = 'https://creditunionfruitfly.github.io/skatercapys/';
 
-const PREVIEW_PORT = 4173;
+// Isolate local review builds when more than one worktree runs the suite.
+const PREVIEW_PORT = Number(process.env.PREVIEW_PORT ?? 4173);
 
 /**
  * Shared Playwright setup for the local smoke test (`npm run test:e2e`, against

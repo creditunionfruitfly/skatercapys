@@ -28,7 +28,7 @@ test('banks a Smart kickflip, switches to Classic, remaps and banks a second kic
   expect(errors).toEqual([]);
 });
 
-test('starts a Classic session from the direct URL and pauses by gamepad', async ({page}) => {
+test('cycles and rebinds the gamepad chase button in a paused Classic session', async ({page}) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator,'getGamepads',{value: () => [{
       mapping:'standard',axes:[0,0],
@@ -38,15 +38,37 @@ test('starts a Classic session from the direct URL and pauses by gamepad', async
   await page.goto('./?stage=testpark&lang=pt-BR&layout=classic&assist=1&tap=12');
   await expect(page.locator('body')).toHaveAttribute('data-ready','true',{timeout:30_000});
   await expect(page.getByRole('progressbar',{name:'Especial'})).toBeVisible();
-  const control = (i:number) => page.evaluate(key => {document.body.dataset.key=String(key);},i);
+  const control = (i:number) => page.evaluate(key => {
+    document.body.dataset.key = String(key);
+    return new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  },i);
+  const view = page.locator('#view');
+  await control(11);
+  await expect(view).toHaveAttribute('data-camera','medium');
   await control(9);
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible({timeout:15_000});
   await expect(dialog.getByRole('combobox')).toHaveValue('Clássico');
   await expect(dialog.getByRole('checkbox')).toBeChecked();
   await expect(dialog.getByRole('slider')).toHaveValue('12');
+  await control(11);
+  await expect(view).toHaveAttribute('data-camera','medium');
   await control(1);
   await expect(dialog).toBeHidden({timeout:15_000});
   await control(-1);
+  await control(11);
+  await expect(view).toHaveAttribute('data-camera','close-up');
+  await control(9);
+  await dialog.getByText('Alterar controles').click();
+  await dialog.getByRole('button',{name:/Ollie .* Controle A/}).click();
+  await control(11);
+  await expect(dialog.getByRole('button',{name:/Ollie .* Controle R3/})).toBeVisible();
+  await control(1);
+  await expect(dialog).toBeHidden();
+  await control(-1);
+  await control(11);
+  await control(-1);
+  await expect(view).toHaveAttribute('data-motion','air');
+  await expect(view).toHaveAttribute('data-camera','close-up');
   await expect(page.locator('#title')).toHaveCount(0);
 });

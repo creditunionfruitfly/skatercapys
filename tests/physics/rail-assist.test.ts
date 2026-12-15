@@ -118,7 +118,7 @@ it.each([
   expect(s.mode).toBe('vert');
   if (stagger) for (let i = 0; i < 6; i++) frame();
   if (descending) {
-    for (let i = 0; i < 90 && (s.velocity.y >= 0 || s.position.y > 4.1); i++) frame();
+    for (let i = 0; i < 150 && (s.velocity.y >= 0 || s.position.y > 4.1); i++) frame();
     expect(s.mode).toBe('vert');
   }
   for (const key of keys) input.key(key, true);

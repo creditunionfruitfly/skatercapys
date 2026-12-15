@@ -1,6 +1,6 @@
 import {
   BackSide, BoxGeometry, CanvasTexture, Color, Fog, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry,
-  ShaderMaterial, SphereGeometry, SRGBColorSpace, type WebGLRenderer,
+  ShaderMaterial, SphereGeometry, SRGBColorSpace,
   type DirectionalLight, type HemisphereLight, type Object3D, type PerspectiveCamera, type Scene,
 } from 'three';
 
@@ -85,11 +85,25 @@ function signs(scene:Scene,stage:string) {
   }
 }
 
-export function stageArt(scene:Scene,skater:Object3D,camera:PerspectiveCamera,renderer:WebGLRenderer,park:Object3D,
+export function stageArt(scene:Scene,skater:Object3D,camera:PerspectiveCamera,park:Object3D,
   key:DirectionalLight,fill:HemisphereLight,stage:string,deck='default') {
   dressBoard(skater,deck);
   const palette = palettes[stage];
-  if (!palette) return;
+  skater.traverse(node=>{ if (node instanceof Mesh) node.castShadow = true; });
+  park.traverse(node=>{
+    if (!(node instanceof Mesh) || !node.visible) return;
+    node.receiveShadow=true;
+    node.castShadow=/^(architecture|vegetation|surface_metal|surface_wood)/.test(node.name);
+  });
+  if (!palette) {
+    key.position.normalize().multiplyScalar(80);
+    key.shadow.mapSize.setScalar(2048);
+    key.shadow.normalBias = .043;
+    key.shadow.intensity = .52;
+    Object.assign(key.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:2,far:170});
+    key.shadow.camera.updateProjectionMatrix();
+    return;
+  }
   signs(scene,stage);
   const [horizon,zenith,light,ground,strength,offset] = palette;
   camera.far = 240;
@@ -98,22 +112,14 @@ export function stageArt(scene:Scene,skater:Object3D,camera:PerspectiveCamera,re
   key.intensity = strength;
   key.position.set(.85,stage==='morro'?.26:.74,offset).normalize();
   const sunDirection = key.position.clone();
-  // Project static architecture once at load. Moving actors retain contact shadows.
+  // Park light points down toward the bowl, independently of the sky disc.
   key.position.set(.85,stage==='morro'?.65:1.3,offset).normalize().multiplyScalar(90);
-  key.castShadow = renderer.shadowMap.enabled = true;
   key.shadow.normalBias=.043;
   key.shadow.bias=-.00023;
   key.shadow.intensity=.52;
   key.shadow.mapSize.setScalar(2048);
   Object.assign(key.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:2,far:180});
   key.shadow.camera.updateProjectionMatrix();
-  renderer.shadowMap.autoUpdate=false;
-  renderer.shadowMap.needsUpdate=true;
-  park.traverse(node=>{
-    if (!(node instanceof Mesh) || !node.visible) return;
-    node.receiveShadow=true;
-    node.castShadow=/^(architecture|vegetation|surface_metal|surface_wood)/.test(node.name);
-  });
   fill.color.setHex(0xfff6ec);
   fill.groundColor.setHex(ground);
   fill.intensity = 1.65;

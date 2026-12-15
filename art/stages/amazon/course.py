@@ -1,10 +1,13 @@
 """Canopy field station, spring leaves and an eighteen metre river crossing."""
 from kit import *
+from routes import raised, halo, arc, high_quarter
 
 main('fed9bc','wood','deck',cut=(-9,9,-5,12))
-pickups([(-21,0),(21,0),(-14,8),(16,8),(-8,16),(-2,24),(10,-14),(27,-21)],(35,-26))
-bowl(9,-13,11,2.9,6)
+tags['col_floor']['pumpHills']=True
+pickups([(-21,0),(21,0),(-14,8),(16,8),(-8,16),(-2,24),(6.4,-14),(27,-21)],(35,-26))
+bowl(5.4,-13,11,2.9,6)
 streets(-8,-25,13)
+spawn('transfer',-16,-24)
 sea(-.9,'236965')
 # The actual void measures exactly 18 metres. The launch starts slightly inland.
 launch('pit',-9.74,0,14,14,width=7)
@@ -78,7 +81,7 @@ for side in (-1,1):
     for z in range(-28,30,5):
         palm(44*side,z,uniform(7,15))
 
-mural(-1.91,-13,11,2.9)
+mural(-5.51,-13,11,2.9)
 # Field station portal on both banks and windblown survey streamers.
 for x in (-12,12):
     for z in (-4,4):
@@ -104,3 +107,79 @@ for d in (-1,1):
 for z in (-19,19):
     for i in range(5):
         oval(terrain,'1e634a',(44,8+i*2,z-6+3*i),(9,5,7))
+
+# A full climbing helix wraps the hollow trunk. The high exit crosses the
+# ground-level approach once, well above the rider and the chase camera.
+turn=arc(-22,-14,8.5,-pi/2,3*pi/2,0,8.4,48)
+turn=[(x,min(i*.278,2.78+(i-10)*5.62/38),z) for i,(x,y,z) in enumerate(turn)]
+raised('spiral',turn,4.8,'f6bd77',edge='9bcd30',stripe=True,rail_side=-1)
+spawn('roots',-32,-22.5)
+spawn('crown',-22,-22.5,8.4,.15)
+chevrons(-29,-22.5,accent)
+for i in range(10,47,5):
+    x,h,z=turn[i]
+    # Split bamboo struts leave the log tunnel and the north shortcut open.
+    if abs(z+14)<4 or z<-19: continue
+    for dx in (-.29,.29):
+        rod(env,'905b39',(x+dx*1.8,0,z),(x+dx,h-.28,z),.142,6)
+        disc(env,'c69a4c',x+dx,h-.93,z,.19,.19,n=6)
+for x in (-24,-21,-18):
+    rod(env,'734428',(x,3.23,-14),(x,11,-14),.76,8,.49)
+    for j in range(5):
+        a=j*1.26
+        p=(x+2.72*cos(a),12+sin(6*a),-14+2.52*sin(a))
+        rod(env,'60422b',(x,7,-14),p,.34,7,.21)
+        oval(plants,pick(('2e754d','4fa24d','8cc34c')),p,(3.4,2.2,3),8,4)
+
+# A shaded research viaduct and a halfpipe high in the treetops. One
+# wide path bypasses the vert wall, the other goes up its curved face.
+ridge=[(-22,8.4,-22.5),(-14,8.4,-22.5),(-4,9.7,-23.4),
+       (6,9.7,-23.4),(16,8.4,-22.5),(35,8.4,-22.5)]
+raised('lab',ridge,4.8,'f9d89a',edge=leaf,rail_side=-1,stripe=True)
+for x in (-14,16):
+    halo(x,8.4,-22.5,1.6)
+for x in (-13.6,16,32):
+    for z in (-24.3,-20.7):
+        rod(env,'623e2b',(x,-.01,z),(x,8.13,z),.23,7,.15)
+        for j in range(6):
+            disc(iron,'c3984d',x,1.16*j,z,.28,.09,n=7)
+        rod(env,'945a35',(x,5,z),(x-2.75,8.11,z),.123)
+raised('treetop',[(15,8.4,-17.2),(34,8.4,-17.2)],5.8,'deb384',edge=leaf)
+for x,d,n in [(21,-1,'left'),(28,1,'right')]:
+    high_quarter('half_canopy_'+n,x,8.4,-17.2,5.8,2.75,d)
+spawn('nest',24,-17.2,8.4)
+# The eastern bank is also a non-grind way back to the canopy.
+raised('east',[(36.1,8.4,-25),(36.1,8.4,-16),(36.1,5.4,-6),
+               (36.1,5.4,0),(36.1,0,18)],4.2,'efc287',edge=leaf,rail_side=-1,stripe=True)
+for x in (34.7,37.5):
+    rod(env,'724a30',(x,0,-6),(x,5.14,-6),.19)
+halo(36,0,20,1.7)
+# Two long vines hang above a dry shortcut and meet at a second tier
+# over the lily pads. Either direction leads to a broad landing ramp.
+raised('lagoon',[(-31,0,16),(-18,4.4,16),(18,4.4,16),(31,0,16)],4.3,
+       'efa85e',edge=accent,rail_side=1,stripe=True)
+for sign in (-1,1):
+    halo(sign*7,4.4,16,1.65)
+    for z in (14.25,17.75):
+        rod(env,'6d442f',(sign*9,0,z),(sign*9,4.13,z),.145,7)
+start=turn[28]
+spawn('vine',-27.16,-7.7,5.64,.865)
+for j,(a,b) in enumerate([(start,(-7,4.4,16)),((7,4.4,16),(34.22,5.4,-3))]):
+    pts=[]
+    for i in range(19):
+        t=i/18
+        u,v,w=[p+(q-p)*t for p,q in zip(a,b)]
+        pts.append((u,v+.52-.69*sin(pi*t),w))
+    path('swing_'+str(j),pts,'96be35','wood',.095)
+    for i in range(1,18,2):
+        u,v,w=pts[i]
+        oval(plants,'669637',(u,v-.18,w),(.23,.084,.31),6,3)
+        rod(plants,'2a8247',(u,v-.19,w),(u-.13,v-.81,w),.044,5,.018)
+# The amber grotto has a way around the fossil at the waterline.
+for j in range(6):
+    x=18+2*j
+    disc(env,'456472',x,0,4.8,.18,.66,n=6)
+    disc(env,'79fcbb',x,.66,4.8,.15,.26,n=6)
+halo(14,0,0,2.9)
+halo(-20,0,8,1.45)
+chevrons(17,8,accent)

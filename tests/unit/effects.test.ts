@@ -126,3 +126,20 @@ it('shows localized paired cues even without WebAudio and clears them on pause o
   await fx.fire('voice_whistle');
   expect(caption.textContent).toBe('');
 });
+
+it.each([
+  ['en', '[Board pops]', '[Nose pops]', '[Hard landing]'],
+  ['pt-BR', '[Estalo do skate]', '[Estalo do bico do skate]', '[Pouso pesado]'],
+] as const)('captions the halfpipe launch and return in %s without an audio context', async (lang,ollie,nollie,landing) => {
+  const { fx, caption, player } = scene();
+  player.context = undefined;
+  document.documentElement.lang = lang;
+  await fx.fire('pop_ollie');
+  expect(caption.textContent).toBe(ollie);
+  await vi.advanceTimersByTimeAsync(1600);
+  await fx.fire('pop_heavy');
+  expect(caption.textContent).toBe(landing);
+  fx.silence();
+  await fx.fire('pop_nollie');
+  expect(caption.textContent).toBe(nollie);
+});

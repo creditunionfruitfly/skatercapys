@@ -1,7 +1,9 @@
 """Copacabana. Original wave paving with umbrella pivots around a tower."""
 from kit import *
+from terraces import run,bar,arrows
 
 main(chalk,'stone mosaic')
+tags['col_floor']['pumpHills']=True
 pickups([(-25,0),(-5,9),(20,11),(-7,-25)],(-38,25))
 # Offset the entire black and white pavement, including its joints, along a sine.
 # Keep the collision plane flat, and taper the band at the edge of the beach.
@@ -66,8 +68,15 @@ for x in (-32,31):
     block('kiosk_'+str(abs(x)),teal,x-2,14,4,2,3)
     for i in range(12):
         box(env,chalk if i%2 else red,x-2.4+i*.4,2.4,13.7,.41,.26,3.6)
+    box('col_kiosk_'+str(abs(x)),teal,x-2.4,2,13.7,4.8,.66,3.6)
+    # Ride up from the promenade, grind the roof seam and drop into the sand line.
+    profile=[(x-2.4,2.66),(x+2.4,2.66)]
+    if x<0: profile.append((x+11.4,0))
+    else: profile.insert(0,(x-11.4,0))
+    run('shade_'+str(abs(x)),[profile[1],profile[2]] if x<0 else profile[:2],15.5,3.6,teal)
+    bar('coconut_'+str(abs(x)),profile,13.87,chalk,h=.24)
     for a in (-1.94,1.94): box(env,ivory,x+a,0,14,.13,2.44,3)
-    for z in (13,17.8): palm(x+2.7,z,7)
+    for z in (13,17.8): palm(x-2.7 if x<0 else x+2.7,z,7)
 skyline(front=False)
 for x in range(-43,46,8): palm(x,-31.2,uniform(6,10))
 sea(-.66)
@@ -118,3 +127,54 @@ for i in range(9):
     h=uniform(4,12)
     box(terrain,pick((ivory,'d89d84','e5bf83')),x,-1,z,5,h,3.3)
     for j in range(1,int(h)-1,2): box(terrain,primary,x-.04,j,z+.3,.13,1.1,2.68)
+
+# A connected canopy joins the kiosk counters along the upper calçadão.
+# Its long span leaves the wave path and both cross-streets open below.
+ribbon=[(-38.2,0),(-28.7,2.81),(-19,2.81),(-15,3.72),(-7,3.72),(-3,2.7),(5.3,2.7),(15,0)]
+run('canopy_entry',ribbon[:2],-10.6,3.75,'ffa865','wood')
+run('canopy',ribbon[1:-1],-10.6,3.75,'fff0cc','wood',bridge=True)
+run('canopy_exit',ribbon[-2:],-10.6,3.75,'ffa865','wood')
+bar('silk',ribbon[:5],-12.28,blue,h=.31)
+bar('tangerine',ribbon[4:],-12.28,orange,h=.31)
+for i,(x,h,c) in enumerate(((-22.5,2.81,blue),(-11.4,3.72,red),(1,2.7,teal))):
+    block('juice_'+str(i),c,x-.87,-11.66,1.74,1.21,1.94)
+    for side in (-1,1):
+        box(env,c,x+side*.73-.065,1,-11.64,.13,h-1,.14)
+        box(env,ivory,x-.93,1.18,-10.72+side*.96,1.86,.094,.51)
+    for j in range(10):
+        box(env,c if j%2 else chalk,x-3+j*.6,h-.24,-12.51,.6,.249,3.82)
+        box(env,c if j%2 else chalk,x-3+j*.6,h-.52,-8.75,.6,.28,.082)
+        disc(env,pick((water,orange,gold)),x-.86+j*.19,1.29,-9.74,.068,.22)
+    line('ledge_kiosk_'+str(i),(x-3,h,-8.73),(x+3,h,-8.73),'wood')
+arrows(-40,-10.6,1,teal)
+arrows(-13,-10.6,1,blue,3.73)
+arrows(17,-10.6,-1,blue)
+spawn('canopy',-39.5,-10.6)
+spawn('vista',-13,-10.35,3.72,.38)
+# Black and white mosaic seats have open corners between planter beds.
+for i,x in enumerate((-17,-5,7)):
+    profile=[(x-1.6,0),(x,.48),(x+6,.48),(x+7.6,0)]
+    run('mosaic_'+str(i),profile,14.97,2.92,chalk)
+    for j in range(12):
+        mark(x+.5*j,13.55 if j%2 else 13.93,.48,.37,ink,.5)
+        box(env,ink,x+.5*j,.05,16.42,.24,.35,.06)
+    line('ledge_mosaic_'+str(i),(x,.49,13.53),(x+6,.49,13.53),'marble')
+    bar('wave_'+str(i),profile,16.11,teal,h=.39)
+    block('planter_'+str(i),'ce683a',x+.35,16.49,4.35,.52,1.03)
+    for j in range(6): planter(x+.84+j*.66,.51,17,.67)
+# The outer tide edge stays open at the bowl mouth and the tower gate.
+for x in (-26,-13,5,15): arrows(x,9,1,teal)
+for x in (-7,5): arrows(x,0,1 if x<0 else -1,red)
+for sign in (-1,1):
+    mark(-9,sign*2.42,6,.17,orange)
+    mark(3,sign*2.42,6,.17,orange)
+arrows(17.7,10,1,teal,cross=True)
+arrows(18.1,-14,-1,teal,cross=True)
+arrows(18.1,27,-1,teal,cross=True)
+rail('dunes',23,24.6,7,.38,orange)
+transition('shore',32,24.6,6.5,2.18,1)
+run('sand_bar',[(-29,0),(-25,.81),(-17,.81),(-12,0)],25.46,3.7,'ffe699')
+bar('strand',[(-29,0),(-25,.81),(-17,.81),(-12,0)],23.82,teal)
+spawn('mosaic',-20,14.9)
+spawn('lagoon',-32,25.46)
+spawn('shore',21.8,24.6)

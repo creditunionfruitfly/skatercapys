@@ -60,7 +60,10 @@ export function foley(fx: Effects, venue = 'pantanal'): NonNullable<StageHooks['
       if (s.pushes % 5 === 1) void fire('voice_huff',.6);
     }
     const jump = mode === 'grind' || mode === 'lip' ? frame.pressed : frame.released;
-    if (jump & action.ollie && s.mode === 'air' && entering && !s.wallie) void fire(s.nollie ? 'pop_nollie' : 'pop_ollie');
+    // A queued halfpipe ollie can leave the coping several ticks after release.
+    if (s.vertPop || (jump & action.ollie && s.mode === 'air' && entering && !s.wallie)) {
+      void fire(s.nollie ? 'pop_nollie' : 'pop_ollie');
+    }
     if (s.wallie) void fire('balance_wallie');
     if (entering) {
       if (grind && !taxi) void fire('grind_start');

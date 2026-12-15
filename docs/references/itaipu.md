@@ -1,6 +1,6 @@
 # Stage 5 — Itaipu Spillway
 
-Environment Artist, 2026-12-12. Pre-blockout brief for Itaipu Dam. References stay linked only.
+Environment Artist, 2026-12-15. Itaipu Dam. References stay linked only. The supplied Stage 05 Krita drawing informed route connections and relative heights.
 
 ## Sources to study
 
@@ -14,7 +14,9 @@ Repeat concrete buttresses at monumental scale with dark water below, cool metal
 
 ## Change for skating
 
-Set a landing platform in the mist. Run two linked catwalk rails through a lower service lane. A second vert line returns to the turbines. The Mist-Wall Vert approach faces down the start lane. Follow the CAPY route between the central approach, the technical return and the perimeter.
+Turn off the entry ramp to reach a 5.9 m crest. The high steel catwalk, drainage bowl and spill deck form three branches. The 8.2 m inspection walk crosses the course above a second rail. The spill deck spine and the lower Cross Current spine both feed inclined recovery lanes. The mist quarter returns across the turbines. Mist-Wall Vert launches straight down the entry lane. A striped approach, spray posts, landing band and retry marker guide the jump.
+
+The lower service rails, Piracema and the CAPY route use the original entry lane and the repositioned halfpipe. The overflow wall turns players back toward the bowl. The centre flume provides a rideable return from the basin to the crest.
 
 ## Leave out
 
@@ -31,4 +33,4 @@ Fictional plant. No utility marks or recreation of operating equipment. Keep rea
 
 ## Signage and checks
 
-Pictograms and numbers only. Portuguese gap labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+Original stencil signs identify the crest, catwalk, channel, turbine and return. Portuguese labels await Brazilian playtester review. [P8 route notes](../review/p8/roofs.md) cover all named gaps and alternate returns.

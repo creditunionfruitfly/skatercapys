@@ -49,7 +49,7 @@ export function runPark(params: URLSearchParams, scene?: Simulation, options?: S
   });
 
   let id = 0, previousButton = -1;
-  let wasPaused = false, waitForRelease = false;
+  let wasPaused = false, waitForRelease = false, cameraHeld = false;
   let previous: number | undefined;
   document.addEventListener('visibilitychange', () => {
     previous = undefined;
@@ -73,7 +73,13 @@ export function runPark(params: URLSearchParams, scene?: Simulation, options?: S
         if (paused && held !== -1 && held !== previousButton) options?.padInput?.(held);
         previousButton = held;
         if (held === -1) waitForRelease = false;
-        if (!paused && !waitForRelease) input.gamepad(padMask(standard, options?.pad));
+        const camera = !!standard?.buttons[11]?.pressed;
+        if (!paused && !waitForRelease) {
+          input.gamepad(padMask(standard, options?.pad));
+          // R3 follows Tab. A player's explicit rebinding takes precedence.
+          if (camera && !cameraHeld && !options?.pad[11]) scene?.cycleCamera?.();
+        }
+        cameraHeld = camera;
       } catch {
         input.gamepad(0);
       }

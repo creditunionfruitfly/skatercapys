@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { makeAssetUrl } from '../../src/core/asset-url.ts';
 import { hashAssets } from '../../tools/engine/vite-asset-manifest.ts';
 // @ts-expect-error The Pages assembler runs as standalone JavaScript.
-import { assemble } from '../../.github/scripts/assemble-site.mjs';
+import { assemble, newestSnapshotTags } from '../../.github/scripts/assemble-site.mjs';
 
 const scratch: string[] = [];
 function directory() {
@@ -42,6 +42,15 @@ describe('pool URLs and deployment', () => {
     }
     expect(makeAssetUrl('/game', manifest, '/music.mp3')).toBe('/game/' + manifest['music.mp3']);
     for (const bad of ['missing.glb', 'toString']) expect(() => makeAssetUrl('/', manifest, bad)).toThrow(/Unknown asset/);
+  });
+
+  it('selects a numbered revision without replacing the base release or promoting a new gate', () => {
+    const tags = ['v0.3.9+rev.1', 'v0.3.9', 'v0.3.8+rev.10', 'v0.3.9+rev.0', 'v0.4.0-rc1', 'v0.2.0'];
+    const gate = (tag: string) => [{ milestone: 2, tag: 'v0.2.0' }, { milestone: 3, tag }];
+    expect(newestSnapshotTags(tags)).toEqual(gate('v0.3.9+rev.1'));
+    expect(newestSnapshotTags([...tags, 'v0.3.9+rev.10', 'v0.3.9+rev.2'])).toEqual(gate('v0.3.9+rev.10'));
+    expect(newestSnapshotTags(['v0.3.10', ...tags])).toEqual(gate('v0.3.10'));
+    expect(newestSnapshotTags(['v0.3.9+rev.0', 'v0.3.9+rev.01', 'v0.3.9+unknown'])).toEqual([]);
   });
 
   it('combines the newest two numeric gates with main and rebuilds cleanly on rollback', () => {

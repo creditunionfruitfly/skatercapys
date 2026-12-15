@@ -1,5 +1,6 @@
-source: A theatrical atrium, performance stage, velvet line and enormous green baize pad.
+source: Original felt pads, velvet switchbacks, citrus marquee and rooftop spa.
 tool: Blender 5.3.1 and Python
-date: 2026-12-12
+date: 2026-12-15
 license: original
 author_role: environment
+notes: Includes the shared geometry kit in art/stages/sao-paulo/terraces.py.

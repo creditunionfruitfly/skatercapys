@@ -20,7 +20,7 @@ export interface StageControls {
   readonly progress: ModeState;
   finish(): Result;
   resume(): void;
-  restart(): void;
+  restart(marker?: string): void;
   showControls(): void;
   freeCamera(value: boolean): void;
 }

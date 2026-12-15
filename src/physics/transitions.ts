@@ -2,6 +2,7 @@ import { MathUtils } from 'three';
 import rules from '../../data/physics.json' with { type: 'json' };
 import { dt } from '../core/loop.ts';
 import { action, type Frame } from '../input/actions.ts';
+import { button } from '../input/layouts.ts';
 import type { RideState } from './ride.ts';
 import type { Ramp, World } from './world.ts';
 
@@ -15,7 +16,8 @@ export function transitions(world: World, s: RideState) {
   let returnSpeed = 0;
   let queued: Ramp | undefined;
   let queueTicks = 0, queuedCharge = 0;
-  let pump = 0, popWork = 0, available = 0;
+  let pump = 0, available = 0, lift = 0;
+  let popWork: number | undefined;
   const edge = (r: Ramp) => r.x + r.dir * r.height;
   const inside = (r: Ramp) => Math.abs(p.z - r.z) <= r.width / 2;
   const height = (r: Ramp, angle: number) => (r.y ?? 0) + r.height * (1 - Math.cos(angle));
@@ -41,8 +43,12 @@ export function transitions(world: World, s: RideState) {
   function popUp(charge: number) {
     const speed = rules.ollieSpeed * (1 + charge * rules.ollieChargeBonus);
     if (!ramp?.halfpipe) along = Math.hypot(along, speed);
-    else if (!popWork) {
-      popWork = Math.min(available, speed * speed / 2);
+    else if (popWork === undefined) {
+      // Use one release per wall. Any work above the speed cap stays vertical,
+      // even when there is no headroom for a faster ride up the curve.
+      const work = speed * speed / 2;
+      popWork = Math.min(available, work);
+      lift += work * rules.halfpipeOllieWorkScale - popWork;
       along = Math.sqrt(along * along + 2 * popWork);
     }
     s.charge = 0;
@@ -58,7 +64,8 @@ export function transitions(world: World, s: RideState) {
   }
   function leave() {
     queued = ramp = target = undefined;
-    pump = popWork = available = revert = 0;
+    pump = available = lift = revert = 0;
+    popWork = undefined;
   }
 
   function step({ pressed, held, released }: Frame) {
@@ -74,12 +81,13 @@ export function transitions(world: World, s: RideState) {
         if (s.grounded && s.speed > 0 && Math.cos(s.yaw) * r.dir > 0.65 && Math.abs(clearance) < 0.25) {
           lock(r, angle, s.speed);
           if (r.halfpipe) {
-            // Specific work (J/kg) is bounded by the normal speed limit. Calculate
-            // it once on entry so repeated presses cannot stack within one ascent.
+            // Bound the rolling work (J/kg) by the normal speed limit. The
+            // one-time launch impulse is independent of the rolling cap.
             const limit = (rules.maxSpeed + s.speedBonus) * (s.boosted ? 1.1 : 1);
             available = Math.max(0, (limit ** 2 - s.speed ** 2) / 2);
             const effort = MathUtils.smoothstep(s.speed, rules.halfpipePumpStart, rules.halfpipePumpFull);
             pump = Math.min(available, rules.halfpipePumpWork * effort);
+            lift = rules.halfpipeLaunchWork * effort;
             available -= pump;
             if (queued === r) popUp(queuedCharge);
           }
@@ -114,6 +122,17 @@ export function transitions(world: World, s: RideState) {
       } else if (target && v.y < 0) {
         v.x = 0;
       }
+      if (ramp.halfpipe && !target) {
+        // Steer the return along the coping without drifting off the end.
+        // A quick directional trick tap barely moves the board.
+        const input = Number(!!(held & action.right)) - Number(!!(held & action.left));
+        const trick = held & (button.trick | button.flip | button.grab | button.grind);
+        const sideways = trick ? 0 : input * ramp.dir * rules.halfpipeCarveSpeed;
+        const delta = rules.halfpipeCarveAcceleration * dt;
+        const limit = ramp.width / 2;
+        v.z += MathUtils.clamp(sideways - v.z, -delta, delta);
+        v.z = MathUtils.clamp(v.z, (ramp.z - limit - p.z) / dt, (ramp.z + limit - p.z) / dt);
+      } else v.z = 0;
       p.addScaledVector(v, dt);
       p.y -= rules.gravity * dt * dt / 2;
       v.y -= rules.gravity * dt;
@@ -128,6 +147,10 @@ export function transitions(world: World, s: RideState) {
         target = undefined;
         revert = 0;
       } else {
+        // Bank into the carve over the apex, flattening as the board
+        // tips back towards the wall. Spins keep the same board normal.
+        const carve = ramp.dir * v.z / rules.halfpipeCarveSpeed;
+        s.roll = MathUtils.degToRad(rules.halfpipeCarveRoll) * carve * Math.cos(s.pitch) ** 2;
         revert = Math.max(0, revert - 1);
         return true;
       }
@@ -137,7 +160,7 @@ export function transitions(world: World, s: RideState) {
       if (released & action.ollie && along > 0) popUp(s.charge);
       // Spread the pump over the arc. Compression on descent absorbs the pump
       // and ollie work, keeping the entry speed (less drag) on the next flat.
-      const assist = (pump + (along < 0 ? popWork : 0)) / (ramp.height * launch);
+      const assist = (pump + (along < 0 ? popWork ?? 0 : 0)) / (ramp.height * launch);
       const gravity = rules.gravity * Math.sin(slope);
       // Near the flat, rolling resistance must not reverse a slow rollback every tick.
       const drag = along < 0 && gravity <= rules.friction ? 0 : rules.friction;
@@ -171,10 +194,13 @@ export function transitions(world: World, s: RideState) {
     v.set(direction * s.speed * Math.cos(slope), along * Math.sin(slope), 0);
     if (slope >= launch && along > 0) {
       s.mode = 'vert';
+      s.vertPop = popWork !== undefined;
       s.grounded = false;
       if (ramp.halfpipe) s.charge = 0;
       returnSpeed = s.speed;
-      v.set(0, s.speed, 0);
+      // Convert the last extension to lift at the lip. Reconnect at the
+      // original rolling speed so a taller flight cannot accelerate the next lap.
+      v.set(0, Math.sqrt(s.speed ** 2 + 2 * lift), 0);
     }
     return true;
   }
@@ -182,5 +208,5 @@ export function transitions(world: World, s: RideState) {
   // recovery capsule would straddle the steep face and resolve underneath it.
   const coast = { held: 0, pressed: 0, released: 0 };
   function slide() { return !!ramp && step(coast); }
-  return { step, leave, slide, bufferOllie, get transferring() { return !!target; } };
+  return { step, leave, slide, bufferOllie, get current() { return ramp; }, get transferring() { return !!target; } };
 }

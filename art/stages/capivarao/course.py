@@ -1,7 +1,9 @@
 """A trophy halfpipe shares the pitch with an entire championship crowd."""
 from kit import *
+from terraces import run,bar,flight,arrows
 
 main('57bd72','concrete')
+tags['col_floor']['pumpHills']=True
 pickups([(-21,0),(22,0),(6,13),(-11,-24)],(-32,-22))
 # Striped pitch and lacquer-white court graphics.
 for z in (-21,21): mark(-37,z,74,.21)
@@ -41,10 +43,36 @@ volume('screen_replay',0,7,-28,[15,8,.12],yaw=0.)
 box(env,ink,-7.97,2.61,-28.51,15.94,8.79,.32)
 for x in (-7.9,7.72): box(env,accent,x,2.68,-28.14,.18,8.58,.14)
 for y in (2.67,11.19): box(env,accent,-7.92,y,-28.14,15.84,.18,.14)
-for i,x in enumerate((-30,22)):
-    stairs('seat_'+str(i)+'_',x,-23,10,3.6,.24)
-    block('stand_'+str(i),primary,x+4.7,-23,6,2.4,3.6)
-    for j in range(5): capy(env,x+5+j*1.12,2.4,-21.64,.84,pick((red,blue,gold)))
+# Painted stair flights and banks share one profile on both sides of the
+# replay board. Spectator benches back onto the open maintenance lane below.
+promenade=[(-31,0),(-20,2.8),(-13,2.8),(-7,4.25),(7,4.25),(13,2.8),(20,2.8),(31,0)]
+run('home_ramp',promenade[:2],-20.34,2.28,'9daaef')
+run('visitor_ramp',promenade[-2:],-20.34,2.28,'9daaef')
+flight('home_stairs',-31,-23.56,11,2.08,0,2.8)
+flight('visitor_stairs',20,-23.56,11,2.08,2.8,0)
+run('concourse',promenade[1:-1],-21.38,4.36,'fff7dc',bridge=True)
+bar('home_hand',promenade[:3],-21.48,gold)
+bar('visitor_hand',promenade[-3:],-21.48,gold)
+bar('box_seats',promenade[2:-2],-23.41,chalk,h=.4)
+for i,x in enumerate((-19.87,13.1)):
+    block('stand_'+str(i),primary,x,-23.46,6.72,2.56,4.15)
+    block('seat_'+str(i),accent,x,-24.49,6.72,2.84,.97)
+    for j in range(6):
+        capy(env,x+.57+j*1.12,2.84,-23.92,.84,pick((red,blue,gold)))
+        box(env,chalk,x+.42+j*1.12,1.73,-24.5,.24,.48,.075)
+for x in (-6.55,6.55):
+    box(env,ink,x,0,-23.41,.37,4.03,.37)
+    box(env,gold,x-.23,3.47,-23.5,.86,.58,4.16)
+for x in range(-6,7,2):
+    box(env,gold,x-.96,3.71,-19.26,1.91,.34,.14)
+    box(env,ink,x-.96,3.79,-19.24,.23,.19,.14)
+line('ledge_team_box',(-7,4.25,-19.21),(7,4.25,-19.21),'metal')
+arrows(-34,-20.34,1,chalk)
+arrows(-4.6,-20.34,1,primary,4.25)
+arrows(33,-20.34,-1,chalk)
+spawn('vista',-5,-20.18,4.25,.69)
+spawn('terrace',-35,-20.26)
+spawn('stands',-35,-22.49)
 g=pivot('gag_1',-25,0,-26,[2.5,2.3,2.5])
 box(g,red,-25.72,0,-26.5,1.44,1.24,1)
 for i in range(3): disc(g,gold,-25.42+i*.42,1.24,-26,.15)
@@ -71,7 +99,7 @@ for d in (-1,1):
 # Giant gold trophy between the seating tiers. Display its silhouette on the LED wall.
 mural(-5.56,13,10,3.55)
 mural(17.56,13,10,3.55,1)
-for x,y,z,s in ((45,0,0,3.6),(24,0,17,1.21)):
+for x,y,z,s in ((45,0,0,3.6),(25,0,32.8,1.71)):
     for h,r,c in ((0,1.15,ink),(.23,1.06,gold),(.41,.92,'ef9e14')):
         disc(terrain,c,x,y+h*s,z,r*s,.23*s,n=16)
     disc(terrain,gold,x,y+.64*s,z,.65*s,.94*s,.3*s,14)
@@ -113,3 +141,33 @@ for x in (-30,32):
     for z in (-18,17):
         rod(env,ivory,(x,0,z),(x,3,z),.051)
         face(env,accent,(x,3,z),(x,2.34,z),(x+1.3,2.68,z))
+
+# Ride in from the lower sideline or slip down either wing onto the flat.
+# The top of the podium meets each trophy rim at its actual coping height.
+west=[(-30,0),(-22,1.47),(-18,1.47),(-9,3.55),(-5.55,3.55)]
+east=[(17.55,3.55),(20.5,3.55),(27,1.64),(30,1.64),(36,0)]
+run('podium',west,12.85,5.6,'f4b948','metal')
+run('tunnel',east,12.85,5.6,'f4b948','metal')
+bar('home_run',west[:-1],10.35,primary)
+bar('finish',east[1:],15.41,primary)
+flight('trophy_steps',-18,15.65,9,1.9,1.47,3.55)
+run('trophy_approach',west[:3],16.6,1.9,'fcebc4')
+run('trophy_landing',west[-2:],16.6,1.9,'fcebc4')
+bar('champions',west,16.31,red)
+for x,y in ((-21,1.47),(-8.6,3.55)):
+    arrows(x,12.9,1,primary,y)
+arrows(20.1,12.9,-1,primary,3.55)
+spawn('trophy',-33,12.85)
+spawn('tunnel',38,12.85,0,pi)
+# Short pitch-side lines enter and return from the goal, jumbotron and tunnel.
+for x,d in ((-12,1),(9,-1)): arrows(x,-16,d,chalk)
+for x in (11,16,21): arrows(x,0,1,chalk)
+for z in (-3.18,3.03): mark(11,z,12,.15,gold)
+for z in (-6,6):
+    arrows(29,z,-1,chalk)
+    arrows(-19,z,1,chalk)
+rail('reserves',13,-6.52,9,.44,red)
+run('coach',[(-25,0),(-21,.71),(-13,.71),(-9,0)],-4.51,2.71,'fcf1d3')
+bar('sideline',[(-25,0),(-21,.71),(-13,.71),(-9,0)],-5.66,gold,h=.32)
+transition('corner',32,-9.18,6,2.26,1,.89)
+spawn('coach',-30,-4.52)

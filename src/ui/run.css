@@ -1,23 +1,31 @@
 #session { --coal:#181818; --paper:#fff2d4; --rust:#ce3929; font:900 clamp(14px,2.6vmin,25px)/1.15 system-ui,sans-serif; color:var(--paper); text-transform:uppercase; }
-#session :is(.tally,time,.break) { position:fixed; top:var(--inset); background:var(--coal); border-bottom:.18em solid var(--rust); padding:.38em .7em; transform:skew(-8deg); }
+#session :is(.tally,time,.break) { position:fixed; top:var(--inset); background:var(--coal); border-bottom:.18em solid var(--rust); padding:.38em .7em; }
+#session :is(.tally,.break) { transform:skew(-8deg); }
 #session .tally { left:var(--inset); font-size:.8em; }
 #session strong { float:right; font-size:1.65em; line-height:.9; margin-left:1em; }
 #session .tally label { display:flex; font-size:.8em; margin-top:.9em; gap:.6em; align-items:center; }
 #session progress { width:10em; height:.9em; appearance:none; accent-color:#ff6047; background:#5c5854; border:0; transform:skew(-6deg); }
 #session progress::-webkit-progress-bar { background:#5c5854; }
 #session progress::-webkit-progress-value { background:#ff6047; }
-#session progress[value="100"] { outline:2px solid #ffcf51; }
+#session progress[value="100"] { border-radius:1em; outline:2px solid #ffcf51; }
 #session progress[value="100"]::-webkit-progress-value { background:#ffcf51; }
 #session time { left:50%; transform:translateX(-50%) skew(-8deg); font-variant-numeric:tabular-nums; }
 #session button { color:inherit; background:#333; border:0; padding:.5em .8em; font:inherit; text-transform:inherit; cursor:pointer; }
 #session button:focus-visible, #session button:hover { outline:3px solid #ffcf51; }
 #session .break { right:var(--inset); }
-#session .balance { width:18vmin; height:1.2vmin; position:fixed; left:50%; top:40%; transform:translateX(-50%); background:linear-gradient(90deg,var(--rust) 15%,var(--paper) 15% 48%,black 48% 52%,var(--paper) 52% 85%,var(--rust) 85%); border:3px solid #111; }
+#session .balance { width:max(84px,18vmin); height:max(7px,1.2vmin); position:fixed; left:50%; top:40%; transform:translateX(-50%); background:linear-gradient(90deg,var(--rust) 15%,var(--paper) 15% 48%,black 48% 52%,var(--paper) 52% 85%,var(--rust) 85%); border:3px solid #111; }
+/* Triangular limit markers flank the moving diamond, including in grayscale. */
+#session .balance::before, #session .balance::after {
+  content:""; position:absolute; top:50%; width:max(9px,1.4vmin); height:100%;
+  clip-path:polygon(0 0,100% 50%,0 100%); background:#111;
+}
+#session .balance::before { left:15%; transform:translateY(-50%); }
+#session .balance::after { right:15%; transform:translateY(-50%) rotate(180deg); }
 #session .vertical { left:60%; top:55%; transform:translateX(-50%) rotate(90deg); }
 body:has(#view[data-camera="medium"]) #session .balance:not(.vertical) { top:28%; }
 body:has(#view[data-camera="close-up"]) #session .balance:not(.vertical) { top:21%; }
 body:has(#view[data-camera="close-up"]) #session .vertical { left:calc(50% + 23vmin); }
-#session .balance i { position:absolute; top:50%; left:var(--needle); width:2vmin; height:2vmin; background:#ffcf51; border:3px solid #111; transform:translate(-50%,-50%) rotate(45deg); }
+#session .balance i { position:absolute; top:50%; left:var(--needle); z-index:1; width:max(9px,2vmin); height:max(9px,2vmin); background:#ffcf51; border:3px solid #111; transform:translate(-50%,-50%) rotate(45deg); }
 #session .feed { position:fixed; bottom:9vh; left:50%; width:86vw; text-align:center; transform:translateX(-50%) skew(-8deg); pointer-events:none; }
 #session .feed > :not(:empty) { display:table; margin:auto; padding:.18em .5em; background:var(--coal); }
 #session .feed span:not(:empty) { background:var(--rust); color:white; font-size:1.28em; }

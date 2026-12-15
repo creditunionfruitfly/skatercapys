@@ -1,5 +1,6 @@
-source: Spillway, two service walkways, outfall and the upstream migration.
+source: Itaipu Spillway. Original turbine courts, steel inspection bridge, transitional spine, flume and overflow ramps.
 tool: Blender 5.3.1 and Python
-date: 2026-12-12
+date: 2026-12-15
 license: original
 author_role: environment
+notes: User-provided Krita route schematic used for design direction. Shared geometry helpers documented in art/stages/morro/morro_kit.py.prov.yaml.

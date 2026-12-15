@@ -17,7 +17,7 @@ interface Pose {
   recoveryPhase: 'none' | 'fall' | 'slide' | 'shake' | 'remount';
   boardPosition: Vector3; boardAngle: number;
   balance?: number; wallSide?: number; wallContact?: Vector3;
-  mode?: string; transfer?: boolean;
+  mode?: string; transfer?: boolean; roll?: number;
 }
 
 interface Move {
@@ -169,6 +169,7 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
     if (s.mode === 'vert') {
       // Spin around the tilted board normal. Turning 180° must not roll Spike into the wood.
       model.rotation.set(0, -yaw, crossingSpine ? s.pitch : Math.abs(s.pitch), 'YXZ');
+      if (s.roll) model.rotateX(s.roll);
       model.rotateY(-spin - facing);
     } else model.rotation.set(0, -yaw - spin - facing, facing ? -s.pitch : s.pitch, 'YXZ');
 
