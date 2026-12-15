@@ -5,11 +5,12 @@ import catalog from '../../audio/sfx/catalog.json' with { type: 'json' };
 import captions from '../../data/captions.json' with { type: 'json' };
 import type { Effects } from '../../src/audio/effects.ts';
 import { foley } from '../../src/audio/foley.ts';
-import { action, type Frame } from '../../src/input/actions.ts';
-import { button } from '../../src/input/layouts.ts';
+import { Actions, action, padMask, type Frame } from '../../src/input/actions.ts';
+import { bindings, button } from '../../src/input/layouts.ts';
 import { createRide, type RideState } from '../../src/physics/ride.ts';
 import { collisionWorld } from '../../src/physics/world.ts';
 import { createRun } from '../../src/tricks/run.ts';
+import { loadLevel } from '../../tools/levels/pantanal.ts';
 
 const bytes = readFileSync('public/assets/art/stages/testpark/park.glb');
 const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
@@ -24,7 +25,7 @@ function cue(name: string, looping: boolean) {
 
 /** Drive the production event adapter and trick resolver, replacing only the audio output. */
 function performance(run = createRun()) {
-  const { state } = createRide(world);
+  const state = { ...createRide(world).state };
   const loops: Record<string,string> = {};
   let tick = 0;
   const sounds: string[] = [];
@@ -145,4 +146,40 @@ it('restarts same-mode cues and pops off a rail on press without a second pop on
   expect(step({mode:'grind'})).toContain('grind_start');
   expect(step({mode:'air',grounded:false},{pressed:action.ollie})).toContain('pop_ollie');
   expect(step({},{released:action.ollie})).not.toContain('pop_ollie');
+});
+
+it.each([false,true])('sounds a single timed gamepad pop at takeoff, Classic = %s', async classic => {
+  const park = collisionWorld(await loadLevel());
+  const spawn = park.scene.getObjectByName('spawn_halfpipe')!;
+  const mapping = bindings(classic).pad;
+  for (const charged of [false,true]) {
+    const {state:s,step} = createRide(park);
+    s.position.copy(spawn.position);
+    s.yaw = spawn.userData.yaw;
+    const input = new Actions();
+    const fx = performance();
+    const pop: number[] = [], landing: number[] = [];
+    let peak = 0;
+    for (let i=0; i<330; i++) {
+      const down = charged && i>=124 && i<148;
+      const buttons = Array.from({length:16}, (_,b) => {
+        const pressed = (b===0 && down) || (b===6 && classic && i===50);
+        return {pressed, touched:pressed, value:Number(pressed)};
+      });
+      input.gamepad(padMask({mapping:'standard', axes:[0,-1], buttons}, mapping));
+      const frame = input.read(i);
+      step(frame);
+      const sounds = fx.step(s,frame,s.surface);
+      if (sounds.includes('pop_ollie') || sounds.includes('pop_nollie')) {
+        expect(sounds).toContain(classic ? 'pop_nollie' : 'pop_ollie');
+        pop.push(i);
+      }
+      if (sounds.includes('pop_heavy')) landing.push(i);
+      peak = Math.max(peak,s.position.y);
+    }
+    expect(pop).toEqual(charged ? [178] : []);
+    expect(landing).toEqual(charged ? [293] : [273]);
+    expect(peak).toBeCloseTo(charged ? 10.125 : 7,3);
+  }
+  park.bvh.geometry.dispose();
 });
