@@ -19,6 +19,7 @@ import { assetUrl } from '../core/assets.ts';
 import { runPark } from '../input/controls.ts';
 import { loadSkater } from '../skater/player.ts';
 import { chaseCamera, chaseViews } from './chase.ts';
+import { frameBudget, selectTier, type Request, type Quality } from './quality.ts';
 import { stageArt } from './stage-art.ts';
 import { createCoach } from './coach.ts';
 import { collectibles } from './collectibles.ts';
@@ -37,15 +38,32 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   const wetland = stage === 'pantanal';
   const venue = stages.stages.find(s=>s.id===stage)!;
   const loader = new GLTFLoader();
+  const request = () => (document.body.dataset.quality ?? 'low') as Request;
+  const preferred = () => selectTier(request(),document.body.dataset.benchmark as Quality | undefined,
+    !!document.body.dataset.touch);
+  const model = new URLSearchParams(params);
+  if (!model.has('lod') && preferred() === 'low') model.set('lod','1');
   const [level, actor] = await Promise.all([
-    loader.loadAsync(assetUrl(`art/stages/${stage}/park.glb`)), loadSkater(params),
+    loader.loadAsync(assetUrl(`art/stages/${stage}/park.glb`)), loadSkater(model),
   ]);
   const park = level.scene;
   const skater = actor.model;
   const world = collisionWorld(park);
-  const requested = params.get('flags')?.split(',') ?? [];
+  // A route guide may point Free Skate at a named, authored recovery marker.
+  // Career, heats, lessons and score runs always keep the normal approach.
+  function chooseStart(name: string | null) {
+    if (!name || hooks.play?.mode !== 'free') return;
+    const entry = world.spawns.find(s => s.name === 'spawn_'+name);
+    if (entry) {
+      world.spawn.copy(entry.position);
+      world.yaw = Number(entry.userData.yaw);
+      canvas.dataset.start = name;
+    }
+  }
+  chooseStart(params.get('spawn'));
+  const requestedFlags = params.get('flags')?.split(',') ?? [];
   const enabled = flags.flags.some(f => f.id === 'tricks' && f.enabled) ||
-    requested.some(id => ['tricks','classic','combos','hud','gaps','specials'].includes(id));
+    requestedFlags.some(id => ['tricks','classic','combos','hud','gaps','specials'].includes(id));
   const options = settings(params, hooks.play || wetland ? prefs.bindings : undefined);
   const portuguese = params.get('lang') === 'pt-BR';
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -78,16 +96,18 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   shadow.geometry.scale(0.56, 0.25, 1).rotateX(-Math.PI / 2);
   const fill = new HemisphereLight(0xfff8ed,0xccc7ca,1.9);
   scene.add(park,skater,sun,shadow,fill);
-  stageArt(scene,skater,camera,renderer,park,sun,fill,stage,hooks.play?.deck);
+  stageArt(scene,skater,camera,park,sun,fill,stage,hooks.play?.deck);
   const coach = hooks.play?.mode==='school' ? createCoach(park) : undefined;
   const composer = new EffectComposer(renderer);
   const fxaa = new ShaderPass(FXAAShader);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new OutputPass());
   composer.addPass(fxaa);
-  const tier = () => document.body.dataset.quality ?? 'low';
-  let scale = 0.85, sample = 0, frames = 0, quality = '';
+  let requested = request();
+  let budget = frameBudget(preferred(),requested==='auto');
+  let previousFrame = 0;
   function resize() {
+    const { scale } = budget;
     const { clientWidth: w, clientHeight: h } = canvas;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -98,14 +118,17 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
     renderer.setSize(w, h, false);
   }
   function configure() {
-    quality = tier();
-    scale = quality === 'low' ? 0.85 : 1;
-    fxaa.enabled = quality === 'low';
+    const low = budget.tier === 'low';
+    canvas.dataset.tier = budget.tier;
+    fxaa.enabled = low;
+    sun.castShadow = renderer.shadowMap.enabled = !low;
+    renderer.shadowMap.autoUpdate = !low;
+    renderer.shadowMap.needsUpdate = !low;
     for (const target of [composer.renderTarget1, composer.renderTarget2]) {
       target.dispose();
       target.samples = fxaa.enabled ? 0 : 4;
     }
-    frames = sample = 0;
+    previousFrame = 0;
     resize();
   }
   configure();
@@ -122,7 +145,8 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
     resume() { session.hud?.resume(); },
     showControls() { session.hud?.showControls(); },
     freeCamera(value) { free.enable(value, current); },
-    restart() {
+    restart(marker) {
+      if (marker) chooseStart(marker);
       session.hud?.dispose();
       session = start();
       pickups?.update(0,session.progress.pickups,true);
@@ -180,14 +204,20 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       canvas.dataset.motion = state.grounded ? state.speed > 0 ? 'rolling' : 'idle' : 'air';
     },
     render(alpha) {
-      if (quality !== tier()) configure();
+      if (requested !== request()) {
+        requested = request();
+        budget = frameBudget(preferred(),requested==='auto');
+        configure();
+      }
       const { state, chase } = session;
       const p = skater.position.lerpVectors(previous, current, alpha);
       skater.quaternion.slerpQuaternions(prior, rotation, alpha);
       shadow.position.copy(p);
-      shadow.position.y = (state.grounded ? p.y : 0) + 0.016;
+      // Keep the contact patch on the landing deck, including stacked roofs.
+      const floor = state.grounded ? p.y : world.surfaceHeight(p);
+      shadow.position.y = floor + 0.016;
       shadow.rotation.copy(skater.rotation);
-      shadow.visible = !wetland || (state.rail !== 'rail_caiman' && p.y >= -.01);
+      shadow.visible = floor <= p.y+.05 && (!wetland || (state.rail !== 'rail_caiman' && p.y >= -.01));
       if (!free.render(p, options.paused)) {
         chase.render(camera, alpha);
         session.interactions?.present(camera,reducedMotion());
@@ -195,18 +225,22 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       }
       composer.render(0);
       if (!document.body.dataset.ready) document.body.dataset.ready = 'true';
-      if (++frames >= 120) {
-        const now = performance.now();
-        const elapsed = (now - sample) / frames;
-        const max = quality === 'low' ? 0.85 : 1;
-        const next = quality === 'high' ? 1 : elapsed > 18 ? max - 0.15 : elapsed < 16.8 ? max : scale;
-        if (sample && next !== scale) { scale = next; resize(); }
-        sample = now;
-        frames = 0;
+      const now = performance.now();
+      if (document.hidden || options.paused) {
+        previousFrame = 0;
+        budget.reset();
+      } else {
+        if (previousFrame && budget.observe(now-previousFrame)) {
+          if (canvas.dataset.tier === budget.tier) resize();
+          else configure();
+        }
+        previousFrame = now;
       }
     },
   }, enabled ? options : undefined);
   return () => {
+    delete canvas.dataset.tier;
+    delete canvas.dataset.start;
     delete canvas.dataset.camera;
     delete canvas.dataset.motion;
     delete canvas.dataset.clip;

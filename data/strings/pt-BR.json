@@ -78,8 +78,8 @@
     "stageLabel": "Fase 01",
     "off": "Todas as faixas desativadas",
     "cameraHelp": "Arraste ou use o analógico direito",
-    "chaseHelp": "Ao andar de skate, pressione Tab para alternar a câmera entre padrão, média e próxima.",
-    "skateHelp": "No ar, perto de um corrimão, toque em W ou aperte ↑ de novo para dar um grind. Na borda do half, use ↑ para deslizar ou ↑ + W para um nose stall. Solte o ollie carregado no início da curva para ganhar altura.",
+    "chaseHelp": "Ao andar de skate, pressione Tab ou R3 (se estiver livre) para alternar a câmera entre padrão, média e próxima.",
+    "skateHelp": "No ar, perto de um corrimão, toque em W ou aperte ↑ de novo para dar um grind. Na borda do half, use ↑ para deslizar ou ↑ + W para um nose stall. Solte o ollie carregado no início da curva para ganhar altura. No ar, ajuste a direção para voltar à rampa.",
     "gapList": "Lista de gaps",
     "originalAudio": "Som original com efeitos do ElevenLabs. Materiais da fase do Poly Haven.",
     "bind": "Pressione uma tecla ou botão do controle",
@@ -115,7 +115,7 @@
     "a": "Girar E",
     "s": "Ollie",
     "d": "Girar D",
-    "help": "Arraste o analógico para remar, virar ou frear. Segure S e solte para dar um ollie. Solte no início da curva para ganhar altura. Toque em W para um flip ou segure para um grab. No ar, perto do corrimão, toque em W ou empurre o analógico para cima para dar um grind. Gire com A e D."
+    "help": "Arraste o analógico para remar, virar ou frear. Segure S e solte para dar um ollie. Solte no início da curva para ganhar altura. No ar, ajuste a direção para voltar à rampa. Toque em W para um flip ou segure para um grab. No ar, perto do corrimão, toque em W ou empurre o analógico para cima para dar um grind. Gire com A e D."
   },
   "game": {
     "stage": "Fase",
@@ -155,6 +155,11 @@
     "tray": "Bandeja da cantina",
     "briefcase": "Pasta executiva",
     "speed": "Velocidade +1",
+    "tryLine": "Escolher uma linha",
+    "lineGuide": "Dica de percurso",
+    "lineHelp": "Escolha onde recomeçar. Reiniciar repete a linha.",
+    "mainLine": "Saída principal",
+    "halfpipe": "Half-pipe",
     "schoolDone": "Aulas concluídas",
     "lesson": "Aula",
     "guide": "Treinador",
@@ -172,6 +177,108 @@
     "leaveEvent": "Sair da competição? As notas das baterias serão perdidas.",
     "extra": "Pontos Zen",
     "bronze": "Bronze"
+  },
+  "routes": {
+    "pantanal": {
+      "hint": "Pegue embalo na passarela. Carregue o ollie e solte antes da água. Aterrisse com o skate alinhado na outra margem.",
+      "spots": {
+        "dock": "Píer",
+        "warehouse": "Galpão",
+        "wetland": "Alagado"
+      }
+    },
+    "sao-paulo": {
+      "hint": "Fique entre as marcas na entrada do ginásio. Passe pela borda com velocidade e desça a rampa do outro lado. Volte por baixo, pela alça dos ônibus.",
+      "spots": {
+        "lunch": "Mesas do pátio",
+        "annex": "Quadras na cobertura",
+        "bus_loop": "Alça dos ônibus"
+      }
+    },
+    "copacabana": {
+      "hint": "Derrube cinco guarda-sóis livres para abrir a torre. Dê meia-volta, alinhe com a espinha e mande um ollie na subida. Volte aos quiosques pelo calçadão.",
+      "spots": {
+        "sweep": "Guarda-sóis",
+        "vista": "Coberturas dos quiosques",
+        "lagoon": "Bowl na areia"
+      }
+    },
+    "morro": {
+      "hint": "Carregue o ollie no trecho de tijolos. Solte na borda e aterrisse no próximo telhado. Suba de volta pelo beco. Para deslizar no varal, mire no poste pintado e entre no grind ao chegar no fio.",
+      "spots": {
+        "hub": "Terraço central",
+        "clothesline": "Varal",
+        "laundry": "Dia de lavar roupa",
+        "tank": "Caixas-d’água",
+        "transfer": "Transfer do half"
+      }
+    },
+    "itaipu": {
+      "hint": "Siga em direção à névoa. Alinhe com a saída marcada antes da queda. Suba a rampa da bacia até a crista ou emende os corrimãos da passarela.",
+      "spots": {
+        "crest": "Crista",
+        "highwalk": "Passarela superior",
+        "basin": "Volta pela bacia",
+        "uppertransfer": "Transfer das turbinas"
+      }
+    },
+    "capivarao": {
+      "hint": "Suba até a borda do gol. Faça um stall no topo, equilibre-se por cinco segundos e salte de volta ao campo. A escada leva ao circuito superior.",
+      "spots": {
+        "transfer": "Telão",
+        "trophy": "Half da taça",
+        "vista": "Arquibancada superior"
+      }
+    },
+    "rio-airport": {
+      "hint": "Entre de frente no raio X. Deslize pela esteira sob o portal e mantenha o equilíbrio até o fim. Passe ao lado para chegar à passarela.",
+      "spots": {
+        "carousel": "Esteira de bagagem",
+        "vista": "Passarela",
+        "wing_flight": "Salto da asa"
+      }
+    },
+    "neon-lounge": {
+      "hint": "Mire no corrimão dourado do saguão. Segure o grind depois do clarão e saia no feltro. Suba a escada para dar uma volta pela cobertura do spa.",
+      "spots": {
+        "queue": "Curva de veludo",
+        "stair_lobby": "Escada do spa",
+        "vista": "Spa na cobertura"
+      }
+    },
+    "sugarloaf": {
+      "hint": "Saia assim que o bondinho se aproximar. Use a rampa para atingir o teto e mande um ollie até a plataforma. Se errar, siga pela passagem de baixo.",
+      "spots": {
+        "cable": "Cabo entre os picos",
+        "vista": "Travessia superior",
+        "lookout": "Plataforma de chegada"
+      }
+    },
+    "amazon": {
+      "hint": "Mantenha as rodas no chão até as setas lançarem você sobre o rio. Passe pelo segundo portal. As vitórias-régias e o cipó também levam ao outro lado.",
+      "spots": {
+        "roots": "Subida em espiral",
+        "crown": "Ponte na copa",
+        "vine": "Travessia de cipó",
+        "lilies": "Vitórias-régias"
+      }
+    },
+    "brasilia": {
+      "hint": "Saia da cúpula sem pular. Aperte o comando de revert na descida sobre os círculos para fazer um acid drop. As rampas curvas nas pontas da praça levam de volta à passarela.",
+      "spots": {
+        "west": "Disco oeste",
+        "vista": "Galeria superior",
+        "pools": "Espelhos d’água"
+      }
+    },
+    "onsen": {
+      "hint": "Passe pelas setas para saltar. Gire duas voltas e meia, solte e emende um revert com um manual ao tocar o chão. As rampas das lanternas levam ao half superior.",
+      "spots": {
+        "springs": "Gêiseres",
+        "west": "Subida das lanternas",
+        "sky": "Half nas nuvens"
+      }
+    }
   },
   "stageTasks": [
     "Deslize nas três pilhas de caixas de yuzu.",

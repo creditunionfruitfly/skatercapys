@@ -24,6 +24,12 @@ try {
     page.on('pageerror',error=>errors.push(error.message));
     page.on('console',msg=>{ if(msg.type()==='error') errors.push(msg.text()); });
     const device=mobile?'touch':'desktop';
+    const gpu = await page.evaluate(()=>{
+      const gl=globalThis.document.createElement('canvas').getContext('webgl2');
+      const info=gl.getExtension('WEBGL_debug_renderer_info');
+      return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    });
+    console.log(device,gpu,info.commit);
     // Isolated browser profile. Fast-forward unlocks for visual checks only.
     await page.addInitScript(channel=>{
       let draws=0;
@@ -65,9 +71,10 @@ try {
           resolve({calls:Math.max(...calls),heapMB:Math.round((performance.memory?.usedJSHeapSize??0)/1e6),fps:Math.round(100000*count/(t-times[0]))/100,p95:sorted[Math.floor(.95*count)].toFixed(1)});
         }
         globalThis.requestAnimationFrame(sample);
-      }),mobile ? 30 : 180);
+      }),180);
       await page.keyboard.up('ArrowUp');
-      console.log(device,stage.id,frames,await view.getAttribute('data-motion'));
+      assert.equal(await view.getAttribute('data-tier'),'low');
+      console.log(device,stage.id,JSON.stringify(frames),await view.getAttribute('data-motion'));
       await page.click('.break');
       await page.getByRole('button',{name:'End Run',exact:true}).click();
       await shot(stage.id+'-results');

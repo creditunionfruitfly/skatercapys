@@ -37,7 +37,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   const labels = portuguese ? pt : en;
   const { menu:m, run:r, game:g } = labels;
   let profile = await loadProfile();
-  const practice = ['flags','spawn','meter','debug'].some(key => params.has(key));
+  const practice = ['flags','meter','debug'].some(key => params.has(key));
   let pending = Promise.resolve(true);
   function persist() {
     const snapshot = profile;
@@ -350,6 +350,34 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       item(g.cancel,()=>controls?.resume());
     },pauseMenu);
   }
+  function lineGuide() {
+    const guide = labels.routes[stage.id as keyof typeof labels.routes];
+    if (!guide || mode === 'school') return;
+    const title = mode === 'free' ? g.tryLine : g.lineGuide;
+    item(title, () => show(title, () => {
+      const gap = stage.gaps?.find(gap => gap.id === stage.signatureGap?.id);
+      if (gap) tour.line(portuguese ? gap.ptBR : gap.name, 'ribbon');
+      tour.line(guide.hint);
+      if (mode !== 'free') return;
+      tour.line(g.lineHelp, 'hint');
+      function entry(key:string, label:string) {
+        item(label, () => {
+          best = 0;
+          found.clear();
+          camera = false;
+          controls?.freeCamera(false);
+          controls?.restart(key);
+          const url = new URL(location.href);
+          if (key === 'start') url.searchParams.delete('spawn');
+          else url.searchParams.set('spawn',key);
+          history.replaceState(null,'',url);
+        }).dataset.spot = key;
+      }
+      entry('start',g.mainLine);
+      entry('halfpipe',g.halfpipe);
+      for (const [key,label] of Object.entries(guide.spots)) entry(key,label);
+    },pauseMenu));
+  }
   function pauseMenu() {
     show(m.pause,() => {
       const stats = document.createElement('small');
@@ -369,6 +397,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       if (mode!=='free' && mode!=='school') {
         item(mode==='competition'?g.continueEvent:m.endRun,()=>finish(controls!.finish()));
       }
+      lineGuide();
       const discovered = new Set(mode==='career' ? profile.stages[stage.id]!.gaps : []);
       for (const id of found) discovered.add(id);
       const count = stage.gaps!.filter(gap=>discovered.has(gap.id)).length;
@@ -411,6 +440,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   function route(playing:boolean) {
     const url = new URL(location.href);
     url.searchParams.delete('mode');
+    if (!playing || mode !== 'free' || url.searchParams.get('stage') !== stage.id) url.searchParams.delete('spawn');
     if (playing) {
       url.searchParams.set('stage',stage.id);
       if (mode!=='free') url.searchParams.set('mode',mode);
@@ -545,6 +575,26 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   } else {
     if (playable) get(first).focus();
     showIntro(root,music,m.skip);
+    // Wait until the intro is gone. Direct links go straight to the stage.
+    if (prefs.quality === 'auto') {
+      const idle = () => !root.hidden && !document.hidden && !document.getElementById('intro') &&
+        prefs.quality === 'auto' && !generation;
+      function schedule() {
+        if (!idle()) return;
+        observer.disconnect();
+        window.setTimeout(async()=>{
+          if (!idle()) return;
+          try {
+            const {samplePark}=await import('../stages/benchmark.ts');
+            const tier=await samplePark(idle);
+            if (tier && idle()) document.body.dataset.benchmark=tier;
+          } catch { /* A skipped or unsupported probe uses the in-game frame budget. */ }
+        },350);
+      }
+      const observer = new MutationObserver(schedule);
+      observer.observe(root,{attributes:true,attributeFilter:['hidden']});
+      schedule();
+    }
   }
   menuInput(dialog,() => music.interact(),panel,back);
 }

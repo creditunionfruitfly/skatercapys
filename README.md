@@ -190,7 +190,7 @@ Pressing ollie while still on all fours fires the pop-up and the ollie together,
 - **Pushing.** Holding ↑ adds 1.2 m/s on all fours or 1.5 m/s standing every 0.45 s up to `maxPush`. Slopes and halfpipe pumping can carry Spike faster.
 - **Slopes and carving.** Gravity acts along the surface. Rolling friction and the brake slow Spike down. Turn rate falls with speed.
 - **Ollie.** Hold S to crouch for up to 0.4 s (+25% launch speed), then release to pop.
-- **Halfpipe.** Build speed across the flat. At 7–8 m/s Spike clears the 3 m coping by about 0.8–1.2 m. For more air, charge an ollie and release in the last 0.32 s before the curve or while climbing it. A charged approach from the halfpipe spawn clears the lip by about 2.3 m. The pump applies once per wall and the extra speed comes off on the way down.
+- **Halfpipe.** Build speed across the flat. On the Pantanal halfpipe practice line, a straight push clears the lip by about 4 m. For more air, charge an ollie and release in the last 0.32 s before the curve or while climbing it. A full charge clears the same lip by about 7 m. Steer left or right in the air to shift the landing along the coping. Use the spin controls to turn the board. The pump applies once per wall and the extra speed comes off on the way down.
 - **Landing.** Spike lands if the board's up vector is within 35° of the surface normal and his heading is within 30° of his travel, forward or fakie. Anything else is a bail.
 - **Vert.** Leaving a surface steeper than 70° with upward velocity enters vert air: velocity is projected onto the ramp's plane, so Spike comes back down the same ramp, the genre's signature behavior, while spins and tricks still work.
 - **Reverts, spine transfers and acid drops.** S within 0.15 s of a vert landing reverts into the next line. S at a coping with a second, opposite-facing coping within 2 m behind is a spine transfer. S while airborne within 1.5 m above a downward transition drops into it.
@@ -220,7 +220,7 @@ Pressing ollie while still on all fours fires the pop-up and the ollie together,
 
 **Physics tests** (`tests/physics/`): ollie height within 5% of target; the vert apex off a 3 m quarter-pipe at 10 m/s; a rail snap at 0.9 m that succeeds and one at 1.1 m that doesn't; both edges of the landing tolerance; replay determinism; and no tunneling through a 5 cm rail at 14 m/s.
 
-**Camera.** During play, press Tab or double-tap an open part of the playfield with one finger to cycle Default → Medium → Close-up → Default. The three views sit 4 m, 2.8 m and 1.85 m behind Spike at heights of 1.8 m, 1.27 m and 0.83 m respectively. Close-up brings the camera down toward his eye level. Restart and Free Camera preserve the selection. Returning to the title resets it to Default.
+**Camera.** During play, press Tab, click the right stick (R3) when unbound or double-tap an open part of the playfield with one finger to cycle Default → Medium → Close-up → Default. The three views sit 4 m, 2.8 m and 1.85 m behind Spike at heights of 1.8 m, 1.27 m and 0.83 m respectively. Close-up brings the camera down toward his eye level. Restart and Free Camera preserve the selection. Returning to the title resets it to Default.
 
 The chase camera has a 75° field of view and looks ahead along Spike’s velocity. It tilts up on vert, slides to the side on grinds and slowly orbits after a bail. Raycasts keep walls out of the way.
 
@@ -474,7 +474,7 @@ The P5 Play shortcut opened Pantanal in Free Skate. The tour now begins with mod
 
 **Main menu:** Career, Single Session, Free Skate, Skate School (the tutorial, in the test park with a capybara coach), Options (sound, controls, video, accessibility) and Extras (decks, unlocks, credits).
 
-**Pause menu.** Career includes Goals and End Run. Single Session shows End Run. Competitions offer Finish Heat or Restart Competition. Free Skate includes a free camera. Timed runs ask whether to save or discard when leaving for the title.
+**Pause menu.** Career includes Goals and End Run. Single Session shows End Run. Competitions offer Finish Heat or Restart Competition. Free Skate includes a free camera and **Try a line**. Pick Halfpipe to work on airtime or Clothesline in Telhados do Morro to start on the laundry roof. Restart repeats the chosen line. Timed modes have a **Route guide** with the same tips and always start at the normal entrance. See the [P8 ride guides](docs/review/p8/README.md) for full routes and recovery options. Timed runs ask whether to save or discard when leaving for the title.
 
 **End of run:** score, best combo, goals completed, new unlocks and, in competitions, the medal; then Retry, Next Stage or Quit.
 
@@ -506,7 +506,7 @@ On a phone or tablet, rotate to landscape. Drag the left stick up to push, down 
 | Each later stage | 25 MB or less |
 | Music | Streamed one song at a time, never preloaded |
 
-Tier choice works as in the rest of the line: probe WebGL 2 and the device, run a two-second benchmark of the test park, pick the highest tier that holds its frame target, and let dynamic resolution keep it there. WebGL 2 is required.
+Auto probes WebGL 2 and samples the test park for two seconds while the title is idle after the intro. Jump straight into a stage and it starts at desktop default or Low on touch. The active camera continues to measure frames. Sustained misses step down the render scale and then the tier. The simulation stays at 60 Hz. Manual High locks full scale and manual Low uses FXAA and a contact shadow. WebGL 2 is required.
 
 ## Technical decisions
 

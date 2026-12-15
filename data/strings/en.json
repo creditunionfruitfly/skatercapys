@@ -77,8 +77,8 @@
     "stageLabel": "Stage 01",
     "off": "All tracks disabled",
     "cameraHelp": "Drag to orbit or use the right stick",
-    "chaseHelp": "Press Tab while skating to cycle the chase camera through Default, Medium and Close-up.",
-    "skateHelp": "In the air, tap W or press ↑ again near a rail to grind. At the halfpipe lip, tap ↑ to grind or ↑ + W to plant. Release a charged ollie as you reach the curve for extra height.",
+    "chaseHelp": "Press Tab or R3 (if unbound) while skating to cycle the chase camera through Default, Medium and Close-up.",
+    "skateHelp": "In the air, tap W or press ↑ again near a rail to grind. At the halfpipe lip, tap ↑ to grind or ↑ + W to plant. Release a charged ollie as you reach the curve for extra height. Steer gently in the air to line up your landing.",
     "gapList": "Gap list",
     "originalAudio": "Original sound design with ElevenLabs field effects. Stage materials from Poly Haven.",
     "bind": "Press a key or gamepad button",
@@ -154,6 +154,11 @@
     "tray": "Cafeteria Tray",
     "briefcase": "Briefcase",
     "speed": "Speed +1",
+    "tryLine": "Try a line",
+    "lineGuide": "Route guide",
+    "lineHelp": "Choose a new starting point. Restart repeats that line.",
+    "mainLine": "Main approach",
+    "halfpipe": "Halfpipe",
     "schoolDone": "School complete",
     "lesson": "Lesson",
     "guide": "Coach",
@@ -171,6 +176,108 @@
     "leaveEvent": "Leave competition? Your heat scores will be lost.",
     "extra": "Zen Points",
     "bronze": "Bronze"
+  },
+  "routes": {
+    "pantanal": {
+      "hint": "Push straight down the dock. Charge an ollie and release before the water. Land square on the far boards.",
+      "spots": {
+        "dock": "Dock",
+        "warehouse": "Warehouse",
+        "wetland": "Wetlands"
+      }
+    },
+    "sao-paulo": {
+      "hint": "Stay between the marks on the gym approach. Carry speed over the lip and roll down the far bank. The bus loop comes back below the roofs.",
+      "spots": {
+        "lunch": "Lunch tables",
+        "annex": "Soccer roofs",
+        "bus_loop": "Bus loop"
+      }
+    },
+    "copacabana": {
+      "hint": "Sweep five empty parasols to open the tower. Turn back, line up with the spine and pop as you climb. The mosaic path leads back to the kiosks.",
+      "spots": {
+        "sweep": "Parasols",
+        "vista": "Kiosk roofs",
+        "lagoon": "Sand bowl"
+      }
+    },
+    "morro": {
+      "hint": "Charge on the brick approach. Release at the edge and land on the next roof. Roll back up from the alley. For a clothesline, aim at the painted post and grind as you reach the wire.",
+      "spots": {
+        "hub": "Terrace junction",
+        "clothesline": "Clothesline",
+        "laundry": "Laundry Day",
+        "tank": "Water tanks",
+        "transfer": "Halfpipe transfer"
+      }
+    },
+    "itaipu": {
+      "hint": "Keep pushing toward the spray. Line up with the marked exit before the drop. Take the basin bank back to the crest or link the rails on the catwalk.",
+      "spots": {
+        "crest": "Crest",
+        "highwalk": "Upper catwalk",
+        "basin": "Basin return",
+        "uppertransfer": "Turbine transfer"
+      }
+    },
+    "capivarao": {
+      "hint": "Ride up to the goal lip. Plant at the top, balance for five seconds and pop back onto the pitch. Take the stairs for the upper circuit.",
+      "spots": {
+        "transfer": "Jumbotron",
+        "trophy": "Trophy halfpipe",
+        "vista": "Upper stands"
+      }
+    },
+    "rio-airport": {
+      "hint": "Approach the scanner straight on. Grind the belt through the frame and balance to the far end. Roll alongside it to reach the skybridge.",
+      "spots": {
+        "carousel": "Baggage carousel",
+        "vista": "Skybridge",
+        "wing_flight": "Wing launch"
+      }
+    },
+    "neon-lounge": {
+      "hint": "Aim for the brass rail in the atrium. Hold the grind past the flash and ride out onto the felt. Climb the stairs for a lap of the spa roof.",
+      "spots": {
+        "queue": "Velvet turn",
+        "stair_lobby": "Spa stairs",
+        "vista": "Rooftop spa"
+      }
+    },
+    "sugarloaf": {
+      "hint": "Push from the start as the gondola approaches. Ride the kicker onto its roof, then ollie to the landing deck. Missed it? Follow the lower crossing.",
+      "spots": {
+        "cable": "Peak cable",
+        "vista": "High crossing",
+        "lookout": "Landing deck"
+      }
+    },
+    "amazon": {
+      "hint": "Stay on the ground until the arrows launch you over the pool. Land through the second arch. The lily pads and vine offer other crossings.",
+      "spots": {
+        "roots": "Spiral climb",
+        "crown": "Canopy bridge",
+        "vine": "Vine crossing",
+        "lilies": "Lily pads"
+      }
+    },
+    "brasilia": {
+      "hint": "Roll off the dome. Tap revert while descending into the rings for an acid drop. Take the curved banks at the ends of the plaza back to the upper walk.",
+      "spots": {
+        "west": "West saucer",
+        "vista": "High gallery",
+        "pools": "Reflecting pools"
+      }
+    },
+    "onsen": {
+      "hint": "Ride the arrows into the air. Spin two and a half turns, release, then revert into a manual as you touch down. The outer lantern ramps lead to the high halfpipe.",
+      "spots": {
+        "springs": "Steam vents",
+        "west": "Lantern climb",
+        "sky": "Sky halfpipe"
+      }
+    }
   },
   "stageTasks": [
     "Grind the three yuzu crate stacks.",
