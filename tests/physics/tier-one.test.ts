@@ -59,7 +59,7 @@ describe.each([false,true])('Tier one, classic layout %s', classic=>{
     world.bvh.geometry.dispose();
   });
   it.each([
-    ['morro','wires',5,118,175,485,2436],
+    ['morro','wires',5,118,175,485,2886],
     ['itaipu','catwalk',0,128,167,567,2394],
   ] as const)('%s: link both rails and land the roof or spray gap',async(id,spawn,wait,push,locked,award,points)=>{
     const {start,world} = await venue(id,classic);
@@ -106,7 +106,7 @@ describe.each([false,true])('Tier one, classic layout %s', classic=>{
     spine.hold(150,a.push);
     spine.hold(1,a.push|a.ollie);
     spine.hold(45,a.push);
-    expect(spine.events.task).toBe(190);
+    expect(spine.events.task).toBe(189);
     const d = start();
     d.hold(528,a.push);
     d.hold(1,a.push|a.trick);

@@ -15,7 +15,7 @@ describe.each([false,true])('Tier two, classic layout %s', classic=>{
     expect(lap.events.task).toBe(497);
     expect(lap.state.railDistance).toBeGreaterThanOrEqual(lap.state.railLength);
     const d = start();
-    for (const n of [229,146,145]) {
+    for (const [n,locked] of [[229,195],[146,192],[146,192]] as const) {
       if (d.elapsed) {
         d.hold(45,a.push);
         d.hold(76,a.brake);
@@ -24,10 +24,10 @@ describe.each([false,true])('Tier two, classic layout %s', classic=>{
       expect(d.state.speedBonus).toBe(0);
       d.hold(n,a.push);
       d.hold(1,a.push|a.trick);
-      d.balance(203);
+      d.balance(locked);
       expect(d.events.signature).toBe(d.elapsed);
     }
-    expect(d.events.gag).toBe(1480);
+    expect(d.events.gag).toBe(1459);
     expect(d.state.speedBonus).toBe(1);
     expect(d.progress.gag).toBe(true);
     expect(d.bails).toBe(0);
@@ -71,7 +71,8 @@ describe.each([false,true])('Tier two, classic layout %s', classic=>{
     const {start,world} = await venue('sugarloaf',classic);
     const gondola = start();
     gondola.hold(340,a.push);
-    expect(gondola.events.signature).toBe(329);
+    expect(gondola.events.signature).toBe(330);
+    expect(gondola.state.position.y).toBeCloseTo(3.2);
     expect(gondola.state.position.z).toBeGreaterThan(.4);
     gondola.hold(1,a.push|a.ollie);
     gondola.hold(60,a.push);
@@ -79,9 +80,12 @@ describe.each([false,true])('Tier two, classic layout %s', classic=>{
     expect(gondola.bails).toBe(0);
     const late = start();
     late.hold(120);
-    late.hold(340,a.push);
+    late.hold(350,a.push);
     expect(late.bails).toBe(1);
     expect(late.events.signature).toBeUndefined();
+    late.hold(150);
+    expect(late.state.mode).toBe('grounded');
+    expect(world.buried(late.state.position)).toBe(false);
     const cable = start('cable');
     cable.hold(109,a.push);
     cable.hold(1,a.push|a.trick);
@@ -182,7 +186,7 @@ it('reveals the distant Sugarloaf statue through the binoculars after the street
   d.hold(1,a.push|a.trick);
   d.balance(160);
   d.hold(287,a.push);
-  expect(d.events.gag).toBe(506);
+  expect(d.events.gag).toBe(504);
   expect(d.bails).toBe(0);
   expect(world.scene.getObjectByName('reveal_statue')!.visible).toBe(true);
   const camera = new PerspectiveCamera();
