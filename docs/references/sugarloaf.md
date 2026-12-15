@@ -31,3 +31,7 @@ Leave the Corcovado skyline in cloud. No religious icon, operator logo or copied
 ## Signage and checks
 
 Pictograms and numbers only. Portuguese gap labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+
+## P8 course pass · 2026-12-15
+
+Elevated cable crossing, peak ramps and moving gondola roof above the lower causeway. The new line uses the existing material set. Geometry, landing marks and rail profiles are original. See the [ride guide](../review/p8/heights.md) for the tested connections.
