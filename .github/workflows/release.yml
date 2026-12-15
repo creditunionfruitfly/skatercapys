@@ -26,11 +26,13 @@ jobs:
       - name: Work out the phase gate from the tag
         id: milestone
         run: |
-          n="$(echo "$GITHUB_REF_NAME" | sed -nE 's/^v0\.([0-9]+)\.[0-9]+$/\1/p')"
-          if [ -z "$n" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME is not v0.<milestone>.<patch>"
-            exit 1
-          fi
+          n="$(node --input-type=module <<'JS'
+          import { snapshotVersion } from './.github/scripts/assemble-site.mjs';
+          const version = snapshotVersion(process.env.GITHUB_REF_NAME);
+          if (!version) throw new Error('Expected v0.<milestone>.<patch> with optional +rev.<number>');
+          console.log(version.milestone);
+          JS
+          )"
           echo "n=$n" >> "$GITHUB_OUTPUT"
           # Job-wide from here on: vite build, vite preview and the tests all read them.
           echo "VITE_BASE=/skatercapys/m$n/" >> "$GITHUB_ENV"

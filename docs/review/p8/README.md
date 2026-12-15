@@ -1,10 +1,14 @@
-# P8 local playtest · 15 December 2026
+# P8 · 0.3.9 playtest revision
 
 **Spike clears the Pantanal lip by 4.00 m on an ordinary push and 7.13 m with a charged ollie.** The matching v0.3.9 runs cleared 1.00 m and 2.34 m. Hold ↑, charge S on the approach and release as the board reaches the curve. Use ← or → to choose where to come down along the coping. A and D spin independently.
 
-The local review folder next to the repository contains the playable build, **Open Game.command** and the illustrated ride guide. The launcher needs Node. The server listens only on this Mac. [Play](http://127.0.0.1:4692/skatercapys/) · [Illustrated routes and evidence](http://127.0.0.1:4692/Review/) · [Jump straight to Clothesline](http://127.0.0.1:4692/skatercapys/?stage=morro&spawn=clothesline).
+[Play on main](https://creditunionfruitfly.github.io/skatercapys/) · [Try the halfpipe](https://creditunionfruitfly.github.io/skatercapys/?stage=pantanal&spawn=halfpipe) · [Jump straight to Clothesline](https://creditunionfruitfly.github.io/skatercapys/?stage=morro&spawn=clothesline) · [M3 snapshot](https://creditunionfruitfly.github.io/skatercapys/m3/)
 
-The gameplay build is `59949b2` on the local `p8` channel. Its save is separate from the live game. Main remains at `f7ff037`. This is an untagged candidate for playtesting. No code or assets were published.
+P8 stays on the 0.3.9 playtest line. The local comparison used the `p8` channel, with independent saves. Main and M3 each keep their existing channel. The prior `v0.3.9` tag remains at `f7ff037`.
+
+![Spike grinding the high clothesline above the lower rooftops](morro-clothesline-grind.jpg)
+
+![Charged ollie over the Pantanal halfpipe](pantanal-halfpipe-ollie.jpg)
 
 ## First ride
 
@@ -24,7 +28,7 @@ The gameplay build is `59949b2` on the local `p8` channel. Its save is separate 
 
 ## Verification
 
-- `npm run check` passed TypeScript, lint, 612 tests in 47 files, 179 actions on both Spike meshes, 352 asset records and the pull request template check. The golden tests replay the same input stream at a fixed 60 Hz.
+- `npm run check` passed TypeScript, lint, 613 tests in 47 files, 179 actions on both Spike meshes, 352 asset records and the pull request template check. The golden tests replay the same input stream at a fixed 60 Hz.
 - `npm run levels:check` passed all 13 parks. Among the eleven redesigned stages Morro has the most visible triangles at 64,606. Onsen has the most collision triangles at 5,282. The limits are 120,000 and 30,000. Every updated GLB is under 6 MB.
 - `npm run audio:check` checked all twelve soundtrack files and 102 inventory files. The largest measured true peak among individual effects was −2.0 dBTP.
 - `VITE_CHANNEL=p8 npm run build` succeeded. Vite flagged the Three.js chunk at 700.43 kB uncompressed, just over its generic 700 kB warning. First playable content including the menu, Pantanal, Spike and Skate School measured 17.63 MB, excluding MP3 and MP4 streams, below 30 MB. Peak sampled Chromium renderer resident memory was 494 MB during the title, school and unlocked Free Skate venue tour through Brasília. This sample excludes total GPU memory.

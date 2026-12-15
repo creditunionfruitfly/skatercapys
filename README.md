@@ -630,6 +630,8 @@ The pipeline is the capybara line's, renamed: `ci.yml` checks every pull request
 | `/skatercapys/m<n>/` | Phase gate *n*, frozen | Its newest `v0.<n>.x` tag |
 | `/skatercapys/builds.json` | Every live build | Every deploy |
 
+To publish another revision of the same playtest, append a positive revision number to the tag, for example `v0.3.9+rev.1`. The workflow keeps the original release and serves the highest patch, then the highest revision, on the same milestone channel. A revision keeps the existing saves.
+
 **Two changes for a heavier game.** A full build is roughly 300 MB of stages, 60 MB of music and 30 MB of everything else, and Pages caps a site at 1 GB.
 
 1. **Snapshots only at phase gates,** with the last two live. Older gates stay downloadable as `site-m<n>.zip` on their GitHub Releases.

@@ -17,16 +17,24 @@ const run = (command, args) =>
   execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
-/** The newest v0.<n>.<patch> tag for each milestone n, in milestone order. */
+/** An immutable revision keeps the same numbered phase gate and patch. */
+export function snapshotVersion(tag) {
+  const match = /^v0\.(\d+)\.(\d+)(?:\+rev\.([1-9]\d*))?$/.exec(tag);
+  if (!match) return;
+  return { milestone: Number(match[1]), patch: Number(match[2]), revision: Number(match[3] ?? 0) };
+}
+
+/** Keep the most recent patch and revision of the last two milestones. */
 export function newestSnapshotTags(tagNames) {
   const newest = new Map();
   for (const tag of tagNames) {
-    const match = /^v0\.(\d+)\.(\d+)$/.exec(tag);
-    if (!match) continue;
-    const milestone = Number(match[1]);
-    const patch = Number(match[2]);
+    const version = snapshotVersion(tag);
+    if (!version) continue;
+    const { milestone, patch, revision } = version;
     const current = newest.get(milestone);
-    if (!current || patch > current.patch) newest.set(milestone, { tag, patch });
+    if (!current || patch > current.patch || (patch === current.patch && revision > current.revision)) {
+      newest.set(milestone, { tag, patch, revision });
+    }
   }
   return [...newest].sort(([a], [b]) => a - b).slice(-2).map(([milestone, { tag }]) => ({ milestone, tag }));
 }
