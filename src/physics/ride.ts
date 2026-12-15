@@ -7,7 +7,7 @@ import { skateLines } from './lines.ts';
 import { recovery } from './bail.ts';
 import { transitions } from './transitions.ts';
 import { landing } from './landing.ts';
-import type { World } from './world.ts';
+import type { Ramp, World } from './world.ts';
 
 export type RideState = ReturnType<typeof createRide>['state'];
 
@@ -17,12 +17,13 @@ export function createRide(world: World, assisted = false) {
     position, velocity, yaw: world.yaw, upright: false, grounded: true, pushes: 0,
     charge: 0, spin: 0, idle: 0, backwards: false, nollie: false, boosted: false,
     mode: 'grounded' as 'grounded' | 'air' | 'vert' | 'bail' | 'manual' | 'grind' | 'lip' | 'wallride',
+    get transition(): Ramp | undefined { return ramp.current; },
     rail: '', railPending: false, approach: 0, balance: 0, noseManual: false, wallie: false, wallSide: 0, wallContact: new Vector3(),
     recoveryPhase: 'none' as 'none' | 'fall' | 'slide' | 'shake' | 'remount',
     bailTicks: 0, recoveryTick: 0, boardPosition: position.clone(), boardAngle: 0,
-    reverted: false, transfer: false, acidDrop: false, flick: false,
+    reverted: false, transfer: false, acidDrop: false, flick: false, vertPop: false,
     landed: false, landedSpeed: 0, missed: false, assisted,
-    speed: 0, speedBonus: 0, pitch: 0, cooldown: 0, impact: 0, substeps: 1,
+    speed: 0, speedBonus: 0, pitch: 0, roll: 0, cooldown: 0, impact: 0, substeps: 1,
     railDistance: 0, railLength: 0, railComplete: '', launch, crash,
     surface: world.floor, splash: false, respawned: false, taxi: '' as '' | 'start' | 'complete',
   };
@@ -52,8 +53,9 @@ export function createRide(world: World, assisted = false) {
   }
   function advance(frame: Frame, rng?: Rng) {
     const { held, pressed, released } = frame;
-    state.wallie = state.reverted = state.transfer = state.acidDrop = state.flick = false;
+    state.wallie = state.reverted = state.transfer = state.acidDrop = state.flick = state.vertPop = false;
     state.landed = state.missed = false;
+    state.roll = 0;
     state.taxi = '';
     state.railComplete = '';
     world.movePlatforms(++tick, position, state.mode === 'grounded' || state.mode === 'manual');
