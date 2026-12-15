@@ -110,6 +110,11 @@ def sign(text,x,y,z,size=.16,normal='-x',bg=ink,fg=chalk):
     flat(accent,-width/2-1.5,-4.5,width+3,.5,.002)
     for i,char in enumerate(text):
         if char==' ': continue
+        if char=='É':
+            left=i*4-width/2+1
+            face(paint,fg,p(left,2.82,.02),p(left+.75,2.82,.02),
+                 p(left+1.63,3.72,.02),p(left+.71,3.72,.02))
+            char='E'
         for j,k in enumerate(glyphs[char]):
             for s in range(3):
                 if int(k)&(4>>s):
