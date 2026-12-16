@@ -25,13 +25,13 @@ function flagIds(path = 'data/flags.json'): string[] {
 }
 
 /**
- * The build stamp. `--tags --always` works before the first tag; the commit
+ * The display version follows the package on every platform. The commit
  * comes from `git rev-parse HEAD`, not GITHUB_SHA, which stays at main's tip
  * during a rollback (README, Playtest builds and CI/CD).
  */
 export function readBuildInfo(channel: string): BuildInfo {
   return {
-    version: git(['describe', '--tags', '--always', '--dirty']) ?? 'unknown',
+    version: JSON.parse(readFileSync('package.json', 'utf8')).version,
     commit: git(['rev-parse', 'HEAD']) ?? 'unknown',
     channel,
     builtAt: new Date().toISOString(),

@@ -3,7 +3,7 @@
  * bundle as `virtual:build-info` (see tools/engine/vite-build-info.ts).
  */
 export interface BuildInfo {
-  /** `git describe --tags --always --dirty`, e.g. `v0.0.0-12-gabc1234`. */
+  /** Product version. Historic builds used the Git description. */
   readonly version: string;
   /** Full commit hash from `git rev-parse HEAD`. */
   readonly commit: string;
