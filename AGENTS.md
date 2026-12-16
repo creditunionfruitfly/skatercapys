@@ -30,7 +30,7 @@ Codex loads this file on every run, so it stays under 12 KiB. The spec is README
 # Path ownership; the PR sign-off checklist is generated from it. Most specific path wins; "/*" is root files.
 roles:
   master:      { owns: ["/*", ".github/**", "data/**", "docs/*.md", "docs/sprints/**", "docs/tasks/**", "docs/reference/**", "audio/music/**", "tools/provenance/**"] }
-  engine:      { owns: ["index.html", "src/**", "tests/**", "tools/engine/**", "tools/levels/**", "docs/decisions/**"] }
+  engine:      { owns: ["index.html", "src-tauri/**", "src/**", "tests/**", "tools/engine/**", "tools/levels/**", "docs/decisions/**"] }
   character:   { owns: ["art/characters/**", "art/concepts/**", "art/ui/**", "public/assets/art/characters/**", "tools/art/**"] }
   environment: { owns: ["art/stages/**", "docs/references/**", "public/assets/art/stages/**"] }
   sound:       { owns: ["audio/sfx/**", "audio/ambience/**", "public/assets/audio/**", "tools/audio/**"] }

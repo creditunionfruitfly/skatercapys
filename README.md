@@ -4,7 +4,7 @@
 
 Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of Brasília, chaining flips, grabs, grinds and manuals into combos inside two-minute runs. Spike starts every run on all fours like a real capybara, stands up once he's rolling, and wipes out flat on his belly with his hair over his snout.
 
-> **[0.4.0RC local review](docs/review/rc/README.md)** · [Finale controls](docs/review/s26/career.md) · [Stage 11](docs/review/s26/brasilia.md) · [Stage 12](docs/review/s26/onsen.md). The combined stage PR awaits local playtesting. The live links below still point to the prior playtest.
+> **[0.4.0RC local review](docs/review/rc/README.md)** · [Finale controls](docs/review/s26/career.md) · [Stage 11](docs/review/s26/brasilia.md) · [Stage 12](docs/review/s26/onsen.md). The twelve-stage revision is on main. [Loadingzone](docs/sprints/S27.md) prepares 0.4.0 for browser, desktop and mobile.
 >
 > **[The twelve-stage tour](docs/sprints/P7-S17.md)** builds on the [Pantanal prototype](docs/sprints/SS-S06.md) and [Tier 1](docs/sprints/P7-S11.md). Choose Career for goals, unlocks and the two competitions. Single Session gives you two minutes to set a score. Free Skate has no timer. Both open the first eleven venues immediately. Unlock the secret finale in Career to skate it in any mode.
 >
@@ -621,6 +621,10 @@ npm run assets        # art/ and audio/ into public/assets/
 npm run test:e2e      # Playwright smoke test with screenshots
 npm run test:live     # the same smoke test against the live Pages build
 ```
+
+## Release packages
+
+[Build and review 0.4.0](docs/decisions/0003-packaging.md) with Node 24. The same game runs on the web and in the native shell. F11 toggles desktop fullscreen. Losing focus pauses active play. Each browser site and installation keeps its own progress. Options shows the product version and channel. The build manifest identifies the exact Git commit.
 
 ## Playtest builds and CI/CD
 

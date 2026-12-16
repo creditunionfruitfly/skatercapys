@@ -1,0 +1,27 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Sk8r Capys",
+  "version": "../package.json",
+  "identifier": "com.hubbadah.skatercapys",
+  "build": {
+    "beforeBuildCommand": "npm run build:native",
+    "frontendDist": "../candidate/native"
+  },
+  "app": {
+    "windows": [{ "create": false, "title": "Sk8r Capys", "width": 1280, "height": 720, "minWidth": 640, "minHeight": 360, "center": true, "dragDropEnabled": false }],
+    "security": {
+      "csp": "default-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost data: blob:; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "linux": { "appimage": { "bundleMediaFramework": true } },
+    "publisher": "Hubbadah Games",
+    "category": "Game",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": { "minimumSystemVersion": "13.0" },
+    "iOS": { "minimumSystemVersion": "16.0" },
+    "android": { "minSdkVersion": 26, "versionCode": 1 },
+    "windows": { "webviewInstallMode": { "type": "offlineInstaller" } }
+  }
+}

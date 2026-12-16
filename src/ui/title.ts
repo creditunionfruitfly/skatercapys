@@ -59,6 +59,14 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   const first = enabled('career') ? '#career' : '#play';
   const enabledFlag = (id:string) => !!enabled(id);
   const music = createMusic(update);
+  const native = build.channel === 'native' && (window as Window & {
+    __TAURI_INTERNALS__?: {invoke(command:string, args?: Record<string,string>):Promise<void>}
+  }).__TAURI_INTERNALS__;
+  if (native) window.addEventListener('keydown',event => {
+    if (event.key !== 'F11') return;
+    event.preventDefault();
+    if (!event.repeat) void native.invoke('fullscreen');
+  });
   const fx = effects(music);
   const sticker = (id: string) => assetUrl('art/characters/'+id+'.svg');
   const root = document.createElement('div');
@@ -187,11 +195,15 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       item(m.accessibility,() => show(m.accessibility,panel.accessibility,options));
       const report = new URL('https://github.com/creditunionfruitfly/skatercapys/issues/new');
       report.search = new URLSearchParams({
-        template:'playtest.yml',build:build.version,channel:build.channel,tier:prefs.quality,
+        template:'playtest.yml',commit:build.commit,build:build.version,channel:build.channel,tier:prefs.quality,
       }).toString();
       const link = document.createElement('a');
       link.id = 'report';
       link.href = report.href;
+      if (native) link.onclick = event => {
+        event.preventDefault();
+        void native.invoke('feedback',{url:report.href}).catch(() => { link.textContent = report.href; });
+      };
       link.rel = 'noopener noreferrer';
       link.target = '_blank';
       link.textContent = g.feedback+' ↗';
@@ -518,6 +530,31 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       item(m.returnTitle,leavePrompt);
     },() => controls?.resume());
   }
+  // Resume only by explicit action, even if several focus events arrive together.
+  function interrupt() {
+    if (!paused && !document.querySelector('dialog[open]')) controls?.pause();
+  }
+  window.addEventListener('blur',interrupt);
+  window.addEventListener('gamepaddisconnected',interrupt);
+  let away = false, restartMusic = false, restartContext = false;
+  function background() {
+    if (away) return;
+    away = true;
+    interrupt();
+    restartMusic = music.playing;
+    if (restartMusic) music.pause();
+    restartContext = music.context?.state === 'running';
+    if (restartContext) void music.context?.suspend().catch(()=>{});
+  }
+  function foreground() {
+    if (!away || document.hidden) return;
+    away = false;
+    if (restartContext) void music.context?.resume().catch(()=>{});
+    if (restartMusic) music.play();
+  }
+  window.addEventListener('pagehide',background);
+  window.addEventListener('pageshow',foreground);
+  document.addEventListener('visibilitychange',() => document.hidden ? background() : foreground());
   function pause(value:boolean) {
     paused = value;
     if (value) {

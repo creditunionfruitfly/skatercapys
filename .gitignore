@@ -12,3 +12,15 @@ coverage/
 .env.*
 .DS_Store
 Thumbs.db
+
+# Private storefront, recordings and platform output
+/itch/
+/candidate/
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/icons/
+*.pem
+!/.github/loadingzone-public.pem
+*.p12
+*.jks
+*.mobileprovision

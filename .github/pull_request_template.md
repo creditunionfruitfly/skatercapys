@@ -27,7 +27,7 @@
 The role that owns each touched path ticks its box. Agents share one GitHub account, so GitHub reviews can't do this.
 
 - [ ] **master** — `/*`, `.github/**`, `data/**`, `docs/*.md`, `docs/sprints/**`, `docs/tasks/**`, `docs/reference/**`, `audio/music/**`, `tools/provenance/**`
-- [ ] **engine** — `index.html`, `src/**`, `tests/**`, `tools/engine/**`, `tools/levels/**`, `docs/decisions/**`
+- [ ] **engine** — `index.html`, `src-tauri/**`, `src/**`, `tests/**`, `tools/engine/**`, `tools/levels/**`, `docs/decisions/**`
 - [ ] **character** — `art/characters/**`, `art/concepts/**`, `art/ui/**`, `public/assets/art/characters/**`, `tools/art/**`
 - [ ] **environment** — `art/stages/**`, `docs/references/**`, `public/assets/art/stages/**`
 - [ ] **sound** — `audio/sfx/**`, `audio/ambience/**`, `public/assets/audio/**`, `tools/audio/**`

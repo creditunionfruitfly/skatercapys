@@ -20,6 +20,7 @@ export interface Play {
 export interface StageControls {
   readonly progress: ModeState;
   finish(): Result;
+  pause(): void;
   resume(): void;
   restart(marker?: string): void;
   showControls(): void;

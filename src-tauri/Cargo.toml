@@ -1,0 +1,21 @@
+[package]
+name = "skatercapys"
+version = "0.4.0"
+description = "Sk8r Capys"
+authors = ["Hubbadah Games"]
+edition = "2021"
+publish = false
+
+[lib]
+name = "skatercapys_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+
+[profile.release]
+strip = true

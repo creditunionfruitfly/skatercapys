@@ -84,6 +84,7 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
 
   function progress() {
     clearTimeout(timer);
+    if (document.hidden) return;
     timer = window.setTimeout(finish, 9000);
     sync();
   }
@@ -94,6 +95,15 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
     compact = true;
     start(music.playing && audio.readyState >= 3 ? audio.currentTime : video.currentTime);
   }, { signal });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimeout(timer);
+      video.pause();
+    } else {
+      progress();
+      void video.play().catch(finish);
+    }
+  }, {signal});
   video.addEventListener('ended', finish, { signal });
   video.addEventListener('error', finish, { signal });
   video.addEventListener('timeupdate', progress, { signal });

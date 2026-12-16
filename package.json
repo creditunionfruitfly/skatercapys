@@ -1,7 +1,7 @@
 {
   "name": "skatercapys",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.4.0",
   "description": "Sk8r Capys is an arcade skateboarding game starring Spike the capybara in Brazil.",
   "type": "module",
   "engines": {
@@ -16,7 +16,12 @@
     "test:live": "playwright test --config playwright.live.config.ts",
     "assets": "node tools/art/build-assets.ts",
     "audio:check": "node tools/audio/audio-check.ts",
-    "levels:check": "node tools/levels/levels-check.ts"
+    "levels:check": "node tools/levels/levels-check.ts",
+    "tauri": "tauri",
+    "icons": "tauri icon art/characters/app-icon.svg",
+    "build:itch": "node .github/scripts/distribution.mjs itch",
+    "build:native": "node .github/scripts/distribution.mjs native",
+    "test:distribution": "node --test .github/scripts/distribution.test.mjs"
   },
   "dependencies": {
     "three": "0.186.1",
@@ -25,6 +30,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.1",
+    "@tauri-apps/cli": "2.13.1",
     "@types/node": "24.19.2",
     "@types/three": "0.186.0",
     "eslint": "10.12.0",

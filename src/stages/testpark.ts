@@ -150,6 +150,7 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   hooks.onReady?.({
     get progress() { return session.progress; },
     finish() { return session.progress.end(session.run); },
+    pause() { if (!options.paused) session.hud?.pause(); },
     resume() { session.hud?.resume(); },
     showControls() { session.hud?.showControls(); },
     freeCamera(value) { free.enable(value, current); },

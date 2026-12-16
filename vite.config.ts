@@ -4,15 +4,19 @@ import { buildInfo } from './tools/engine/vite-build-info.ts';
 
 // Dev, preview and Pages all serve under the same base path, so path bugs show
 // up locally. CI sets VITE_BASE for the whole job: `vite preview` reads it too.
-const base = process.env.VITE_BASE ?? '/skatercapys/';
-const channel = process.env.VITE_CHANNEL ?? 'dev';
+const target = process.env.SK8_TARGET;
+if (target && !['itch','native'].includes(target)) throw Error('Unknown distribution');
+const base = target === 'itch' ? './' : target === 'native' ? '/' : process.env.VITE_BASE ?? '/skatercapys/';
+const channel = target ?? process.env.VITE_CHANNEL ?? 'dev';
 
 export default defineConfig({
   base,
   // Pages has no rewrites, so dev and preview 404 on unknown paths too.
+  server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/itch/**', '**/candidate/**', '**/src-tauri/**'] } },
   appType: 'mpa',
   plugins: [buildInfo({ base, channel }), assetManifest({ dir: 'public/assets' })],
   build: {
+    outDir: target ? 'candidate/' + target : 'dist',
     // Only ship files explicitly emitted by the pool plugin.
     copyPublicDir: false,
     assetsDir: 'bundle',
