@@ -5,8 +5,13 @@ import pt from '../../data/strings/pt-BR.json' with { type:'json' };
 // Reproduce the Marshmallow Hop from the dock using the input timing in
 // pantanal-replay.json. Only the display clock is controlled by the test.
 async function hop(page:Page, touch:boolean) {
-  await expect(page.locator('#view')).toHaveAttribute('data-motion','idle',{timeout:30_000});
-  await page.clock.pauseAt(await page.evaluate(()=>Date.now())+2000);
+  const view = page.locator('#view');
+  await expect(view).toHaveAttribute('data-tier','low',{timeout:30_000});
+  // The first frame establishes the time origin. The next runs three idle
+  // ticks so the same control sequence starts from rest on both renderers.
+  await page.clock.fastForward(16);
+  await page.clock.fastForward(50);
+  await expect(view).toHaveAttribute('data-motion','idle');
   async function ride(ticks:number) {
     // Keep every frame below the game's 250 ms catch-up limit.
     for (let left=ticks;left>0;left-=12)
@@ -35,7 +40,7 @@ async function hop(page:Page, touch:boolean) {
     await page.keyboard.up('ArrowUp');
   }
   await ride(60);
-  await page.clock.resume();
+  await expect(page.locator('#session strong')).toHaveText('500');
 }
 
 function menu(page:Page, touch:boolean) {
@@ -60,6 +65,9 @@ function menu(page:Page, touch:boolean) {
 
 test.beforeEach(async({page,request,baseURL,isMobile})=>{
   const {channel} = await (await request.get(new URL('version.json',baseURL).href)).json();
+  // Bound software rasterization for the input replay. Keep the 150% touch
+  // layout and all the menu, storage and screenshot checks on the smaller screen.
+  await page.setViewportSize(isMobile ? {width:740,height:360} : {width:960,height:540});
   // Avoid a concurrent graphics benchmark on the software WebGL runner.
   await page.addInitScript(({channel,phone})=>{
     localStorage.setItem('skatercapys-'+channel,JSON.stringify({
@@ -68,6 +76,9 @@ test.beforeEach(async({page,request,baseURL,isMobile})=>{
   },{channel,phone:isMobile});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
+  // Pause before navigation. Leaving the park rendering while Playwright
+  // interacts with the menus can swamp the hosted software WebGL worker.
+  await page.clock.pauseAt(await page.evaluate(()=>Date.now())+500);
 });
 
 test('only a saved Career goal opens the halfpipe surprise',async({page,isMobile})=>{
