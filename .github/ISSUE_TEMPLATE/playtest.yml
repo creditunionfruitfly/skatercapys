@@ -12,14 +12,19 @@ body:
     attributes:
       label: Build
       description: The version shown in the build stamp.
-      placeholder: v0.1.0-12-gabc1234
+      placeholder: "0.4.0"
     validations:
       required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Revision
+      description: The feedback link fills this in automatically.
   - type: input
     id: channel
     attributes:
       label: Channel
-      description: "main for the latest build, or m<n> for a phase gate snapshot."
+      description: "main for the latest web build, m<n> for a snapshot, itch for embedded play or native for the app."
       placeholder: main
   - type: input
     id: tier

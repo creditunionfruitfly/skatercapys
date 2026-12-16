@@ -31,6 +31,7 @@ case "$platform" in
     file "${image[0]}" | grep x86-64
     "${image[0]}" --appimage-extract >/dev/null
     test -x squashfs-root/AppRun
+    python3 .github/scripts/linux-notices.py >> candidate/native/notices.txt
     seal linux "${image[0]}"
     ;;
   macos)

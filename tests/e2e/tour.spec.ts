@@ -69,6 +69,7 @@ test('keeps discovered gaps in Career and labels the playtest report with this c
   expect(report.searchParams.get('template')).toBe('playtest.yml');
   expect(report.searchParams.get('channel')).toBe(build.channel);
   expect(report.searchParams.get('build')).toBe(build.version);
+  expect(report.searchParams.get('commit')).toBe(build.commit);
   await page.click('#close');
   await page.click('#career');
   await page.click('[data-stage=pantanal]');

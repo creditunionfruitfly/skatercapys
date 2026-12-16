@@ -33,10 +33,19 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
   const hasSmaller = Object.hasOwn(manifest, smaller);
   let compact = hasSmaller && (connection?.saveData || (connection?.downlink ?? Infinity) < 4);
 
+  let request = 0;
+  function playVideo() {
+    if (document.hidden) return;
+    const token = ++request;
+    void video.play().catch(() => {
+      // Our own visibility pause or a fallback source may cancel a pending play().
+      if (token === request && !document.hidden) finish();
+    });
+  }
   function start(at = 0) {
     video.src = assetUrl(compact ? smaller : film);
     if (at > 0) video.currentTime = at;
-    void video.play().catch(finish);
+    playVideo();
   }
 
   // Cue the song once, before it is audible. Never restart it to compensate for a slow frame.
@@ -97,11 +106,12 @@ export function showIntro(root: HTMLElement, music: ReturnType<typeof createMusi
   }, { signal });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      ++request;
       clearTimeout(timer);
       video.pause();
     } else {
       progress();
-      void video.play().catch(finish);
+      playVideo();
     }
   }, {signal});
   video.addEventListener('ended', finish, { signal });

@@ -531,7 +531,9 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     },() => controls?.resume());
   }
   // Resume only by explicit action, even if several focus events arrive together.
+  let interruptedLoad = false;
   function interrupt() {
+    if (!controls && !loading.hidden) interruptedLoad = true;
     if (!paused && !document.querySelector('dialog[open]')) controls?.pause();
   }
   window.addEventListener('blur',interrupt);
@@ -607,6 +609,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   }
   async function launch() {
     const token = ++generation;
+    interruptedLoad = document.hidden;
     finished = false;
     root.hidden = true;
     route(true);
@@ -623,7 +626,11 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     let clock=0, pickups=0, goals=0, lesson=0, bossa=false;
     fx.prime();
     const hooks: StageHooks = {
-      onReady(value) { if (generation === token) controls = value; },
+      onReady(value) {
+        if (generation !== token) return;
+        controls = value;
+        if (interruptedLoad || document.hidden) controls.pause();
+      },
       play:{mode,heats,deck:profile.equipped,speed:mode==='career' && !!profile.stages['rio-airport']?.gag},
       onResult:finish,
       onFireflies:fireflies?finishJam:undefined,
