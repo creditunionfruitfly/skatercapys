@@ -1,0 +1,6 @@
+source: Original vertical loop and corkscrew strip, including shoulder markings, guide arrows and matching collision surfaces.
+tool: Python and Blender 5.3.1
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Analytic profiles in src/physics/loop-track.ts. Uses the shared CC0 timber plate credited in art/stages/pantanal/textures/ply.ktx2.prov.yaml.

@@ -34,3 +34,11 @@ No poverty or crime caricature, policing or real addresses. Neighborhood and Por
 ## Signage and checks
 
 Hand-painted Portuguese signs mark the roof, ascent, lookout, alley and court. Neighborhood and language review with Brazilian players remains open. [P8 route notes](../review/p8/roofs.md) cover the six gaps, loop tests and recovery banks.
+
+### S21 practice entries
+
+The hand-authored west alley and court-to-tank starts sit on the existing level surfaces 40 cm before each incline. The two new spawn nodes match course.py. Only the glTF metadata changed. The mesh, materials, artwork, lighting and collision payload are unchanged. The approved concept and prior references continue to apply.
+
+### S21b Laundry Day sightline
+
+The north pair of flowerpots on the water tank plinth moves 3 m east to clear the camera behind Spike. The painted pots, flowers and leaves retain their original colors. Both garden clusters now sit on the east side. The launch marker, cable, collision, materials and baked light remain unchanged. The [sightline test](../../tests/physics/morro-sightlines.test.ts) checks the visible geometry in all three chase views from rest through the first two pushes.

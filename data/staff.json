@@ -1,0 +1,10 @@
+{
+  "minimumSpeed": 0.3,
+  "notice": 8,
+  "noticeGrind": 10,
+  "clear": 11,
+  "verticalReach": 1.65,
+  "stepTicks": 26,
+  "stayTicks": 62,
+  "returnTicks": 72
+}

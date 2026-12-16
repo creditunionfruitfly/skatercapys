@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { action as a } from '../../src/input/actions.ts';
 import { skate, type Target } from './venue-pilot.ts';
+import { airportLaps } from './airport-laps.ts';
 import { venue } from './venue-replay.ts';
 
 // One unbroken lap from the menu spawn, including a climb and a lower return.
@@ -23,8 +24,7 @@ const routes: Record<string,{height:number; turns:Target[]}> = {
   },
   'rio-airport': {
     height:3.32,
-    turns:[[-30,-19.5],[-15,-19.5],[-15,-22.93,'tight'],[-9,-22.93,'collect'],
-      [16,-22.93],[22,-22.93,'tight'],[22,-16],[39,-16],[37,-7.4],[-39,-7.4],[-39,0]],
+    turns:airportLaps.wing!.slice(0,-1),
   },
   'neon-lounge': {
     height:3.82,
@@ -39,7 +39,7 @@ describe.each(['smart','classic'])('P8 city routes, %s controls',layout=>{
     const {world} = await venue(id,classic);
     const {height,turns} = routes[id]!;
     const rail = id === 'neon-lounge' ? 'rail_jackpot' : '';
-    const lap = skate(world,id,[...turns,[world.spawn.x,world.spawn.z]],{layout,rail,finish:true});
+    const lap = skate(world,id,[...turns,[world.spawn.x,world.spawn.z]],{layout,rail,finish:true,maxTicks:id==='rio-airport'?4800:2200});
     expect(lap.corner).toBe(turns.length+1);
     expect(lap.peak).toBeGreaterThanOrEqual(height-.01);
     expect(lap.state.position.distanceTo(world.spawn)).toBeLessThan(.35);
@@ -133,11 +133,11 @@ describe.each(['smart','classic'])('P8 city routes, %s controls',layout=>{
     d.hold(513,a.push);
     expect(d.events.signature).toBeUndefined();
     expect(d.bails).toBe(0);
-    expect(d.state.position.x).toBeGreaterThan(24);
+    expect(d.state.position.z).toBeLessThan(-24);
     const walk = start('apron');
     walk.hold(319,a.push);
     expect(walk.run.discovered.has('final-call')).toBe(false);
-    expect(walk.state.position.x).toBeGreaterThan(37);
+    expect(walk.state.position.x).toBeGreaterThan(126);
     expect(walk.state.grounded).toBe(true);
     expect(walk.bails).toBe(0);
     world.bvh.geometry.dispose();

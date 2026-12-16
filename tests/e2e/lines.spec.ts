@@ -11,6 +11,12 @@ test('Free Skate repeats a chosen Morro line and clears it on leaving',async({pa
   await page.click('.break');
   await choose(isMobile?'Escolher uma linha':'Try a line');
   await expect(panel).toContainText(isMobile?'poste pintado':'painted post');
+  for(const marker of ['west-alley','tank-climb','descent','laundry']) {
+    await page.click('[data-spot='+marker+']');
+    await expect(view).toHaveAttribute('data-start',marker);
+    await page.click('.break');
+    await choose(isMobile?'Escolher uma linha':'Try a line');
+  }
   await page.click('[data-spot=clothesline]');
   await expect(view).toHaveAttribute('data-start','clothesline');
   await expect(panel).not.toBeVisible();
@@ -41,4 +47,25 @@ test('practice links cannot move a scored start or open the secret stage',async(
   await page.getByRole('button',{name:'Route guide',exact:true}).click();
   await expect(page.locator('#panel')).toContainText('Brick Alley Transfer');
   await expect(page.locator('[data-spot]')).toHaveCount(0);
+});
+
+test('the two inclined Amazon practices stay put until input, including after restart',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const view=page.locator('#view');
+  for(const marker of ['crown','vine']){
+    await page.goto('./?stage=amazon&spawn='+marker+'&lang=en');
+    const still=async()=>{
+      await expect(view).toHaveAttribute('data-start',marker);
+      await expect(view).toHaveAttribute('data-motion','idle',{timeout:15000});
+      await page.waitForTimeout(750);
+      await expect(view).toHaveAttribute('data-motion','idle');
+    };
+    await still();
+    await page.keyboard.down('ArrowUp');
+    await expect(view).toHaveAttribute('data-motion','rolling');
+    await page.keyboard.up('ArrowUp');
+    await page.click('.break');
+    await page.getByRole('button',{name:'Restart Free Skate',exact:true}).click();
+    await still();
+  }
 });

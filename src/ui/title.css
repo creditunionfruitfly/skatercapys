@@ -293,3 +293,27 @@ body:has(#panel[open] .final-roll) :is(#session,#touch-controls) {visibility:hid
   #panel:has(.final-roll) {margin:auto auto 3vh;width:80vw;}
   #panel .final-roll {max-height:26dvh;}
 }
+
+/* The board rack and the night halfpipe share the title's cut-paper shapes. */
+#panel article [data-deck], #panel article [data-reward] {
+  display:grid; grid-template-columns:minmax(95px,34%) 1fr; align-items:center; column-gap:.8em;
+  min-height:48px; border-left:.3em solid #83796a; overflow-wrap:anywhere;
+}
+#panel article :is([data-deck],[data-reward]) canvas {grid-row:1/3; width:100%; transform:rotate(-4deg);}
+#panel article [data-deck] small {font-weight:650; line-height:1.25; margin:0;}
+#panel article [data-deck][aria-pressed=true], #panel article [data-reward] {border-color:#ffcf51;background:#19514f;}
+#panel article [data-deck][aria-pressed=true] small {color:#ffdf6a;}
+#panel article [data-reward=fireflies] {display:block;}
+#panel article [data-deck]:disabled, #panel article [data-fireflies]:disabled {opacity:1; color:#f6dfc7; cursor:default;}
+#panel article [data-deck]:disabled canvas {filter:grayscale(.65);opacity:.72}
+#panel article [data-decks] span {float:right;color:#ffdf6a}
+#panel article :is([data-fireflies],[data-reward=fireflies]) {
+  background:linear-gradient(110deg,#37316f 35%,#66376d 85%,#b95743);border-left:.3em solid #ffcf51;
+}
+#panel article :is([data-fireflies],[data-reward=fireflies])::before {content:'✦  ';color:#ffe979}
+#panel article :is([data-deck],[data-fireflies],[data-reward]):enabled:is(:hover,:focus-visible) {outline:2px solid #ffcf51;outline-offset:-2px;}
+#session .firefly-goal {
+  position:fixed; top:calc(var(--inset) + 2.5em); left:50%; transform:translateX(-50%) skew(-6deg);
+  padding:.27em .65em; background:#231638; color:#fff3ad; border-bottom:.18em solid #ffd354;
+  text-align:center; white-space:pre; font-size:.84em; pointer-events:none;
+}

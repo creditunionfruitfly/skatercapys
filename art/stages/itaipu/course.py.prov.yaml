@@ -1,6 +1,6 @@
-source: Itaipu Spillway. Original turbine courts, steel inspection bridge, transitional spine, flume and overflow ramps.
+source: Itaipu Spillway. Original turbine courts, steel inspection bridge, transitional spine, flume, overflow ramps and entries to the fictional crane and turbine galleries.
 tool: Blender 5.3.1 and Python
 date: 2026-12-15
 license: original
 author_role: environment
-notes: User-provided Krita route schematic used for design direction. Shared geometry helpers documented in art/stages/morro/morro_kit.py.prov.yaml.
+notes: User-provided Krita route schematic used for design direction. Shared geometry helpers documented in art/stages/morro/morro_kit.py.prov.yaml. S23 extension in art/stages/itaipu/works.py.

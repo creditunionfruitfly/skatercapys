@@ -1,3 +1,4 @@
+import { equipped,saveJam } from '../modes/rewards.ts';
 import build from 'virtual:build-info';
 import catalog from '../../data/stages.json' with { type: 'json' };
 import { goals, medals, newProfile, type Profile } from '../modes/progress.ts';
@@ -23,7 +24,7 @@ export function migrate(value: unknown): Save | undefined {
   const data = object(source.profile ?? source);
   const records = object(data.stages);
   if (!Object.keys(records).length) return;
-  const profile = newProfile();
+  let profile = newProfile();
   profile.school = data.school === true;
   for (const { id } of catalog.stages) {
     const record = profile.stages[id]!;
@@ -41,8 +42,9 @@ export function migrate(value: unknown): Save | undefined {
     if (medal) record.medal = medal;
   }
   profile.unlocked = Math.max(1, Math.min(natural(data.unlocked), catalog.stages.length - 1));
-  if (data.equipped === 'tray' && profile.stages['sao-paulo']?.gag) profile.equipped = 'tray';
-  if (data.equipped === 'briefcase' && profile.stages.brasilia?.gag) profile.equipped = 'briefcase';
+  profile.equipped = equipped(profile,data.equipped);
+  profile = saveJam(profile,natural(data.fireflyBest),false);
+  profile = saveJam(profile,natural(data.fireflyAssist),true);
   return { version:1, revision:natural(source.revision), profile };
 }
 

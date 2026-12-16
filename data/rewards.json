@@ -1,0 +1,7 @@
+{
+  "fireflies": { "stage": "pantanal", "goals": 1 },
+  "sunbird": { "stage": "pantanal", "goals": 4 },
+  "moonriver": { "goals": 12 },
+  "tray": { "gag": "sao-paulo" },
+  "briefcase": { "gag": "brasilia" }
+}

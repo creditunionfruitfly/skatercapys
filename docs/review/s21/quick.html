@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck practice · Sk8r Capys</title>
+<style>
+body {background:#161824;color:#fff1cd;font:1.14rem/1.6 system-ui;margin:6vh auto;max-width:36em;padding:1.5rem}
+h1{font:italic 900 clamp(2rem,7vw,3.5rem)/1.1 system-ui;color:#ffcb48}
+a{color:#78e6c7} button{display:block;text-align:left;cursor:pointer;font:inherit;font-weight:800;color:#131321;background:#ffcb48;border:0;margin:.85rem 0;padding:.7rem 1rem;border-radius:.4em}
+</style>
+<p>SK8R CAPYS &nbsp; / &nbsp; S21 &nbsp; / &nbsp; PRIVATE PRACTICE</p>
+<h1>One hop from two new decks</h1>
+<p>Play on a separate local save at port 4773. The first launch starts a sample Career with 3 Pantanal goals and 11 in total. Your regular review save on 4771 and the public game stay separate. Subsequent launches continue this practice save.</p>
+<p>Push straight with <b>↑</b>. At 1.9 seconds add <b>S</b>. Release both at 2.27 seconds over the white arrow before the C. Wait for <b>The Marshmallow Hop +500</b>. Pause and pick <b>End Run</b>. Select an earned board to equip it. Reload and check <b>Extras → Decks</b>.</p>
+<button data-next="?stage=pantanal&mode=career">Play the dock approach →</button>
+<button data-next="?stage=pantanal&extra=fireflies">Play Firefly Jam →</button>
+<button data-next="">Open the practice menu →</button>
+<p id="message" role="status"></p>
+<a href="http://127.0.0.1:4771/Review/">Back to the guide and regular review save</a>
+<script>
+for(const button of document.querySelectorAll('button')) button.onclick=()=>{
+  if(location.origin!=='http://127.0.0.1:4773') return location.assign('http://127.0.0.1:4773/Review/quick.html');
+  try {
+    const key='skatercapys-rc-review:profile';
+    if(localStorage.getItem(key)===null){
+      const goals=['high','pro','sick','yuzu'];
+      localStorage.setItem(key,JSON.stringify({unlocked:3,stages:{
+        pantanal:{goals:goals.slice(0,3),single:9200,career:88000},
+        'sao-paulo':{goals},copacabana:{goals}
+      }}));
+    }
+    location.assign('/skatercapys/'+button.dataset.next);
+  } catch { document.querySelector('#message').textContent='Allow local storage in this browser to try the practice save.'; }
+};
+</script></html>

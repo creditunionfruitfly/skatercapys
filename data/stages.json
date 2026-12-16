@@ -48,6 +48,11 @@
     },
     {
       "id": "sao-paulo",
+      "pumpLanes": [
+        {"x": -21, "width": 6, "fromZ": 33, "toZ": 51},
+        {"x": 30, "width": 6, "fromZ": 33, "toZ": 51},
+        {"x": 11, "width": 5.7, "minY": 2, "fromZ": 3.5, "toZ": 51}
+      ],
       "number": 2,
       "name": "São Paulo High School",
       "tier": 1,
@@ -104,6 +109,8 @@
     },
     {
       "id": "morro",
+      "climbAssist": true,
+      "cableStarts": ["rail_clothesline","rail_laundry","rail_descent"],
       "number": 4,
       "name": "Telhados do Morro",
       "tier": 1,
@@ -160,6 +167,7 @@
     },
     {
       "id": "capivarao",
+      "practiceStops": ["medal","dip"],
       "number": 6,
       "name": "Capivarão Bowl",
       "tier": 1,
@@ -193,6 +201,8 @@
     },
     {
       "id": "rio-airport",
+      "practiceStops": ["wing_flight","apron"],
+      "heldGrinds": ["rail_xray","rail_carousel","rail_carousel_2","rail_concourse","rail_express"],
       "number": 7,
       "name": "Rio International Airport",
       "tier": 2,
@@ -221,6 +231,8 @@
     },
     {
       "id": "neon-lounge",
+      "practiceStops": ["flick"],
+      "heldGrinds": ["rail_jackpot","rail_roda","ledge_wheel_-25","ledge_wheel_23","rail_rope_1","rail_rope_2","rail_bath","rail_express"],
       "number": 8,
       "name": "Capy Neon Lounge",
       "tier": 2,
@@ -251,6 +263,7 @@
       "id": "sugarloaf",
       "number": 9,
       "name": "Sugarloaf Summit",
+      "heldGrinds": ["rail_cable","rail_express","rail_glass_1"],
       "tier": 2,
       "letters": "CAPYBARA",
       "competition": false,
@@ -279,6 +292,7 @@
       "id": "amazon",
       "number": 10,
       "name": "Amazon Canopy Labs",
+      "practiceStops": ["crown","vine"],
       "tier": 2,
       "letters": "CAPYBARA",
       "competition": false,
@@ -307,6 +321,7 @@
       "id": "brasilia",
       "number": 11,
       "name": "Brasília Concrete Utopia",
+      "heldGrinds": ["rail_express"],
       "tier": 2,
       "letters": "CAPYBARA",
       "competition": false,
@@ -335,6 +350,7 @@
       "id": "onsen",
       "number": 12,
       "name": "The Golden Yuzu Onsen",
+      "heldGrinds": ["rail_express","ledge_basalt"],
       "tier": 2,
       "letters": "CAPYBARA",
       "competition": true,

@@ -1,6 +1,9 @@
 """A trophy halfpipe shares the pitch with an entire championship crowd."""
 from kit import *
 from terraces import run,bar,flight,arrows
+sys.path.append(str(Path('art/stages/capivarao').resolve()))
+from victory import score_end, sky_balls
+from torcida import supporters
 
 main('57bd72','concrete')
 tags['col_floor']['pumpHills']=True
@@ -58,7 +61,6 @@ for i,x in enumerate((-19.87,13.1)):
     block('stand_'+str(i),primary,x,-23.46,6.72,2.56,4.15)
     block('seat_'+str(i),accent,x,-24.49,6.72,2.84,.97)
     for j in range(6):
-        capy(env,x+.57+j*1.12,2.84,-23.92,.84,pick((red,blue,gold)))
         box(env,chalk,x+.42+j*1.12,1.73,-24.5,.24,.48,.075)
 for x in (-6.55,6.55):
     box(env,ink,x,0,-23.41,.37,4.03,.37)
@@ -81,25 +83,24 @@ colors=(gold,'f4ca45','46b160','42a784','3d92ca')
 for j in range(12):
     h=j*.83
     for d in (-1,1):
-        z=d*(31+j*1.29)
+        z=d*(31+j*1.29)+(29 if d>0 else 0)
         box(terrain,colors[j%5],-45-j*1.2,h-.8,z-.72,90+j*2.4,.96,1.44)
         x=d*(44+j*1.24)
-        box(terrain,colors[j%5],x-.71,h-.8,-31-j*1.3,1.42,.96,62+j*2.6)
-        for k in range(-42,42,2):
-            box(terrain,pick((ivory,red,gold,blue,orange,ink)),k,h+.16,z,.92,.67,.66)
-            box(terrain,pick((ivory,red,gold,blue,orange,ink)),x,h+.16,k*.69,.66,.67,.92)
+        box(terrain,colors[j%5],x-.71,h-.8,-31-j*1.3,1.42,.96,91+j*2.6)
+supporters()
 for d in (-1,1):
-    box(terrain,chalk,-63,16,d*39-11,126,1,22)
-    box(terrain,chalk,d*54-10,16,-30,20,1,60)
-    for x in range(-54,55,12): rod(terrain,ivory,(x,0,d*41),(x,16,d*43),.43)
+    edge=29 if d>0 else 0
+    box(terrain,chalk,-63,16,d*39-11+edge,126,1,22)
+    box(terrain,chalk,d*54-10,16,-30,20,1,89)
+    for x in range(-54,55,12): rod(terrain,ivory,(x,0,d*41+edge),(x,16,d*43+edge),.43)
     for x in (-36,35):
-        box(terrain,ink,x-4,12,d*32,8,2,.46)
-        for i in range(12): box(terrain,'fffde8',x-3.92+i*.65,12.14,d*32-.06,.58,1.76,.59)
+        box(terrain,ink,x-4,12,d*32+edge,8,2,.46)
+        for i in range(12): box(terrain,'fffde8',x-3.92+i*.65,12.14,d*32+edge-.06,.58,1.76,.59)
 
 # Giant gold trophy between the seating tiers. Display its silhouette on the LED wall.
 mural(-5.56,13,10,3.55)
 mural(17.56,13,10,3.55,1)
-for x,y,z,s in ((45,0,0,3.6),(25,0,32.8,1.71)):
+for x,y,z,s in ((45,0,0,3.6),(25,0,61.8,1.71)):
     for h,r,c in ((0,1.15,ink),(.23,1.06,gold),(.41,.92,'ef9e14')):
         disc(terrain,c,x,y+h*s,z,r*s,.23*s,n=16)
     disc(terrain,gold,x,y+.64*s,z,.65*s,.94*s,.3*s,14)
@@ -124,7 +125,7 @@ for d in (-1,1):
 # Flag chains, field lights, masked coaching bays and rotating colors along the stands.
 for d in (-1,1):
     for x in range(-42,43,7):
-        z=d*30.35
+        z=d*30.35+(29 if d>0 else 0)
         box(env,pick((primary,teal,ink)),x,0,z,7,1.23,.24)
         for j in range(4):
             box(env,chalk,x+j*1.61+.23,.42,z-.015,1.24,.33,.27)
@@ -171,3 +172,14 @@ run('coach',[(-25,0),(-21,.71),(-13,.71),(-9,0)],-4.51,2.71,'fcf1d3')
 bar('sideline',[(-25,0),(-21,.71),(-13,.71),(-9,0)],-5.66,gold,h=.32)
 transition('corner',32,-9.18,6,2.26,1,.89)
 spawn('coach',-30,-4.52)
+
+# The centre remains wide enough for the original dual-direction goal line.
+# Two side banks parallel the centre stripe, outside the penalty run.
+for name,z,start,end,side in [('gold',-4.39,-7.3,6.8,-1),('green',4.32,-2.5,3.25,1)]:
+    profile=[(start,0),(start+2.07,.41),(end-2.07,.41),(end,0)]
+    run('wing_'+name,profile,z,2.15,'f6c34e' if side<0 else '73e2cf')
+    bar('wing_'+name,profile,z+.94*side,ink,h=.31)
+    arrows(start-2,z,1,chalk)
+spawn('wing',-8.15,-4.4)
+score_end()
+sky_balls()

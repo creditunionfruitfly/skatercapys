@@ -77,7 +77,7 @@ it.each(stages.stages.filter(stage => stage.number > 0))('frames a charged launc
 
 it.each([
   {id:'rio-airport', spawn:'start', ticks:525, signature:425},
-  {id:'rio-airport', spawn:'wing_flight', ticks:178, signature:undefined},
+  {id:'rio-airport', spawn:'wing_flight', ticks:270, signature:undefined},
   {id:'brasilia', spawn:'start', ticks:515, signature:378},
 ])('keeps clear of $id walls and gates from $spawn', async ({id,spawn,ticks,signature}) => {
   const {start, world} = await venue(id,false);
@@ -85,6 +85,7 @@ it.each([
   const views = chaseViews.map(view => track(world,d.state,view));
   for (let i=0; i<ticks; ++i) {
     if (id === 'brasilia') d.hold(1, action.push | (i===371 ? action.ollie : 0));
+    else if (spawn==='wing_flight') d.hold(1,action.push);
     else if (i===229) d.hold(1, action.push | action.trick);
     else if (i>229 && i<425) d.balance(1);
     else d.hold(1, action.push);

@@ -1,187 +1,154 @@
-"""A walk-through retro terminal with a closed baggage circuit and apron."""
+"""Rio · two-level terminal, paired returns and an open runway. Metres, +Z south."""
 from kit import *
-from terraces import run,flight,bar,arrows
+from terraces import arrows, bar, run
+from routes import halo
+sys.path.insert(0,str(Path(__file__).parent))
+from terminal import dress
 
-main('d6ecff','tile')
-tags['col_floor']['pumpHills']=True
-pickups([(-24,0),(17,0),(-1,10.2),(-19,19),(26,23),(31,-14),(0,-13),(-25,-22)],(36,-26))
-bowl(1,-13,9,3,6)
-streets(-18,-24,10,24,-25)
-# Customs runs along the outer edge of a roller conveyor.
-spawn('customs',-22,0)
-# The rim is flush enough to coast across. W / grind still catches its full run.
-line('rail_xray',(-13,.081,0),(10,.081,0))
-block('lip',accent,-13,-.065,23,.081,.13,'metal',iron)
-for x in (-16,-13.5,11.8): arrows(x,0,1,accent)
-arrows(14,0,-1,primary)
-for side in (-1,1):
-    for x in (-15,10): mark(x,side*1.78,3,.16,primary)
-    mark(-12,side*1.78,22,.16,primary)
-spawn('gate',-18.5,0)
-gap(0,-12.55,9.38,0,2)
-for i in range(32):
-    x=-13+i*.72
-    rod(iron,'75929f',(x,.039,-1.42),(x,.039,-.1),.034,7)
-block('belt','1a253e',-13,-1.53,23,.046,1.48,'metal')
-# Instead of a closed tunnel, an open scanner arch gives the chase camera
-# and off-centre entries an unobstructed view of the marked exit.
-for z in (-2.78,2.46):
-    block('scanner_'+str(z),chalk,-4.32,z,1.35,5.5,.32)
-    for y in (.5,1.15,4):
-        box(env,primary,-4.36,y,z-.02,1.43,.33,.37)
-    for y in (2.1,2.56,3.02):
-        box(env,accent,-4.38,y,z-.04,1.47,.23,.43)
-box(env,primary,-4.32,5.5,-2.78,1.35,.58,5.56)
-for x in (-4.32,-3.02):
-    for z in (-2,0,2): disc(env,accent,x,5.69,z,.15,.21)
-capy(pivot('npc_customs',4,0,-2.4),4,0,-2.4,1.14,primary,ink)
-capy(env,1.6,0,-2.4,.98,primary,ink)
-# Scanner results use pictograms of a watermelon and a skateboard.
-box(env,ink,-1.67,1.5,-2.8,5.58,2.8,.13)
-oval('reveal_scan','48c575',(-.06,2.98,-2.62),(1.3,1.14,.16))
-oval('reveal_scan',pink,(-.06,2.98,-2.54),(1.11,.99,.16))
-for i in range(6):
-    a=i*tau/6
-    oval('reveal_scan',ink,(-.06+.68*cos(a),2.98+.58*sin(a),-2.39),(.07,.11,.08))
-box('reveal_scan',gold,1.45,2.96,-2.62,1.89,.16,.28)
-for x in (1.79,3.04): oval('reveal_scan',chalk,(x,2.76,-2.4),(.12,.12,.12))
-# Walkway, with a grippy belt and bright wayfinding bands.
-volume('walkway_1',-18,.5,5,[27,1.2,3],travel=[11.,0.,0.])
-mark(-31.5,3.5,27,3,ink)
-for x in range(-30,-4,3): chevrons(x,5,accent)
-for z in (3.5,6.43): mark(-31.5,z,27,.115,gold,.018)
-# Carousel tangent is aligned with the approach, with no radial spokes to interrupt grinding.
-spawn('carousel',-13,8)
-pts=[(6*sin(i*tau/24),.45,14-6*cos(i*tau/24)) for i in range(25)]
-path('carousel',pts,orange)
-for i in range(24):
-    a,b=i*tau/24,(i+1)*tau/24
-    def p(t,r,h): return (r*sin(t),h,14-r*cos(t))
-    face(env,'566679' if i%2 else '839198',p(a,5.9,.39),p(b,5.9,.39),p(b,4.3,.25),p(a,4.3,.25))
-    if i%3==0:
-        x,y,z=p(a,5,.3)
-        box(env,pick((red,teal,orange)),x-.31,y,z-.25,.62,.59,.5)
-        box(env,chalk,x-.12,y+.57,z-.06,.24,.11,.12)
-ring(paint,primary,0,.03,14,4.25,.45)
-gap(1,-2,2,8,1.65)
-# The north express escalator meets the transverse bridge above the apron.
-flight('escalator',10.7,-20.96,9,4.635,0,2.1)
-run('service_belt',[(10.7,0),(19.7,2.1)],-14.925,2.8,'acc4ce','metal')
-for j,z in enumerate((-18.61,-16.22)):
-    bar('escalator_'+str(j),[(10.7,0),(19.7,2.1),(22,2.1)],z,primary)
-spawn('apron',4.7,-18.91)
-spawn('wing_flight',20.4,-16,2.1)
-run('wing',[(19.7,2.1),(27.2,2.1),(35,0)],-17.21,7.5,'f9fcff','metal')
-# Forward strip gives a wing launch, leaving the inner edge rollable both ways.
-volume('launch_apron',25.6,2.45,-16,[1,1.15,3.2],boost=[9.1,5.05,0.])
-mark(24.52,-17.55,1.5,3.1,primary,2.115)
-arrows(24.6,-16,1,accent,2.117)
-arrows(35.6,-16.1,1,primary)
-for x in (21,23.15,26.3): mark(x,-20.88,.075,7.36,'98b5cc',2.11)
-# The long glass skybridge is also an overhead crossing. A low service path
-# stays open between the glass counter line and the bank to the wing.
-run('boarding', [(-13.9,0),(-3,3.32)],-22.93,3.45,'c4eeff','metal')
-run('skybridge',[(-3,3.32),(10,3.32),(18,2.1),(24,2.1)],-22.93,3.45,'c4eeff','metal',bridge=True)
-run('gate_neck',[(-21.205,2.1),(-20.96,2.1)],21.85,4.30,'c4eeff','metal',cross=True,bridge=True)
-for z in (-24.43,-21.36):
-    bar('sill_'+str(int(-z)),[(-13.9,0),(-3,3.32),(10,3.32),(18,2.1)],z,primary,h=.42)
-    for i in range(13):
-        x=i-3
-        box(env,'75d2ed',x,3.33,z,.91,.32,.064)
-        box(env,chalk,x+.91,3.33,z,.087,.4,.064)
-for x in (-1,5,11,16):
-    y=3.07-max(0,x-10)*.1525
-    box(env,'1b4775',x,0,-23.97,.44,y,.44)
-    box(env,primary,x-.34,y-.42,-24.22,1.24,.42,2.1)
-for x in (-17,-1,5): arrows(x,-22.93,1,primary,0 if x< -10 else 3.32)
-spawn('boarding',-15.5,-22.93)
-spawn('vista',2,-22.93,3.32,.18)
-gap(5,25.62,30.88,-16,3.2)
-wall(5,-29)
-ledge('glass',4,-25,15,'80dbea',.49,'metal')
-# Original unbranded livery, fuselage, raised tail, paired engines and approach bridge.
-def jet(x,z,y):
-    oval(terrain,chalk,(x,y,z),(14,2.3,2.4),18,10)
-    for i in range(-8,9):
-        for d in (-1,1):
-            w=2.42*(1-(i/14)**2)**.5
-            oval(terrain,primary,(x+i,y+.39,z+d*w),(.24,.32,.12),5,3)
-    for d in (-1,1):
-        face(terrain,'d6edf1',(x-4,y,z),(x+2,y,z),(x+9,y+1,z+d*12),(x+6,y+1,z+d*12))
-        face(terrain,accent,(x+6,y+1,z+d*12),(x+9,y+1,z+d*12),(x+9,y+1.7,z+d*12.75))
-        rod(terrain,primary,(x-2,y-.61,z+d*5),(x+2,y-.61,z+d*5),1.14,12,.88)
-        rod(terrain,ink,(x-2.07,y-.61,z+d*5),(x-2,y-.61,z+d*5),.87,12)
-        rod(terrain,orange,(x-9,y-.29,z+d*1.65),(x+9,y-.29,z+d*1.65),.18)
-    face(terrain,primary,(x+6,y,z),(x+11,y+7,z),(x+13,y+7,z),(x+13,y,z))
-    face(terrain,orange,(x+7.3,y+1,z+.03),(x+11,y+6,z+.03),(x+12.4,y+6,z+.03))
-    for dx in (-9,4): rod(terrain,ink,(x+dx,-.7,z),(x+dx,y,z),.36)
-jet(-18,-35,2.7)
-# The boarding ramp meets the inboard tip of this aircraft's right wing.
-jet(18,-33.75,1.1)
-run('wing_root',[(-24.65,2.1),(-20.96,2.1)],25.61,3.22,'f9fcff','metal',cross=True,bridge=True)
-mark(-80,-76,160,45,'72747f',-.56)
-for x in range(-42,42,6):
-    box(terrain,'81c7d9',x,0,32,6,11,.4)
-    box(terrain,chalk,x,0,31.7,.32,12,.86)
-    box(terrain,teal,x,5,31.7,6,.28,.86)
-    box(terrain,ivory,x,11,24,6,1.15,13)
-for x in (-28,20):
-    box(terrain,water,x,9,-31,5,2.5,63)
-    for y in (8.92,11.44): box(terrain,chalk,x-.13,y,-31.04,5.26,.34,63.08)
-    for z in range(-29,30,4): box(terrain,primary,x-.07,9,z,5.14,2.5,.19)
-for x in (-45,46):
-    disc(terrain,'bcc8ca',x,-1,-23,2,17,2.9)
-    disc(terrain,primary,x,16,-23,4.5,3.7,5.3)
-    disc(terrain,chalk,x,19.7,-23,5.7,1)
+# A continuous mesh under the whole terminal. No lower deck inside the upper
+# deck. The side grade stops at Z 32, leaving an uninterrupted L0 service lane.
+H=3.32
+profile=[(-108,0),(-40,0),(0,0),(2,.18),(18,3.14),(20,H),(78,H),(88,2.10),(102,2.10),(118,0),(148,0)]
+def grade(x,z=0):
+    for (a,u),(b,v) in zip(profile,profile[1:]):
+        if a<=x<=b:
+            return (u+(v-u)*(x-a)/(b-a))*max(0,min(1,(32-z)/4))
+    return 0.
 
-mural(-10.01,-13,9,3)
-# A nose-on boarding bay, apron stripes and inset departure boards mark the roll-in.
-jet(46,14,3.8)
-for z in (-3,2):
-    for x in range(-39,41,3): mark(x,z,2.22,.099,accent)
-for x in (-18,7,29):
-    for z in (-3,3):
-        box(terrain,'496070',x,5.2,z,.094,7,.09)
-    box(terrain,ink,x-.37,4.89,-3.7,.68,1.59,7.4)
-    for k in range(7):
-        box(terrain,accent if k%3 else teal,x-.44,5.02,-3.34+k,.12,1.17,.87)
-        for j in range(3):
-            box(terrain,chalk,x-.48,5.21+j*.286,-3.2+k,.14,.125,.54 if j!=2 else .28)
-    box(terrain,'576e77',x-.19,12.14,-32,.38,.52,64)
-for z in (12,23,-9):
-    for i in range(8):
-        x=38+uniform(-.25,.2)
-        box(env,pick((teal,orange,red,primary)),x,.15,z+i*.71,.49,.96,.62)
-        box(env,ink,x+.18,1.04,z+.09+i*.71,.16,.16,.42)
-        for d in (.11,.5): oval(env,ink,(x+.17,.13,z+d+i*.71),(.093,.13,.092),6,3)
-for j in range(4):
-    z=-32+j*8
-    box(terrain,'529cbb',44,0,z,5,9,8)
-    for k in range(5): box(terrain,chalk,43.9,0,z+k*1.6,.21,9,.097)
+tags['col_floor']=dict(material='tile',pumpHills=True)
+textures[deck]=('concrete',6,6)
+tile=surface('surface_terminal','concrete',4.25)
+cuts=[-48,-28,-22,-14,14,22,28,32,42,52]
+for (a,h),(b,k) in zip(profile,profile[1:]):
+    for u,v in zip(cuts,cuts[1:]):
+        mat=deck if a==-40 and u>=-28 and v<=28 else tile
+        tint='f2f5ef' if b<=0 else 'd8f3f7'
+        col='col_floor'
+        if 0<=a<20 and u in (-22,14):
+            col='col_escalator' if u<0 else 'col_escalator_2'
+            tint,mat='759ab0',tile
+        elif 78<=a<118 and u in (-22,-14): tint,mat='fafcff',tile
+        elif u>=32 or a>=118: tint='9bb2be'
+        elif u==28: tint='a2ccd9'
+        tags.setdefault(col,dict(material='metal'))
+        for g in (col,mat):
+            face(g,tint,*[(x,grade(x,z),z) for x,z in ((a,u),(a,v),(b,v),(b,u))])
+volume('hazard_water',0,-2.1,0,[325,3.6,164])
+spawn('start',-88,34,0,-pi/2)
+pickups([(-88,20),(-54,-22),(24,-18,H),(50,-18,H),(73,-8,H),(57,18,H),(-5,18),(-55,22)],(55,-36))
+nodes['yuzu_golden']=((55,H+.82,-36),{})
 
-# Three oversized cases alternate between the walkway, baggage claim and the
-# apron. Flat woven handles sit below the grindable rim on each side.
-for i,(x,z,c) in enumerate(((-23,13,orange),(11,13,teal),(12,5,primary))):
-    name='bag_'+str(i)
-    profile=[(x-3,0),(x,.83),(x+4,.83),(x+7,0)]
-    run(name,profile,z,3.2,c,'metal')
-    bar(name,profile,z+1.47,accent,h=.26)
-    for u in (.53,3.28):
-        box(env,ink,x+u,.81,z-1.61,.17,.046,3.22)
-        for side in (-1,1): box(env,ink,x+u,.04,z+side*1.61,.17,.78,.10)
+# Treads follow exactly the height of the underlying apron. The handrails
+# end on the incline, before the two clear 20 m square landing pads.
+for n,z in enumerate((-18,18),1):
+    spawn('e%d_up'%n,-16,z)
+    spawn('e%d_down'%n,36,z,H,pi)
+    for j in range(51):
+        x=j*.4
+        # Butt the treads against the gold edge stripes without painting over them.
+        face(paint,'456178' if j%2 else ink,*[(t,grade(t)+.021,z+d) for t,d in ((x-.1,-3.84),(x-.1,3.84),(x,3.84),(x,-3.84))])
     for side in (-1,1):
-        v=z+side*1.62
-        box(env,chalk,x+1.37,.54,v,1.16,.13,.083)
-        for u in (1.37,2.41):
-            box(env,chalk,x+u,.31,v,.12,.24,.083)
-    arrows(x-5,z,1,primary)
-for i,x in enumerate((-20,11)):
-    ledge('boarding_seat_'+str(i),x,17.8,6,'2995b2',.4,'metal',.52)
-    for j in range(5):
-        box(env,accent,x+.18+1.15*j,.398,17.82,.73,.044,.46)
-for x in (-21,-15): arrows(x,8,1,primary)
-for z in (-9,10): arrows(z,32.5,-1,primary,cross=True)
-transition('apron',31.5,12,6,2.28,1,.83,True)
-rail('checkin',-29,-9.13,7,.47,primary)
-run('suitcase',[(-28,0),(-25,.63),(-19,.63),(-16,0)],-16,3.62,'fa9237')
-spawn('luggage',-30,13)
+        rail_z=z+side*4.56
+        bar('escalator_%d_%d'%(n,side),[(x,grade(x)) for x in (.6,2,18,19.4)],rail_z,ink,h=.63)
+        for a,b in ((0,2),(2,18),(18,20)):
+            for dz,c in ((3.84,gold),(4.21,primary)):
+                face(paint,c,*[(t,grade(t)+.019,z+d*side) for t,d in ((a,dz),(a,dz+.16),(b,dz+.16),(b,dz))])
+        for x in (-14,-6,26,34):
+            arrows(x,z+side*1.25,side,primary if side>0 else ink,grade(x))
+spawn('vista',37,-18,H)
+spawn('boarding',-20,-18)
+spawn('shops',34,-35,H)
+spawn('pier',73,-18,H)
+
+# The full 23 m roller and its approach are rotated as a unit towards the north.
+def across(n,x,a,b,zwidth,low=.01,high=6):
+    holes.add(record['gaps'][n]['id'])
+    for suffix,z in (('start',a),('end',b)):
+        volume('gap_'+record['gaps'][n]['id']+'_'+suffix,x,(low+high)/2,z,[zwidth,high-low,.54])
+spawn('customs',-88,22,0,-pi/2)
+spawn('gate',-88,18.5,0,-pi/2)
+line('rail_xray',(-88,.081,13),(-88,.081,-10))
+block('lip',accent,-88.065,-10,.13,.081,23,'metal',iron)
+block('belt',ink,-89.53,-10,1.48,.046,23,'metal')
+for i in range(32):
+    z=12.93-i*.72
+    rod(iron,'75929f',(-89.42,.039,z),(-88.1,.039,z),.034,7)
+for x in (-90.78,-85.54):
+    block('scanner_'+str(x),chalk,x,3.0,.32,6.7,1.35)
+    for y in (.5,1.15,4.85): box(env,primary,x-.02,y,2.96,.37,.33,1.43)
+    for y in (2.1,2.56,3.02): box(env,accent,x-.04,y,2.96,.4,.23,1.43)
+for x in (-89.8,-86.2): mark(x,-12,.14,28,primary)
+for z in (31,24,17,15,-12): arrows(z,-88,-1,accent,cross=True)
+across(0,-88,12.55,-9.38,2)
+
+# Keep the P8 radius, rail height, chord count and snap distance on both
+# tangents. The sloped inner belt has actual support if a grind drops inside.
+for side,key in ((1,'carousel'),(-1,'carousel_2')):
+    cx,z=-59,-12*side
+    def belt(i,r,y):
+        a=i*tau/24
+        return cx+side*r*sin(a),y,z-side*r*cos(a)
+    spawn(key,cx-13*side,z-side*6,0,0 if side==1 else pi)
+    path(key,[belt(i,6,.45) for i in range(25)],orange)
+    col='col_belt_'+key
+    tags[col]=dict(material='metal')
+    for i in range(24):
+        for g in (env,col):
+            face(g,'657b91' if i%2 else 'a8c7d0',belt(i,6,.39),belt(i,4,.24),belt(i+1,4,.24),belt(i+1,6,.39))
+            face(g,primary,belt(i,4,.24),(cx,.24,z),belt(i+1,4,.24))
+        if i%3==1:
+            x,_,v=belt(i,3.2,0)
+            block('bag_%s_%d'%(key,i),pick((red,teal,orange)),x-.46,v-.32,.92,.65,.64,'metal',env,.24)
+            box(env,chalk,x-.18,.87,v-.06,.36,.12,.12)
+            for d in (-.26,.26):
+                box(env,ink,x+d,.27,v-.323,.06,.635,.648)
+                box(env,gold,x+d,.52,v-.332,.07,.08,.665)
+        for t in (.12,.62):
+            rod(iron,'b7c8d3',belt(i+t,5.86,.40),belt(i+t,4.12,.267),.023,5)
+    ring(paint,ivory,cx,.253,z,3.87,.09)
+gap(1,-61,-57,-18,1.7)
+spawn('transfer',-35,-14,0,pi/2)
+run('claim_bank',[(-4,0),(0,1.09),(4,0)],-35,6,orange,'wood',cross=True)
+across(2,-35,-.77,.77,5.7,.76,6)
+for z in (-14,-9,6,11): arrows(z,-35,1,orange,cross=True)
+def inlay(name,a,b,y,z,c):
+    # Low steel sill on a painted base. Both ends admit a straight roll-through.
+    line('rail_'+name,(a,y+.081,z),(b,y+.081,z))
+    x,w=min(a,b),abs(b-a)
+    mark(x-1,z-.38,w+2,.76,ink,y+.016)
+    block(name,c,x,z-.10,w,.081,.20,'metal',iron,y)
+    for t in (-.32,.26): mark(x,z+t,w,.06,c,y+.025)
+spawn('concourse',36,0,H)
+inlay('concourse',46,62,H,0,orange)
+for x in (41,64,70): arrows(x,0,1,orange,H)
+
+# Moving walk and flight strips are independent of the escalator landings.
+volume('walkway_1',53,H+.5,-18,[16,1.2,3.8],travel=[11.,0.,0.])
+mark(45,-20,16,4,ink,H+.016)
+for x in range(46,61,3): arrows(x,-18,1,gold,H+.01)
+for z in (-20,-16): mark(45,z,16,.14,teal,H+.024)
+spawn('wing_flight',88,-18,2.10)
+spawn('apron',88,-11,2.10)
+volume('launch_apron',100,2.40,-18,[1,1,4],boost=[12.,6.,0.])
+mark(88,-20,12,4,'f9ad39',2.116)
+mark(88,-14,12,6,teal,2.116)
+for x in (89,93,97):
+    arrows(x,-18,1,ink,2.11)
+    arrows(x,-11,1,ivory,2.11)
+for z in (-20,-16,-14,-8):
+    for a,b in ((78,88),(88,102),(102,118)):
+        face(paint,ink,*[(x,grade(x)+.02,z+d) for x,d in ((a,0),(a,.09),(b,.09),(b,0))])
+gap(5,101.4,106.3,-18,3.96,y=3.17,h=1.68)
+spawn('runway',132,37,0,pi)
+spawn('street',-7,45,0,pi)
+inlay('express',-15,-27,0,45,teal)
+gap(3,-15.4,-26.6,45,1.8)
+table('boxes',[(-64,0),(-61.35,.62),(-58.65,.62),(-56,0)],45,5)
+line('ledge_boxes',(-58.65,.62,47.5),(-61.35,.62,47.5),'wood')
+gap(4,-58.8,-61.2,45,5)
+bowl(-52,-36,10,3,6)
+mural(-63.01,-36,10,3)
+wall(-30,-47,18)
+ledge('glass',-30,-44,14,'80dbea',.49,'metal')
+spawn('luggage',-88,-36)
+dress(grade,H)

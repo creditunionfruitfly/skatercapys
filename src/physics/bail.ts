@@ -49,7 +49,7 @@ export function recovery(world: World, s: RideState, slideRamp: () => boolean) {
         v.y -= rules.gravity * dt;
         world.sweep(p, v, dt, s.yaw, false);
         const { height } = world.ground(p, s.yaw);
-        s.grounded = p.y <= height;
+        s.grounded = p.y <= height + 1e-6;
         if (s.grounded) { p.y = height; v.y = 0; }
         s.speed = speed * drag;
       }

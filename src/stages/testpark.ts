@@ -1,5 +1,5 @@
 import {
-  CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, Mesh, MeshBasicMaterial,
+  CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial,
   PerspectiveCamera, Scene, Texture, WebGLRenderer, type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -20,6 +20,8 @@ import { runPark } from '../input/controls.ts';
 import { loadSkater } from '../skater/player.ts';
 import { chaseCamera, chaseViews } from './chase.ts';
 import { frameBudget, selectTier, type Request, type Quality } from './quality.ts';
+import { createFireflies } from './fireflies.ts';
+import { fireflyArt } from './firefly-art.ts';
 import { stageArt } from './stage-art.ts';
 import { createCoach } from './coach.ts';
 import { collectibles } from './collectibles.ts';
@@ -48,7 +50,10 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   ]);
   const park = level.scene;
   const skater = actor.model;
-  const world = collisionWorld(park);
+  const requestedFlags = params.get('flags')?.split(',') ?? [];
+  const loops = (stage==='sugarloaf' || stage==='amazon') &&
+    (requestedFlags.includes('loops') || flags.flags.some(f=>f.id==='loops' && f.enabled));
+  const world = collisionWorld(park,loops);
   // A route guide may point Free Skate at a named, authored recovery marker.
   // Career, heats, lessons and score runs always keep the normal approach.
   function chooseStart(name: string | null) {
@@ -60,8 +65,8 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       canvas.dataset.start = name;
     }
   }
-  chooseStart(params.get('spawn'));
-  const requestedFlags = params.get('flags')?.split(',') ?? [];
+  const bonusGame = wetland && hooks.play?.mode==='free' && !!hooks.onFireflies;
+  chooseStart(bonusGame ? 'halfpipe' : params.get('spawn'));
   const enabled = flags.flags.some(f => f.id === 'tricks' && f.enabled) ||
     requestedFlags.some(id => ['tricks','classic','combos','hud','gaps','specials'].includes(id));
   const options = settings(params, hooks.play || wetland ? prefs.bindings : undefined);
@@ -78,8 +83,9 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   canvas.dataset.camera = chaseViews[view]!.name;
   function start() {
     const session = createSession(world, stage, options, params.get('seed') ?? stage, enabled, 0, hooks.play);
-    const hud = enabled ? runHud(session.run, options, session.gaps, portuguese, hooks.onPause, hooks.play ? session.progress : undefined) : undefined;
-    return { ...session, hud, chase: chaseCamera(world, session.state, chaseViews[view]) };
+    const jam = bonusGame ? createFireflies() : undefined;
+    const hud = enabled ? runHud(session.run, options, session.gaps, portuguese, hooks.onPause, hooks.play ? session.progress : undefined,jam) : undefined;
+    return { ...session, hud, jam, assisted:false, chase: chaseCamera(world, session.state, chaseViews[view]) };
   }
   let session = start();
   const renderer = new WebGLRenderer({ canvas, powerPreference: 'low-power' });
@@ -97,6 +103,8 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
   const fill = new HemisphereLight(0xfff8ed,0xccc7ca,1.9);
   scene.add(park,skater,sun,shadow,fill);
   stageArt(scene,skater,camera,park,sun,fill,stage,hooks.play?.deck);
+  const lights = bonusGame ? fireflyArt(scene,world) : undefined;
+  if (session.jam) lights?.(session.jam,reducedMotion());
   const coach = hooks.play?.mode==='school' ? createCoach(park) : undefined;
   const composer = new EffectComposer(renderer);
   const fxaa = new ShaderPass(FXAAShader);
@@ -149,11 +157,13 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       if (marker) chooseStart(marker);
       session.hud?.dispose();
       session = start();
+      if (session.jam) lights?.(session.jam,reducedMotion());
       pickups?.update(0,session.progress.pickups,true);
       splash = 0;
       actor.restart();
       canvas.dataset.clip = actor.step(session.state, 0);
       canvas.dataset.motion = 'idle';
+      delete canvas.dataset.loop;
       update?.(0, '', reducedMotion());
       current.copy(session.state.position);
       previous.copy(current);
@@ -176,14 +186,25 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       previous.copy(current);
       prior.copy(rotation);
       const events = session.step(frame);
+      const {jam} = session;
+      if (jam && (jam.elapsed || frame.held || frame.pressed)) {
+        session.assisted ||= options.assisted;
+        const count = jam.count;
+        jam.step(state);
+        events.lit = jam.count > count && !jam.done;
+        lights?.(jam,reducedMotion());
+      }
       splash = events.splash ? 12 : Math.max(0, splash - 1);
       const award = bonus && events.taxi === 'complete' ? (portuguese ? bonus.ptBR : bonus.name)+' +'+bonus.points : '';
       pickups?.update(events.tick,session.progress.pickups,reducedMotion());
       const secret = events.gag && hooks.play?.mode!=='career' ?
         (portuguese ? pt : en).secrets[venue.number-1] : '';
-      hud?.draw(state, award || secret);
+      hud?.draw(state, award || secret, events.crossing);
       hooks.onTick?.(state, run, frame, state.surface, events);
-      if (session.progress.done && session.progress.result && hooks.onResult) {
+      if (jam?.done) {
+        options.paused = true;
+        hooks.onFireflies?.(jam,session.assisted);
+      } else if (session.progress.done && session.progress.result && hooks.onResult) {
         options.paused = true;
         hooks.onResult(session.progress.result);
       }
@@ -199,7 +220,11 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       // A lip return can reverse the reference frame in one tick. Avoid an extra half spin.
       if (state.grounded && rotation.angleTo(prior) > Math.PI / 2) prior.copy(rotation);
       if (state.respawned) { previous.copy(current); prior.copy(rotation); }
-      chase.step(state.respawned);
+      if (loops && canvas.dataset.loop!==state.loop?.name) {
+        if (state.loop) canvas.dataset.loop=state.loop.name;
+        else delete canvas.dataset.loop;
+      }
+      chase.step(state.respawned,reduced);
       free.step();
       canvas.dataset.motion = state.grounded ? state.speed > 0 ? 'rolling' : 'idle' : 'air';
     },
@@ -217,14 +242,14 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
       const floor = state.grounded ? p.y : world.surfaceHeight(p);
       shadow.position.y = floor + 0.016;
       shadow.rotation.copy(skater.rotation);
-      shadow.visible = floor <= p.y+.05 && (!wetland || (state.rail !== 'rail_caiman' && p.y >= -.01));
+      shadow.visible = !state.loop && floor <= p.y+.05 && (!wetland || (state.rail !== 'rail_caiman' && p.y >= -.01));
       if (!free.render(p, options.paused)) {
         chase.render(camera, alpha);
         session.interactions?.present(camera,reducedMotion());
         if (splash && !reducedMotion()) camera.position.y += Math.sin((splash-alpha)*1.7) * splash * .004;
       }
-      composer.render(0);
-      if (!document.body.dataset.ready) document.body.dataset.ready = 'true';
+      // Resizing clears the WebGL drawing buffer. Change the resolution
+      // before drawing so the budget transition never presents an empty frame.
       const now = performance.now();
       if (document.hidden || options.paused) {
         previousFrame = 0;
@@ -236,6 +261,8 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
         }
         previousFrame = now;
       }
+      composer.render(0);
+      if (!document.body.dataset.ready) document.body.dataset.ready = 'true';
     },
   }, enabled ? options : undefined);
   return () => {
@@ -243,6 +270,7 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
     delete canvas.dataset.start;
     delete canvas.dataset.camera;
     delete canvas.dataset.motion;
+    delete canvas.dataset.loop;
     delete canvas.dataset.clip;
     session.hud?.dispose();
     free.dispose();
@@ -253,6 +281,7 @@ export async function mountStage(stage: Stage, canvas: HTMLCanvasElement, params
     window.removeEventListener('resize', resize);
     scene.traverse(node => {
       if (!(node instanceof Mesh)) return;
+      if (node instanceof InstancedMesh) node.dispose();
       node.geometry.dispose();
       for (const mat of [node.material].flat()) {
         for (const prop of Object.values(mat)) if (prop instanceof Texture) prop.dispose();

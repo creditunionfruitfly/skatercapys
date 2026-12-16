@@ -1,3 +1,5 @@
+import { stageStaff } from './staff.ts';
+import { capivaraoFans } from './capivarao-fans.ts';
 import {
   Box3, Camera, CanvasTexture, Color, CylinderGeometry, DoubleSide, InstancedMesh, MathUtils, Mesh,
   MeshBasicMaterial, Object3D, PlaneGeometry, SRGBColorSpace, Vector3,
@@ -139,6 +141,8 @@ function particles(scene: Object3D, stage: string) {
 }
 
 export function performers(scene: Object3D, stage: string) {
+  const staff=stage==='sao-paulo'||stage==='neon-lounge'?stageStaff(scene,stage==='neon-lounge'):undefined;
+  const fans=stage==='capivarao'?capivaraoFans(scene):undefined;
   const actors: ReturnType<typeof restore>[] = [];
   scene.traverse(node=>{
     if (/^(npc_|reveal_|gag_|task_)/.test(node.name)) actors.push(restore(node));
@@ -164,6 +168,8 @@ export function performers(scene: Object3D, stage: string) {
   }
   function update(s: RideState, now: number) {
     tick = now;
+    staff?.update(s);
+    fans?.update(s,now);
     skaterAt.copy(s.position);
     if (!Number.isFinite(opened)) replay?.capture(s);
     for (const {node,rest} of actors) {
@@ -179,6 +185,8 @@ export function performers(scene: Object3D, stage: string) {
   function present(camera: Camera,reduced: boolean) {
     const elapsed = tick-opened, active = Number.isFinite(opened);
     fx.display(tick,reduced);
+    staff?.present(tick,reduced);
+    fans?.present(tick,reduced);
     if (active) replay?.play(reduced ? 30 : elapsed);
     for (const {node,rest} of actors) {
       const tippedAt = tipped.get(node.name);

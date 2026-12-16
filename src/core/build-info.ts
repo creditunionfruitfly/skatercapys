@@ -17,6 +17,12 @@ export interface BuildInfo {
 
 /** The short line shown in the corner and, later, in Settings → About. */
 export function formatStamp(info: BuildInfo): string {
+  // Keep the underlying Git description for reports and rollback, while
+  // distinguishing local candidate playtests from the last public tag.
+  if (info.channel === 'rc-review') {
+    const suffix = info.version.endsWith('-dirty') ? '-dirty' : '';
+    return `0.4.0RC · ${info.commit.slice(0,8)}${suffix} · ${info.channel}`;
+  }
   return `${info.version} · ${info.channel}`;
 }
 

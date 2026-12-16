@@ -1,0 +1,45 @@
+// Checks both local review stations using temporary browser storage.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {mkdir} from 'node:fs/promises';
+const out=resolve(process.argv[2]??'test-results/stations');
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({args:['--use-angle=metal']});
+try{
+  const page=await browser.newPage({viewport:{width:1180,height:760},reducedMotion:'reduce'});
+  const normal='http://127.0.0.1:4821',quick='http://127.0.0.1:4823';
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()]);});
+  const saved=()=>page.evaluate(()=>localStorage.getItem('skatercapys-rc-review:profile'));
+  const info=await (await page.request.get(normal+'/skatercapys/version.json')).json();
+  assert.deepEqual(info,await (await page.request.get(quick+'/skatercapys/version.json')).json());
+  assert.equal((await page.request.get(normal+'/Review/practice.json')).status(),404);
+  await page.goto(normal+'/Review/');
+  await page.waitForSelector('#build:not(:empty)');
+  assert(await page.locator('#copy').isHidden());
+  await page.screenshot({path:resolve(out,'guide.jpg'),fullPage:true});
+  await page.click('a[href$="spawn=lift"]');
+  await page.waitForSelector('#view[data-start=lift]');
+  assert.equal(await saved(),null);
+  await page.goto(quick+'/Review/');
+  await page.click('#copy');
+  await page.waitForSelector('#status:not(:empty)');
+  const practice=await saved();
+  assert.equal(JSON.parse(practice).profile.unlocked,12);
+  await page.click('a[href$="spawn=crown"]');
+  await page.waitForSelector('#view[data-start=crown]');
+  await page.goto(quick+'/Review/');
+  await page.click('#copy');
+  await page.waitForSelector('#status:not(:empty)');
+  assert.match(await page.innerText('#status'),/Nothing was replaced/);
+  assert.equal(await saved(),practice);
+  await page.goto(normal+'/skatercapys/?stage=onsen&spawn=crown');
+  await page.waitForSelector('#career');
+  await page.click('#career');
+  assert.equal(await page.locator('[data-stage=onsen]').count(),0);
+  assert.equal(await saved(),null);
+  assert.deepEqual(errors,[]);
+  console.log(info.commit,'both guides, isolated copy, refusal to overwrite, normal secret gate');
+} finally {await browser.close();}

@@ -1,8 +1,9 @@
 import {
-  BackSide, BoxGeometry, CanvasTexture, Color, Fog, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry,
-  ShaderMaterial, SphereGeometry, SRGBColorSpace,
+  BackSide, BoxGeometry, CanvasTexture, Color, Float32BufferAttribute, Fog, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  PlaneGeometry, ShaderMaterial, SkinnedMesh, SphereGeometry, SRGBColorSpace,
   type DirectionalLight, type HemisphereLight, type Object3D, type PerspectiveCamera, type Scene,
 } from 'three';
+import { deckPrint } from './deck-art.ts';
 
 // Horizon, zenith, sunlight, bounce, key strength and direction of the sun.
 const palettes:Record<string,[number,number,number,number,number,number]> = {
@@ -16,10 +17,43 @@ const palettes:Record<string,[number,number,number,number,number,number]> = {
   sugarloaf:[0xcde7ff,0x2a76cf,0xffead7,0x95b4c0,2.1,.45],
   amazon:[0xbcd89f,0x5aabc7,0xffec9a,0x579762,2.2,-.24],
   brasilia:[0xffe2bb,0x388adc,0xffe8bf,0xacc0c7,2.2,.5],
-  onsen:[0xffd0af,0x9a79ce,0xffdaa8,0xf4b5b7,1.85,.15],
+  onsen:[0x8276a1,0x1f214f,0xffca89,0x667cb2,1.58,.15],
 };
 
+// Both LODs have the same 88 × 25 cm board, bent kicks and truck bones.
+// Project the print onto the existing facets, including the underside in
+// flips. Keep the original rig, draw call, silhouette and wheel clearance.
+function printBoard(skater:Object3D, deck:'sunbird'|'moonriver') {
+  const mesh = skater.getObjectByName('Board_SM');
+  if (!(mesh instanceof SkinnedMesh)) return;
+  const g = mesh.geometry;
+  const p = g.getAttribute('position'), n = g.getAttribute('normal');
+  const color = g.getAttribute('color'), bones = g.getAttribute('skinIndex');
+  const wood = mesh.skeleton.bones.findIndex(bone=>bone.name === 'Board');
+  const uv = new Float32BufferAttribute(new Float32Array(2*p.count),2);
+  const rim = new Color(deck === 'sunbird' ? 0xffbd26 : 0x2af0f1);
+  for (let i=0;i<p.count;i++) {
+    uv.setXY(i,.5,6/104);
+    // Bolt heads sit in the central strip, inside the narrowest kick edge.
+    if (bones.getX(i)!==wood || Math.abs(p.getZ(i)) < .045) continue;
+    if (Math.abs(n.getY(i)) < .5) color.setXYZ(i,rim.r,rim.g,rim.b);
+    else {
+      color.setXYZ(i,1,1,1);
+      const v = .5 + Math.sign(n.getY(i))*p.getZ(i)/.25;
+      uv.setXY(i,.5+p.getX(i)/.88,1-(2+88*v)/104);
+    }
+  }
+  g.setAttribute('uv',uv);
+  color.needsUpdate = true;
+  const map = new CanvasTexture(deckPrint(deck));
+  map.colorSpace = SRGBColorSpace;
+  // The default Facets material is shared with Spike and his clothing.
+  mesh.material = mesh.material.clone();
+  mesh.material.map = map;
+}
+
 function dressBoard(skater:Object3D, deck:string) {
+  if (deck==='sunbird' || deck==='moonriver') return printBoard(skater,deck);
   const board = skater.getObjectByName('Board');
   if (!board || !['tray','briefcase'].includes(deck)) return;
   const metal = new MeshStandardMaterial({color:0xe9ae53,metalness:.3});
@@ -74,12 +108,21 @@ function signs(scene:Scene,stage:string) {
   };
   if (stage==='sao-paulo') {
     board('COLÉGIO IPÊ',-8,5.5,-31.23,0,13,'#007c76');
-    board('CANTINA',0,4.4,31.22,Math.PI,10,'#c9442d');
-    board('GINÁSIO',16,8.5,31.22,Math.PI,12,'#174b85');
+    board('CANTINA',0,4.4,29.53,Math.PI,10,'#c9442d');
+    for (const [x,t,c] of [[-33,'GINÁSIO','#174b85'],[-10,'ÁTRIO','#007c76'],[11,'PASSARELA','#007c76'],[30,'REFEITÓRIO','#c9442d']] as const) {
+      board(t,x,8.2,29.8,Math.PI,9,c);
+      board('PÁTIO',x,7.98,30.61,0,7,c);
+    }
+    for(const x of [-14,14]){
+      board(x<0?'ÁTRIO':'REFEITÓRIO',x-.28,8.6,46,-Math.PI/2,9,'#007c76');
+      board(x<0?'GINÁSIO':'ÁTRIO',x+.28,8.6,46,Math.PI/2,9,'#174b85');
+    }
+    board('COLÉGIO IPÊ',-1,4.18,60.37,Math.PI,9,'#007c76');
+    board('BOM APETITE!',39.01,4.95,46,-Math.PI/2,10,'#c9442d');
   }
   if (stage==='capivarao') {
     for (const sign of [-1,1]) {
-      board('CAPIVARÃO',sign*42.6,9,0,-sign*Math.PI/2,22,'#136247');
+      board('CAPIVARÃO',sign*42.6,sign>0?11:9,sign>0?23:0,-sign*Math.PI/2,22,'#136247');
       board('VAI, SPIKE!',0,10,sign*30.3,sign<0?0:Math.PI,21,'#db492c');
     }
   }
@@ -112,6 +155,7 @@ export function stageArt(scene:Scene,skater:Object3D,camera:PerspectiveCamera,pa
   key.intensity = strength;
   key.position.set(.85,stage==='morro'?.26:.74,offset).normalize();
   const sunDirection = key.position.clone();
+  if (stage==='onsen') sunDirection.set(.85,.31,.18).normalize();
   // Park light points down toward the bowl, independently of the sky disc.
   key.position.set(.85,stage==='morro'?.65:1.3,offset).normalize().multiplyScalar(90);
   key.shadow.normalBias=.043;
@@ -123,9 +167,12 @@ export function stageArt(scene:Scene,skater:Object3D,camera:PerspectiveCamera,pa
   fill.color.setHex(0xfff6ec);
   fill.groundColor.setHex(ground);
   fill.intensity = 1.65;
-  scene.fog = new Fog(horizon,45,116);
+  // Keep the opposite station and high return routes visible from the floor.
+  const longView = stage==='sugarloaf' || stage==='brasilia' || stage==='onsen';
+  scene.fog = longView ? new Fog(horizon,57,164) : new Fog(horizon,45,116);
   const sky = new Mesh(new SphereGeometry(178,32,20),new ShaderMaterial({
     side:BackSide,depthWrite:false,
+    defines:stage==='onsen' ? { DUSK: 1 } : {},
     uniforms:{low:{value:new Color(horizon)},high:{value:new Color(zenith)},sun:{value:sunDirection},
       disc:{value:stage!=='neon-lounge' && stage!=='capivarao'}},
     vertexShader:`varying vec3 dir;
@@ -143,10 +190,20 @@ export function stageArt(scene:Scene,skater:Object3D,camera:PerspectiveCamera,pa
         vec3 color=mix(low,high,pow(h,.55));
         if(disc){
           float r=length(d-sun);
-          color+=vec3(1.,.79,.47)*(.22*exp(-3.*r)+.74*exp(-13.*r)+1.-smoothstep(.061,.064,r));
+          #ifdef DUSK
+            color=mix(color,high,smoothstep(.0,.45,d.y)*.72);
+            color+=vec3(1.,.52,.2)*(.31*exp(-3.*r)+.66*exp(-15.*r));
+            color+=vec3(1.,.91,.62)*(1.-smoothstep(.056,.059,r));
+          #else
+            color+=vec3(1.,.79,.47)*(.22*exp(-3.*r)+.74*exp(-13.*r)+1.-smoothstep(.061,.064,r));
+          #endif
           vec2 uv=d.xz/(.19+max(0.,d.y));
           float l=noise2(uv*2.5)+.47*noise2(uv*5.)+.19*noise2(uv*13.)+.075*noise2(uv*31.);
-          color=mix(color,vec3(1.,.95,.9),.74*smoothstep(.87,1.4,l)*smoothstep(.025,.19,d.y));
+          #ifdef DUSK
+            color=mix(color,vec3(1.,.53,.41),.43*smoothstep(.87,1.4,l)*smoothstep(.025,.19,d.y));
+          #else
+            color=mix(color,vec3(1.,.95,.9),.74*smoothstep(.87,1.4,l)*smoothstep(.025,.19,d.y));
+          #endif
         }
         gl_FragColor=vec4(color,1.);
         #include <colorspace_fragment>

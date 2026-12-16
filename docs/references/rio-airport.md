@@ -35,4 +35,20 @@ Original liveries. No operator names, real aircraft registrations or national ag
 
 ## Signage and checks
 
-Pictograms and numbers only. Portuguese gap labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+Original letterforms, pictograms and numerals mark Bagagem, Embarque, Portão 07 and the shopfronts. Portuguese labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+
+## S24 pre-design study · passenger routes
+
+The [airport's Terminal 2 location listing](https://www.riogaleao.com/es/pasajeros/explore-riogaleao/alimentacion/deltaexpresso/) identifies public arrivals on floor 0 and both domestic and international departures on floor 2. Use the [official store directory](https://www.riogaleao.com/passageiros/explore-riogaleao/lojas/) as a guide to the variety of retail zones. In the game, contrast the open baggage hall downstairs with two diverging departure galleries upstairs, with different fictional storefronts and sign shapes at each turn. Read the public listing for functions only.
+
+[Melhores Destinos, 19 May 2016](https://www.melhoresdestinos.com.br/novo-terminal-aeroporto-rio-galeao.html) describes an integrated pier serving the two types of flights, with restaurants, shops, moving walks, elevators and escalators. This historical account informs a long central spine and stacked loops. It does not establish the present layout. Plan a quick walkway route, a winding storefront line, a pair of two-way escalators, a lift landmark, a carousel grind and a runway transfer with a safe roll-down. Preserve the baggage and boarding functions while inventing dimensions, junctions, signs, colors and all art. Keep names of businesses, maps, photos, geometry and logos out of the floorplan and the build. Produce and inspect editable art before implementation.
+
+### S24 floorplan · 15 December 2026
+
+The owner's **Sk8r Capys - 07 Airport route concept v2.kra** supersedes the draft. Its blue terminal lap, two grindable carousels and paired escalators anchor the [editable design and route guide](../review/s24/airport.md). Both orange shortcuts survive as independent layers. One crosses a bank between baggage belts. The other takes the concourse rail from the upper landing to the return. Both originals remain untouched.
+
+The game compresses arrivals and departures to L0 and L1. These are game elevations. The pier splits into a high return to E2 and a wing descent to a separate ground-level service aisle. The store weave, moving walk, cabin props, illustrated ticket, jet and signage are original. The owner supplied connectivity only. No source pixels, map contours, signage, operator branding, typeface files or real aircraft markings are embedded. The [vector source](../review/s24/airport.mjs) regenerates a separate local design file. The owner reviewed the schematic and both measured sections as a starting point for blockout.
+
+### S24 local terminal
+
+The [measured landing section](../review/s24/airport.md#section-a--revised-after-the-owners-schematic-review) sets the two-way profiles. The new service lane runs beside E2. A separate glass crossing runs north of E1, with the rideable opening between two filled banks. The baggage bank and concourse bar remain independent. The raised pier branches into the high return and a split wing. The [local ride guide](../review/s24/terminal.md) covers the routes, measured checks and remaining reviews. The new art uses the existing CC0 plates and a fresh bake. The terminal mesh, split-flap alphabet, capy passengers and fictional aircraft were authored locally in the project geometry kit.

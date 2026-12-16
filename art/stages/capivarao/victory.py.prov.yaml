@@ -1,0 +1,6 @@
+source: Original Capivarão victory lap, medal bridges, parade stairs and suspended football sculptures.
+tool: Blender 5.3.1 and Python
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Stadium setting described in docs/references/capivarao.md. Uses the shared geometry kit in art/stages/sao-paulo/terraces.py.

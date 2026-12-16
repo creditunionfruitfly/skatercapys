@@ -35,3 +35,7 @@ No school crest or real student names. Keep real people, brands and logos out of
 ## Signage and checks
 
 Pictograms and numbers only. Portuguese gap labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+
+## S22 · Colégio Ipê indoor wing
+
+Use the campus references above for daylight, glazed concrete corridors and the color rhythm of a shaded arcade. The proposal is an invented school. A wood basketball court, an ipê flower skylight hall and a tiled cafeteria replace the south facade. The court has banks up the bleachers and a low crosscourt line. A two-way balcony joins all three rooms above the entrances. A bridge from the existing soccer roof overlooks the courtyard and reaches the balcony. A lower path through the rooms returns past the buses and the existing canteen hatch. Teal arrows indicate the floor route, yellow trim and triangle marks indicate upper routes. Keep crossings open and clearly sign staff refuges. Capy teachers, a coach and cafeteria staff make space for the rider. They never cost points or trigger a bail. No school logos or actual campuses are recreated. Use the existing licensed material plates with original props and painted detail.

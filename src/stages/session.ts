@@ -1,3 +1,4 @@
+import type { Fireflies } from './fireflies.ts';
 import stages from '../../data/stages.json' with { type: 'json' };
 import { createRng } from '../core/rng.ts';
 import type { Frame } from '../input/actions.ts';
@@ -25,6 +26,7 @@ export interface StageControls {
   freeCamera(value: boolean): void;
 }
 export interface StageEvents extends StageActions {
+  lit?: boolean;
   splash: boolean;
   taxi: RideState['taxi'];
   tick: number;
@@ -32,6 +34,7 @@ export interface StageEvents extends StageActions {
 export interface StageHooks {
   play?: Play;
   onResult?(result: Result): void;
+  onFireflies?(jam:Fireflies, assisted:boolean): void;
   onReady?(controls: StageControls): void;
   onPause?(paused: boolean): void;
   onTick?(state: RideState, run: ReturnType<typeof createRun>, frame: Frame, surface: string, events: StageEvents): void;
@@ -46,9 +49,14 @@ export function createSession(world: World, stage: Stage, options: Settings, see
   const interactions = data.number > 1 ? createInteractions(world,stage,play?.mode==='career') : undefined;
   const ordinary = interactions ? gaps.filter(g=>g.id!==data.signatureGap?.id) : gaps;
   const run = createRun({ gaps:ordinary, tapTicks: options.tapTicks, ollieGaps: data.number > 0, initialMeter });
-  const ride = createRide(world, enabled && options.assisted);
+  const ride = createRide(world, enabled && options.assisted, data);
   const { state } = ride;
   if (play?.speed) state.speedBonus = 1;
+  // A practice marker on a bank can roll away while the player reads the
+  // line. Hold only the initial stance, leaving the approach and every
+  // subsequent rollback on the normal controller, including after a bail.
+  let waiting = play?.mode==='free' && data.practiceStops?.some(name =>
+    world.spawns.some(node=>node.name==='spawn_'+name && node.position.equals(world.spawn)));
   let tick = 0, chillAt = 0;
   function step(frame: Frame): StageEvents {
     if (enabled) {
@@ -56,7 +64,8 @@ export function createSession(world: World, stage: Stage, options: Settings, see
       state.assisted = options.assisted;
       run.tapThreshold = options.tapTicks;
     }
-    ride.step(frame, rng);
+    if (waiting && ((frame.held | frame.pressed) & ~button.pause)) waiting=false;
+    if (!waiting) ride.step(frame, rng);
     interactions?.before(state,frame,tick+1);
     if (enabled) {
       run.step(frame, state);

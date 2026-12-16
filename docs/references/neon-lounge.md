@@ -34,4 +34,22 @@ Casino furnishings are scenery only. No real resort identity, stakes, betting or
 
 ## Signage and checks
 
-Pictograms and numbers only. Portuguese gap labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+Pair Portuguese venue stencils with pictograms, inlaid arrows and ring markers. Portuguese labels await Brazilian playtester review. Check skating, sensitivity and geometry against the release checklist.
+
+## S24 rights check before redesign
+
+The owner of both projects expressly authorized reuse of their own Capy Casino work in Sk8r Capys. The local [checkout at 34eec58](https://github.com/creditunionfruitfly/capycasino/tree/34eec586b73568e6a5eac5bb53e93ee26b9c85ff) includes the art and audio pool. This direct authorization is distinct from the [public licensing note](https://github.com/creditunionfruitfly/capycasino/blob/main/README.md#legal). Use the owner's floor relationships for the new skateable design. Inspect each proposed dependency and its sidecar and separately verify third-party provenance and rights before importing anything. Preserve credits and keep all game-of-chance logic out of the venue.
+
+### Owner comparison · S21b
+
+The owner compared the existing purple aisle and isolated attractions with the Capy Casino Grand Lobby, Main Pit and side-room entrance. Use that progression and the resort's entry medallion, arches, chandeliers, columns, burgundy patterns, teal and brass panels and sign hierarchy as inspiration. Place clusters of tables, stools, suited capys and giant decorative reels around wide lanes, clear lines and linked upper and lower returns. Preserve the wheel and hot spring. Staff should yield on approach, with no bets, payouts or gambling systems. Check timing, reach and exits for the coin and wheel lines, and inspect camera clearance near the large sign and after a bail. The owner's single Up + W attempts, near-side jump landing and brief view filled with orange did not isolate the cause. Verify inside local builds. Recheck each source's rights separately.
+
+### S24 blockout brief
+
+Use the [layout and rights ledger](../review/s24/lounge.md) for the lobby, table hall, side doors and two-way balcony. Preserve the rooftop spring, P8 routes, all six gaps, the velvet link, manual gag and pickups. Make the jackpot approach rollable even on a missed grind. Put a second ring on the giant salon wheel with a flat crossing at its centre. Draw fresh capys and decor with the tour kit, retaining only the cleared textures listed here.
+
+### S24 local build · 15 December 2026
+
+The entry compass points down the beveled jackpot line. Cross the felt to the RODA, PISTA and PONTE arches for the salon, giant wheel and two-way bridge. Stay between the uphill lanes for the underpass. The spa remains on the other side through TERMAS. Nine tables seat 24 guests. Five bow-tied dealers yield on approach. Original citrus, capy and flower reels are fixed decorations. No Casino files were imported.
+
+See the [controls, measured laps, gap scores and remaining checks](../review/s24/lounge.md#local-routes-and-controls). A held grind now works on the marked approach. Releasing at the diamond and correcting the meter is still required. Without grind Spike can ride straight over the gold bevel.

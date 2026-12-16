@@ -1,0 +1,6 @@
+source: Original geometry for the owner’s Gondola Braid brief, including both inversion approaches, granite summit and harbor station.
+tool: Blender 5.3.1 and Python
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Uses art/stages/sao-paulo/kit.py, routes.py, terraces.py and loop_ribbon.py. See docs/review/s25/summit.md.

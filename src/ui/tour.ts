@@ -5,7 +5,6 @@ import { goals, type Goal, type Mode, type Result, type Profile } from '../modes
 export type StageRow = typeof catalog.stages[number];
 export type Labels = typeof english;
 export const venues = catalog.stages.slice(1);
-export const decks = { default: '', tray: 'sao-paulo', briefcase: 'brasilia' };
 
 export function canPlay(stage: StageRow, mode: Mode, profile: Profile, enabled:(id:string)=>boolean) {
   if (mode === 'school') return stage.id === 'testpark' && enabled('skate-school');
@@ -97,9 +96,8 @@ export function tourPanels(article: HTMLElement, labels: Labels, item:(title:str
       line(enabled('stage-'+next.id) ? g.unlocked+' · '+next.name : g.pending,'won');
     }
     if (mode === 'career') {
-      if (result.gag && !before.gag) {
-        const reward = stage.id === 'sao-paulo' ? g.tray : stage.id === 'brasilia' ? g.briefcase :
-          stage.id === 'rio-airport' ? g.speed : labels.secrets[stage.number-1]!;
+      if (result.gag && !before.gag && !['sao-paulo','brasilia'].includes(stage.id)) {
+        const reward = stage.id === 'rio-airport' ? g.speed : labels.secrets[stage.number-1]!;
         line(g.unlocked+' · '+reward,'won');
       }
       line(m.goals+'   '+saved.goals.length+'/7','hint');

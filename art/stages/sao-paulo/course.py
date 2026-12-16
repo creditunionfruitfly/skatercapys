@@ -23,7 +23,7 @@ for z in (-3.53,3.53):
     if z<0:
         for x,n in ((-14,2),(-8,6),(2,6)): fence(x,z,n,2)
     else:
-        for x in (-14,2): fence(x,z,12,2)
+        for x in (-14,2): fence(x,z,12 if x<0 else 6,2)
 for x in (-12,14):
     for z in (-1.52,1.52):
         rod(env,chalk,(x,2,z),(x,3.74,z),.06)
@@ -91,7 +91,7 @@ for i in range(4):
 rod('reveal_cook',chalk,(-.8,1.9,27),(-1.3,1.21,26.93),.043)
 # Recessed glazing and cantilevered academic wings.
 skyline(-4)
-for z in (-36,32):
+for z in (-36,):
     box(env,'cbc5ac',-42,0,z,84,10,4)
     for j in range(3):
         box(env,'367085',-42,1+j*3,z-.035,84,2,4.07)
@@ -118,7 +118,7 @@ for z in (-3.6,3.6):
         for h in (7.63,7.99):
             for j in (-.42,0,.42):
                 rod(env,'fffdd4',(x-.31,h,z+j),(x+.31,h,z+j),.154,6)
-for d in (-1,1):
+for d in (-1,):
     z=31.02*d
     for x in range(-39,41,8):
         box(env,primary,x-.29,0,z-.19,3.6,2.52,.38)
@@ -192,3 +192,6 @@ run('bus_island',[(-5,0),(-1,.78),(4,.78),(7,0)],-24,3.8,'ceada5')
 bar('yellow_curb',[(-5,0),(-1,.78),(4,.78),(7,0)],-25.72,h=.31)
 for x in (-4,.5,5):
     arrows(x,-19.42,-1,primary)
+
+from campus import school
+school()

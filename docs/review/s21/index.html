@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telhados do Morro &amp; Extras · Sk8r Capys S21</title>
+<style>
+:root{color-scheme:dark;--paper:#fff1d5;--ink:#131419;--lime:#8aeec9;--gold:#ffcd4f;--red:#ef5849}
+*{box-sizing:border-box}
+html{background:var(--ink);color:var(--paper);font:17px/1.48 system-ui,sans-serif}
+body{margin:0 auto;padding:0 5vw 4rem;max-width:1350px}
+a{color:var(--lime);text-underline-offset:.21em}
+:focus-visible{outline:3px solid white;outline-offset:5px}
+nav,section,.cards,.controls,.buttons{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
+nav{padding:1rem 0;justify-content:space-between;font-weight:800;font-size:.88rem}
+nav strong{letter-spacing:.08em}
+header{background:linear-gradient(90deg,#151419f2,#15141988 44%,transparent 83%),url('clothesline-grind.jpg') center 49%/cover;border-bottom:6px solid var(--red);padding:clamp(1rem,5vw,4rem);margin:0 -2vw;position:relative}
+header:before{content:'';position:absolute;inset:0 0 auto;height:14px;background:repeating-conic-gradient(#fff1d5 0% 25%,#16151a 25% 50%) 0 0/14px 14px}
+h1,h2,h3{line-height:1.04;text-wrap:balance;font-style:italic;text-transform:uppercase;font-weight:950;letter-spacing:-.042em}
+h1{font-size:clamp(2.6rem,6.7vw,5.2rem);margin:.15em 0 .3em;text-shadow:3px 3px 0 #161419}
+h1 span,h2 span{color:var(--gold)}h2{font-size:clamp(1.7rem,4.2vw,3.35rem);margin:2.6rem 0 .6rem}h3{font-size:1.42rem;margin:.65rem 0 .3rem}
+p{margin:.55rem 0 1rem;max-width:72ch;text-wrap:pretty}
+.btn,.tag{background:var(--gold);color:var(--ink);padding:.72em 1em;text-decoration:none;display:inline-block;font-weight:900;transform:skew(-6deg);border-bottom:4px solid #ae4924}
+.btn:hover{background:white}.alt{background:var(--lime);border-color:#329479}
+.tag{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:.26rem .65rem;background:#221e27;color:var(--gold);border:1px solid;margin-top:.7rem}
+.controls{padding:1.1rem 0 .5rem;font-size:.93rem;gap:.5rem 1.1rem}
+kbd{border-radius:.25rem;background:var(--paper);color:#19151a;font:800 .92em system-ui;padding:.08em .45em;display:inline-block}
+details{margin:1rem 0;padding:.92rem 1rem;background:#222530}
+summary{font-weight:800;color:var(--gold);cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:stretch;margin:1.3rem 0;gap:1.2rem}
+article{background:#22242c;display:flex;flex-direction:column;border-bottom:3px solid #555865}
+article>div{padding:.45rem 1.05rem 1.15rem;display:flex;flex-direction:column;flex:1}
+article p{font-size:.93rem}article a.btn{margin-top:auto;align-self:flex-start}
+img{width:100%;display:block}
+article>a img{aspect-ratio:16/9;object-fit:cover}
+.small,small{font-size:.88rem;color:#d8d2ca}
+section{display:grid;grid-template-columns:1.12fr 1fr;gap:1.8rem;margin:1.7rem 0}
+section h2{margin-top:0}
+#map{overflow:hidden;background:#202430;border:1px solid #414553}
+svg{display:block;width:100%}
+.line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.route{stroke-width:6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.road{stroke:#a69172;stroke-width:36;fill:none}
+text{font:bold 18px system-ui;fill:var(--paper);paint-order:stroke;stroke:#171922;stroke-width:5;stroke-linejoin:round}
+.map-note{padding:.6rem 1rem 1rem;margin:0;font-size:.93rem}
+#extras{border-top:4px solid var(--red);padding-top:2rem}
+footer{border-top:1px solid #555;padding-top:1rem;margin:2rem 0}
+@media(max-width:800px){section{grid-template-columns:1fr}header{background-position:43% 50%}nav strong{width:100%}html{font-size:16px}.btn{min-height:44px}}
+</style>
+<nav><strong>SK8R CAPYS &nbsp; / &nbsp; S21 &nbsp; / &nbsp; LOCAL PLAYTEST</strong>
+<a href="#climb">Climbs</a><a href="#wires">Wires</a><a href="#returns">Returns</a><a href="#extras">Extras</a><a href="#checks">Checks</a></nav>
+<header>
+<div class="tag">04 &nbsp; / &nbsp; Telhados do Morro</div>
+<h1>Ride the<br><span>rooftops.</span></h1>
+<div class="buttons"><a class="btn" href="/skatercapys/?stage=morro">Start Free Skate ↗</a><a class="btn alt" href="/skatercapys/">Main menu ↗</a></div>
+</header>
+<div class="controls"><span><kbd>↑</kbd> Push</span><span><kbd>←</kbd> <kbd>→</kbd> Steer or balance</span><span><kbd>↓</kbd> Brake</span><span><kbd>W</kbd> Grind</span><span><kbd>S</kbd> Ollie</span><span><kbd>Tab</kbd> Camera</span><span><kbd>Esc</kbd> Pause</span></div>
+<details><summary>Classic, gamepad, touch and restarting a route</summary>
+<p>Classic uses <b>L</b> for grind and <b>Space</b> for ollie. On a standard gamepad use the left stick or D-pad, west face button (X on an Xbox layout) for Smart grind, north (Y) for Classic grind and south (A) for ollie. Press Start to pause. Hold and release ollie to jump.</p>
+<p>In landscape, slide the left stick straight up and hold W with a second finger. S charges an ollie. Double-tap away from the controls for the camera. Use Ⅱ to pause. These links are local to this Mac.</p>
+<p><b>Pause → Try a line</b> switches to any practice start. <b>Restart Free Skate</b> repeats that marker. Pick the main entry to go back to the street. Scored modes keep their normal start. <a href="/skatercapys/?stage=morro&amp;lang=pt-BR">Jogar em português ↗</a></p></details>
+<h2 id="climb"><span>01</span> &nbsp; Test the banks</h2>
+<p>From rest, hold <kbd>↑</kbd> without turning or jumping. Compare a full push with a slow start on the incline. Watch for a stall at the seam. The times below come from the fixed 60 Hz replay. Click a picture to inspect the approach.</p>
+<div class="cards">
+<article><a href="tank-climb.jpg"><img src="tank-climb.jpg" alt="Gold arrows, yellow guardrails and a sun mural on the left"></a><div>
+<h3>Court to tank roof</h3><b>3.30 s · 3.2 to 11.5 m</b>
+<p>From the hub cross the long descending bridge. At the far side of the court turn left up the steep bank with gold rails. The sun mural is on your left. Brake at the top before the quarterpipe. <a href="tank-climb-top.jpg">See the crest</a>.</p>
+<a class="btn" href="/skatercapys/?stage=morro&amp;spawn=tank-climb">Ride the steep bank ↗</a></div></article>
+<article><a href="west-alley.jpg"><img src="west-alley.jpg" alt="Orange bank with teal arrows left of the stairs"></a><div>
+<h3>West alley climb</h3><b>2.60 s · Street to 5.4 m</b>
+<p>From the main start turn left immediately, before the stairs. Line up between the teal rails under the BECO sign. At the top turn right across the short bridge to the hub. <a href="west-alley-top.jpg">See the crest</a>.</p>
+<a class="btn" href="/skatercapys/?stage=morro&amp;spawn=west-alley">Ride the alley ↗</a></div></article>
+<article><a href="start.jpg"><img src="start-slope.jpg" alt="Main approach up to the red span"></a><div>
+<h3>Red span</h3><b>3.00 s · Street to 3 m</b>
+<p>Stay straight for the original check. For Brick Alley, hold ↑, add S at 3.5 s and release S near the white arrows at 5.1 s. Stay on ↑ to land between the stripes. <a href="start-top.jpg">See the span</a>.</p>
+<a class="btn" href="/skatercapys/?stage=morro">Ride from spawn ↗</a></div></article>
+</div>
+<h2 id="wires"><span>02</span> &nbsp; Catch all three wires</h2>
+<p>Use each start below. Hold <kbd>↑</kbd> straight for <b>one second</b>, then keep ↑ down and hold <kbd>W</kbd> before the painted post. Skip the ollie. Release both when the balance diamond appears. Tap <b>left if it drifts right</b>, right if it drifts left. Brake with ↓ after touchdown for about 0.75 s if you need room to turn. Tap a picture to see the exact lineup.</p>
+<div class="cards">
+<article><a href="clothesline.jpg"><img src="clothesline-grind.jpg" alt="Grinding the short high clothesline toward the west water tank"></a><div>
+<h3>A · Clothesline</h3><b>Attach at 1.60 s · Land near 4.32 s</b>
+<p>From the laundry roof head diagonally toward the lower blue tank through the striped gateway. Land on the west terrace. Bear left along the roof and turn left across the short bridge, then take the long bridge to the court.</p>
+<a class="btn" href="/skatercapys/?stage=morro&amp;spawn=clothesline">Ride Clothesline ↗</a></div></article>
+<article><a href="laundry.jpg"><img src="laundry-grind.jpg" alt="High diagonal wire from the tank roof to the hub"></a><div>
+<h3>B · Laundry Day</h3><b>Attach at 1.85 s · Land near 5.08 s</b>
+<p>Start by the big tank. Face diagonally back toward the middle roof. After landing, angle slightly right across the hub and take the short bridge west. Turn left down the teal alley. Loop right before the street tank and right again toward spawn.</p>
+<a class="btn" href="/skatercapys/?stage=morro&amp;spawn=laundry">Ride Laundry Day ↗</a></div></article>
+<article><a href="descent.jpg"><img src="descent-grind.jpg" alt="Long diagonal wire crossing the bridge to the court"></a><div>
+<h3>C · Court clothesline</h3><b>Attach at 2.05 s · Land near 6.77 s</b>
+<p>From laundry point diagonally across the long bridge toward the court. Stay centered around the final bend. The wire straightens beside the parapet. Roll a few metres, turn right down the wide bank and take the street loop.</p>
+<a class="btn" href="/skatercapys/?stage=morro&amp;spawn=descent">Ride to the court ↗</a></div></article>
+</div>
+<details><summary>Repeat the reported late W input</summary><p>Start at Clothesline. Hold ↑ for 1.5 s, add S for 0.5 s, release both and tap W 0.2 s later. The former stop at the little painted post left too little speed to mount. This replay now gives a 50-50. If already stopped in the ring, face down the wire and tap grind. The early ↑ + W route above gives a nosegrind.</p></details>
+<section id="returns">
+<div id="map">
+<svg viewBox="0 0 704 700" role="img" aria-label="Morro looking down. From spawn go up the west alley to reach the short bridge, hub, long bridge and court. The two upper decks are connected through the canopy bridge. Colored wires A, B and C descend to the lower terraces. Follow the dashed loop home from the court.">
+<defs>
+<pattern id="grid" patternUnits="userSpaceOnUse" width="32" height="32"><path d="M0 32V0H32" fill="none" stroke="#fff" opacity=".06"/></pattern>
+<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path fill="#ffecd5" d="M0 0 10 5 0 10Z"/></marker></defs>
+<rect width="704" height="700" fill="url(#grid)"/>
+<path class="road" d="M96 413V294H610V162M246 126V302M310 80H425M605 341V436M220 312V486"/>
+<path d="M96 412V315" stroke="#47c7ba" stroke-width="44"/><path d="M616 309V156" stroke="#eab43c" stroke-width="54"/>
+<g stroke="#f0f3db" stroke-width="2">
+<rect x="64" y="168" width="72" height="152" rx="5" fill="#bc8140"/>
+<rect x="184" y="224" width="128" height="104" rx="5" fill="#34887f"/>
+<rect x="200" y="40" width="128" height="112" rx="5" fill="#ba513f"/>
+<rect x="416" y="32" width="232" height="136" rx="5" fill="#a56069"/>
+<rect x="520" y="304" width="128" height="52" rx="5" fill="#508bb7"/>
+<rect x="112" y="452" width="224" height="56" rx="3" fill="#94372b"/>
+<circle cx="538" cy="120" r="17" fill="#1673a8"/>
+<circle cx="384" cy="600" r="20" fill="#1673a8"/>
+</g>
+<path class="line" stroke="#c6b4ab" stroke-width="8" d="M376 672H472"/>
+<path class="line" stroke="#ffecd5" stroke-width="5" stroke-dasharray="12 9" marker-mid="url(#tip)" marker-end="url(#tip)" d="M585 353Q608 354 608 392V500V625Q608 640 586 640H306 64Q40 640 40 615V504Q40 480 65 480H108"/>
+<path class="line" stroke="#ffecd5" stroke-width="5" stroke-dasharray="12 9" marker-mid="url(#tip)" marker-end="url(#tip)" d="M121 232L96 280Q93 296 115 296H207 405 570"/>
+<g class="route" marker-end="url(#tip)">
+<path stroke="#8cf3b1" d="M243 90L124 216"/>
+<path stroke="#ffda48" d="M505 119L281 282"/>
+<path stroke="#fa87d0" d="M269 103L548 345H582"/>
+</g>
+<g fill="#151920" stroke-width="4"><circle cx="243" cy="90" r="16" stroke="#8cf3b1"/><circle cx="505" cy="119" r="16" stroke="#ffda48"/><circle cx="283" cy="114" r="16" stroke="#fa87d0"/></g>
+<g text-anchor="middle"><text x="243" y="96">A</text><text x="505" y="125">B</text><text x="283" y="120">C</text>
+<text x="265" y="32">Laundry · 8.5 m</text><text x="532" y="69">Tank · 11.5 m</text>
+<text x="70" y="152">West</text><text x="234" y="259">Hub</text><text x="582" y="328">Court</text>
+<text x="164" y="281">Short</text><text x="409" y="327">Long bridge</text>
+<text x="543" y="246">Gold bank</text><text x="109" y="393">West alley</text>
+<text x="88" y="456">Spawn</text><text x="220" y="488">Red span →</text>
+<text x="346" y="605">Pool</text><text x="520" y="678">Rail</text><text x="524" y="473">Street</text>
+<text x="393" y="390">Halfpipe</text></g>
+</svg>
+<p class="map-note">Overhead sketch · Look right from spawn. A, B and C mark the wires. Dashes show the long return. Crossed wires pass at different heights.</p>
+</div>
+<div><h2><span>03</span> &nbsp; Get back home</h2>
+<p>From the court take the wide bank down to street level. Keep straight past the blue tank on your right. Turn right into the lane between the pool and long rail. Go to the far west end, turn right, then right again at the red span.</p>
+<p>For a lap on wheels, climb the west alley, turn right over the short bridge, then left up to laundry. Turn right over the canopy bridge and right again at the far end of the tank roof. Descend to the court and take the street loop.</p>
+<p><b>Halfpipe transfer</b> · From the link below hold ↑. Tap S at 2.67 s on the rising wall. Keep pushing over the far wall. Hold left from 5.58 to 6.23 s, straighten and keep ↑ down to climb all the way to the tank roof. <a href="transfer-air.jpg">See the transfer</a>.</p>
+<a class="btn alt" href="/skatercapys/?stage=morro&amp;spawn=transfer">Ride the halfpipe ↗</a></div>
+</section>
+<section id="extras">
+<div><h2><span>04</span> &nbsp; Two new decks</h2>
+<p><b>Sunbird</b> unlocks at four different Pantanal Career goals. <b>Moon River</b> takes twelve across the tour. Pick an award after the run or open Extras → Decks. Equip a board and reload to check it stuck. Single Session remains score-only.</p>
+<p>The optional practice save on port 4773 starts with three Pantanal goals and eleven total, just one hop from both new boards. It stays separate from regular local play on port 4771 and your public game. <a href="earned.jpg">View the reward</a> · <a href="gallery.png">Compare the artwork</a> · <a href="stances.png">See both rigs</a></p>
+<a class="btn" href="http://127.0.0.1:4773/Review/quick.html">Try the practice save ↗</a></div>
+<a href="decks.jpg"><img src="decks.jpg" alt="Five illustrated deck choices with Moon River equipped"></a></section>
+<section>
+<a href="dock.jpg"><img src="dock.jpg" alt="Ollie release over the white arrow just before C on the dock"></a>
+<div><h3>The Marshmallow Hop</h3>
+<p>In Pantanal Career hold ↑ for 1.87 s. Add S for 0.4 s. Release both as Spike rides over the white arrow just before the C. Wait for the +500 landing and choose Pause → End Run. Your first saved Pantanal goal opens Firefly Jam.</p>
+<a class="btn alt" href="/skatercapys/?stage=pantanal&amp;mode=career">Play regular Career ↗</a></div>
+</section>
+<section><div>
+<h2><span>05</span> &nbsp; Firefly Jam</h2>
+<p>Open Extras → Firefly Jam → Enter halfpipe. Movement starts a 45-second clock. Keep ↑ held throughout. Ride the first wall for 3 m. Tap S as you enter the next glowing curve, about 6.8 seconds from the first push. Tap S again a little higher on the third approach, about 11.3 s from the start.</p>
+<p>Land back inside the pipe to light each target. A miss leaves the same wall lit for your next pass. Beat 5 m and 6 m on alternating walls. Standard and assisted times save separately. <a href="won.jpg">See the finish</a>.</p>
+<a class="btn" href="/skatercapys/?stage=pantanal&amp;extra=fireflies">Play if unlocked ↗</a></div>
+<a href="fireflies.jpg"><img src="fireflies.jpg" alt="Spike jumping above the glowing five metre line at dusk"></a></section>
+<footer id="checks">
+<h3>Local build · 436e2bc</h3>
+<p>Build, 648 unit and physics tests, level validation, audio and asset checks passed. The browser suite passed 55 tests with 7 device-specific skips. <a href="landscape.png">Landscape Jam</a> · <a href="pt-reward.png">Português at 150%</a> · <a href="README.md">Measurements and reproduction</a></p>
+<p>Low frame timing, physical devices, human playtest, community and rights reviews remain open. This is a local checkpoint. Nothing was deployed. Tell us the route, device, camera, and where Spike stalled or rolled off.</p>
+</footer></html>

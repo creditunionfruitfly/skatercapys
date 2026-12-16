@@ -4,6 +4,8 @@
 
 Skate twelve Brazilian stages, from a Pantanal boatyard halfpipe to the domes of Brasília, chaining flips, grabs, grinds and manuals into combos inside two-minute runs. Spike starts every run on all fours like a real capybara, stands up once he's rolling, and wipes out flat on his belly with his hair over his snout.
 
+> **[0.4.0RC local review](docs/review/rc/README.md)** · [Finale controls](docs/review/s26/career.md) · [Stage 11](docs/review/s26/brasilia.md) · [Stage 12](docs/review/s26/onsen.md). The combined stage PR awaits local playtesting. The live links below still point to the prior playtest.
+>
 > **[The twelve-stage tour](docs/sprints/P7-S17.md)** builds on the [Pantanal prototype](docs/sprints/SS-S06.md) and [Tier 1](docs/sprints/P7-S11.md). Choose Career for goals, unlocks and the two competitions. Single Session gives you two minutes to set a score. Free Skate has no timer. Both open the first eleven venues immediately. Unlock the secret finale in Career to skate it in any mode.
 >
 > **[v0.3.9 playtest guide](docs/sprints/Integration-039.md)** · [Frozen first playable](https://creditunionfruitfly.github.io/skatercapys/m3/) · [Latest main](https://creditunionfruitfly.github.io/skatercapys/). Check the stamp in Options and use its feedback link to report a finding.

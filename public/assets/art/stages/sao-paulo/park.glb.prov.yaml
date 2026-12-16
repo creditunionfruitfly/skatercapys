@@ -4,3 +4,4 @@ date: 2026-12-15
 license: original
 author_role: environment
 notes: Original geometry including art/stages/sao-paulo/terraces.py, props, painted details, collision and lighting. Embedded CC0 Poly Haven WebP albedo sources documented in art/stages/sao-paulo/textures/concrete.ktx2.prov.yaml, art/stages/pantanal/textures/ply.ktx2.prov.yaml.
+revision: S22 adds original campus.py interiors, skatable galleries, four animated staff and a new Cycles bake using the same licensed plates. See docs/references/sao-paulo.md.

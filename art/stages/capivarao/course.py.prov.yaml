@@ -1,6 +1,6 @@
-source: Original pitch, wraparound stands, elevated concourse and trophy ramps.
+source: Original championship pitch, extended stands, centre banks, trophy ramps and upper concourse.
 tool: Blender 5.3.1 and Python
 date: 2026-12-15
 license: original
 author_role: environment
-notes: Includes the shared geometry kit in art/stages/sao-paulo/terraces.py.
+notes: Includes victory.py, torcida.py and the shared geometry kit in art/stages/sao-paulo/terraces.py.

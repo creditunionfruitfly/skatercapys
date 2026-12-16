@@ -1,6 +1,6 @@
-source: Original terminal, lowered scanner, luggage obstacles, skybridge and wing.
+source: Original paired flight profiles, terminal decks, carousel rims, scanner, service aisle and split wing.
 tool: Blender 5.3.1 and Python
 date: 2026-12-15
 license: original
 author_role: environment
-notes: Includes the shared geometry kit in art/stages/sao-paulo/terraces.py.
+notes: Uses the project tour kit and art/stages/rio-airport/terminal.py. Dimensions from docs/review/s24/airport.md.

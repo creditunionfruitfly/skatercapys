@@ -1,0 +1,6 @@
+source: Original citrus ring, lantern terrace banks, descending roads, practice starts and twin tables.
+tool: Blender 5.3.1 and Python
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Uses project primitives from art/stages/pantanal/yard.py, art/stages/sao-paulo and the original sign lettering from art/stages/morro/morro_kit.py. No external imagery.

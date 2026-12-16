@@ -1,5 +1,6 @@
-source: Helical trunk ascent, research bridges and swing vines over the log, lily pads and river.
+source: Original spiral, hollow log, amber grotto, lily crossing and connected return routes for Amazon Canopy Labs.
 tool: Blender 5.3.1 and Python
 date: 2026-12-15
 license: original
 author_role: environment
+notes: Builds the connected field station with station.py, forest.py, research.py and botany.py. Uses the original course and shared tour helpers. See docs/review/s25/canopy.md.
