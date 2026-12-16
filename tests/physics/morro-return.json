@@ -1,0 +1,18 @@
+{
+  "start": "tank-climb",
+  "hz": 60,
+  "legs": [
+    [60,  "Right",  33000, 3200, -21600, "Face the street"],
+    [258, "Up",     33000,    0,   9853, "Straight down the broad bank"],
+    [120, "Down",   33000,    0,  19804, "Stop just past the tank"],
+    [30,  "Right",  33000,    0,  19804, "Face the long flat lane"],
+    [570, "Up",    -34363,    0,  19804, "Pool on right, rail on left"],
+    [90,  "Down",  -38858,    0,  19804, "Stop before the far wall"],
+    [30,  "Right", -38858,    0,  19804, "Turn along the boundary"],
+    [180, "Up",    -38858,    0,   4166, "Approach the red span"],
+    [90,  "Down",  -38858,    0,   -278, "Stop level with the ramp"],
+    [30,  "Right", -38858,    0,   -278, "Face the red span"],
+    [78,  "Up",    -35187,    0,   -278, "Roll back to spawn"],
+    [60,  "Down",  -33923,    0,   -278, "Stop at the main approach"]
+  ]
+}

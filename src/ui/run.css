@@ -43,3 +43,21 @@ body:has(#view[data-camera="close-up"]) #session .vertical { left:calc(50% + 23v
 #session input { accent-color:#ffcf51; vertical-align:middle; }
 #session select { font:inherit; }
 #session section { display:grid; grid-template-columns:1fr auto auto; gap:.3em; align-items:center; margin-bottom:1em; font-size:.85em; }
+
+/* This is a gameplay signal even with captions or audio disabled. */
+#session .grove:not(:empty) {
+  position:fixed; pointer-events:none; bottom:max(4vh,env(safe-area-inset-bottom)); left:50%;
+  transform:translateX(-50%) skew(-5deg); width:max-content; max-width:48vw;
+  padding:.4em .75em; text-align:center; font-size:.86em; color:#22180c;
+  background:#ffcf51; border-bottom:.2em solid #251f19;
+}
+#session .grove[data-phase="yield"]:not(:empty) { background:#942a23; color:#fff; }
+#session .grove[data-phase="clear"]:not(:empty) { background:#67fadb; }
+body #session:has(.grove:not(:empty)) .feed { bottom:calc(4vh + 2.4em); }
+body[data-touch] #session .grove:not(:empty) {
+  left:calc(var(--stick-edge) + 2.15 * var(--btn) + 7px);
+  right:calc(var(--keys-edge) + 3.19 * var(--btn) + 7px);
+  width:fit-content; margin:auto; transform:none; max-width:none;
+  padding:.34em .45em; font-size:max(12px,.75em);
+}
+body[data-touch] #session:has(.grove:not(:empty)) .feed { bottom:calc(4vh + 3.6em); }

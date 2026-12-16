@@ -1,5 +1,34 @@
 {
   "version": 1,
+  "crossing": {
+    "warning": "◆ Monkeys · Brake or use stripes",
+    "yield": "Ⅱ Crossing · Give way",
+    "clear": "▶ All clear"
+  },
+  "extras": {
+    "sunbird": "Sunbird",
+    "moonriver": "Moon River",
+    "fireflies": "Firefly Jam",
+    "equipped": "Equipped",
+    "available": "Equip",
+    "locked": "Locked",
+    "targets": "Alternate walls and land back in the halfpipe. You have {s} seconds.",
+    "how": "Hold push for the first air. On the next two, release an ollie on the glowing curve. If you miss, try that wall again.",
+    "start": "Enter halfpipe",
+    "won": "You lit up the sky!",
+    "missed": "Time’s up",
+    "lit": "Lights",
+    "aim": "Target",
+    "return": "Back to Extras",
+    "time": "Time",
+    "hints": {
+      "sunbird": "Career goals in Pantanal",
+      "moonriver": "Career goals across the tour",
+      "fireflies": "Complete one Pantanal goal in Career",
+      "tray": "Wallride through the canteen window in Stage 02.",
+      "briefcase": "Grind all four reflecting pool rails in one combo in Stage 11."
+    }
+  },
   "menu": {
     "career": "Career",
     "singleSession": "Single Session",
@@ -187,8 +216,16 @@
       }
     },
     "sao-paulo": {
-      "hint": "Stay between the marks on the gym approach. Carry speed over the lip and roll down the far bank. The bus loop comes back below the roofs.",
+      "hint": "Stay between the marks for Gym Roof Transfer. Turn right from spawn for the gym. Follow teal floor arrows through the atrium to the cafeteria. Yellow edges lead to the gallery and the soccer roof. Staff step aside.",
       "spots": {
+        "relay": "Indoor relay",
+        "gym": "Gym doors",
+        "atrium": "Atrium",
+        "locker": "Bleacher bank",
+        "gallery": "Viewing gallery",
+        "skywalk": "Roof skywalk",
+        "cafeteria": "Cafeteria",
+        "books": "Library rail",
         "lunch": "Lunch tables",
         "annex": "Soccer roofs",
         "bus_loop": "Bus loop"
@@ -203,8 +240,11 @@
       }
     },
     "morro": {
-      "hint": "Charge on the brick approach. Release at the edge and land on the next roof. Roll back up from the alley. For a clothesline, aim at the painted post and grind as you reach the wire.",
+      "hint": "Charge on the brick approach. Release at the edge and land on the next roof. Roll back up from the alley. On any clothesline, go straight and hold grind before the painted post. No jump needed. If you stop inside the ring, face down the wire and tap grind.",
       "spots": {
+        "descent": "Court clothesline",
+        "west-alley": "West alley climb",
+        "tank-climb": "Court to tank roof",
         "hub": "Terrace junction",
         "clothesline": "Clothesline",
         "laundry": "Laundry Day",
@@ -213,8 +253,14 @@
       }
     },
     "itaipu": {
-      "hint": "Keep pushing toward the spray. Line up with the marked exit before the drop. Take the basin bank back to the crest or link the rails on the catwalk.",
+      "hint": "Push straight through the mist. Turn left at the first plateau for the crest and left again at the pier to reach the crane. The south lane returns under the pipe racks.",
       "spots": {
+        "trilho": "Crane rail",
+        "channel": "Lower channel",
+        "piston": "Piston table",
+        "gantry": "Crane descent",
+        "crossover": "Pipe transfer",
+        "gallery": "Turbine gallery",
         "crest": "Crest",
         "highwalk": "Upper catwalk",
         "basin": "Basin return",
@@ -222,24 +268,57 @@
       }
     },
     "capivarao": {
-      "hint": "Ride up to the goal lip. Plant at the top, balance for five seconds and pop back onto the pitch. Take the stairs for the upper circuit.",
+      "hint": "Plant on the goal lip for five seconds and pop back onto the pitch. Climb beside the trophy for the victory lap and follow the medal rail.",
       "spots": {
+        "victory": "Victory lap",
+        "medal": "Medal rail",
+        "parade": "Parade ramp",
+        "dip": "Lower bridge",
+        "drums": "Drum line",
         "transfer": "Jumbotron",
         "trophy": "Trophy halfpipe",
         "vista": "Upper stands"
       }
     },
     "rio-airport": {
-      "hint": "Approach the scanner straight on. Grind the belt through the frame and balance to the far end. Roll alongside it to reach the skybridge.",
+      "hint": "Grind through the scanner. Follow the diamonds up E1 to the pier, then down E2 to baggage claim. Both escalators work either way. Grind one full lap of either carousel.",
       "spots": {
-        "carousel": "Baggage carousel",
-        "vista": "Skybridge",
-        "wing_flight": "Wing launch"
+        "customs": "Customs",
+        "carousel": "Baggage belt 01",
+        "carousel_2": "Baggage belt 02",
+        "transfer": "Baggage bank",
+        "e1_up": "E1 to departures",
+        "e1_down": "E1 to arrivals",
+        "e2_up": "E2 to departures",
+        "e2_down": "E2 to arrivals",
+        "gallery": "High gallery",
+        "vista": "Moving walkway",
+        "street": "Service rail",
+        "shops": "Shop arcade",
+        "concourse": "Concourse rail",
+        "pier": "Pier",
+        "wing_flight": "Wing launch",
+        "apron": "Wing roll-down",
+        "runway": "Runway return"
       }
     },
     "neon-lounge": {
-      "hint": "Aim for the brass rail in the atrium. Hold the grind past the flash and ride out onto the felt. Climb the stairs for a lap of the spa roof.",
+      "hint": "Hold grind on approach to the gold rail or wheel rim. Release when the diamond appears and balance. Follow the teal arrows past the tables to the side hall, then climb to the neon bridge.",
       "spots": {
+        "salao": "Reel hall",
+        "patio": "Dealer aisle",
+        "roda": "Wheel rim",
+        "opposite": "Reverse wheel rim",
+        "flick": "Wheel transfer",
+        "mirante": "Neon bridge",
+        "practice_wheel": "West wheel",
+        "practice_east": "East wheel",
+        "street": "Gold Leaf",
+        "dance": "Last Dance",
+        "transfer": "Night Swim",
+        "spring": "Spa rim",
+        "velvet": "Velvet ropes",
+        "baize": "Felt manual",
         "queue": "Velvet turn",
         "stair_lobby": "Spa stairs",
         "vista": "Rooftop spa"
@@ -250,7 +329,16 @@
       "spots": {
         "cable": "Peak cable",
         "vista": "High crossing",
-        "lookout": "Landing deck"
+        "lookout": "Landing deck",
+        "loop": "Basin loop",
+        "corkscrew": "Corkscrew",
+        "switchback": "Switchback",
+        "summit": "Summit transfer",
+        "descent": "Bowl descent",
+        "street": "Sky Walk rail",
+        "glass": "Glass lookout",
+        "transfer": "Bay Crossing",
+        "cloud": "Cloud Bank"
       }
     },
     "amazon": {
@@ -259,7 +347,20 @@
         "roots": "Spiral climb",
         "crown": "Canopy bridge",
         "vine": "Vine crossing",
-        "lilies": "Lily pads"
+        "lilies": "Lily pads",
+        "grove": "Monkey crossing",
+        "grove_reverse": "Monkey crossing · return",
+        "detour": "Striped bypass",
+        "detour_reverse": "Striped bypass · return",
+        "loop": "Forest loop",
+        "corkscrew": "Fern corkscrew",
+        "sprint": "Sprint lane",
+        "fieldlab": "Observatory",
+        "rootsway": "Under the roots",
+        "amber": "Amber table",
+        "mist": "River mist",
+        "street": "Tree Line",
+        "transfer": "Vine Swing"
       }
     },
     "brasilia": {
@@ -267,15 +368,38 @@
       "spots": {
         "west": "West saucer",
         "vista": "High gallery",
-        "pools": "Reflecting pools"
+        "pools": "Reflecting pools",
+        "podium": "Gallery return",
+        "east": "East saucer",
+        "manual": "White Arc",
+        "street": "Plaza Shift",
+        "transfer": "Reflection",
+        "boxes": "Twin Towers",
+        "arc": "Pool viaduct",
+        "tower": "Twin verandas",
+        "hall": "Stamp hall",
+        "lift": "Balcony lift"
       }
     },
     "onsen": {
       "hint": "Ride the arrows into the air. Spin two and a half turns, release, then revert into a manual as you touch down. The outer lantern ramps lead to the high halfpipe.",
       "spots": {
         "springs": "Steam vents",
-        "west": "Lantern climb",
-        "sky": "Sky halfpipe"
+        "west": "West lanterns",
+        "sky": "Sky halfpipe",
+        "east": "East lanterns",
+        "drop_west": "West descent",
+        "drop_east": "East descent",
+        "transfer": "Steam Bath",
+        "street": "Citrus Peel",
+        "sage": "Sage Path",
+        "basalt": "Cloud Nine",
+        "crown": "Citrus crown",
+        "peel": "Peel descent",
+        "orchard": "Lower springs",
+        "cascade": "Cedar descent",
+        "lantern": "Lantern climb",
+        "switchback": "Mist crossing"
       }
     }
   },

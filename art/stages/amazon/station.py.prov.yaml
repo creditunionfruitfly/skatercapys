@@ -1,0 +1,6 @@
+source: Original timber discovery lanes, roll-ins, piers, tree crossings and continuous returns for Amazon Canopy Labs.
+tool: Blender 5.3.1 and Python
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Uses art/stages/sao-paulo/routes.py, terraces.py, loop_ribbon.py and the original Morro stencil kit. Angles and guide strips match data/loop-track.json.

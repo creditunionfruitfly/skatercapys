@@ -1,0 +1,6 @@
+source: Original observation cabins, greenhouse passages, specimen bays, stilted laboratory props and cave detailing.
+tool: Blender 5.3.1 and Python
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Built on the original tour primitives and capy silhouettes. Visual research in docs/references/amazon.md. No institutional identity or logos.

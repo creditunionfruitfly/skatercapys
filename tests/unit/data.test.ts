@@ -72,7 +72,7 @@ describe('foundation data', () => {
     expect(features.flags.filter(flag => flag.enabled).map(flag => flag.id).sort()).toEqual([
       'ambience', 'captions', 'free-skate', 'gags', 'menus', 'mixer', 'sfx', 'stage-pantanal', 'tiers', 'voice',
       'assist', 'bails', 'balance', 'camera', 'chain', 'classic', 'combos', 'gaps', 'grinds', 'hair', 'hud', 'input',
-      'intro-movie', 'music', 'physics', 'rebinding', 'reduced-motion', 'specials', 'spike', 'stances',
+      'intro-movie', 'loops', 'music', 'physics', 'rebinding', 'reduced-motion', 'specials', 'spike', 'stances',
       'stage-rio-airport','stage-neon-lounge','stage-sugarloaf','stage-amazon','stage-brasilia','stage-onsen',
       'competitions','skate-school','stage-sao-paulo','stage-copacabana','stage-morro','stage-itaipu','stage-capivarao',
       'career','goals','saves','single-session','pt-br',

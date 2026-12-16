@@ -4,3 +4,4 @@ date: 2026-12-15
 license: original
 author_role: environment
 notes: Original geometry, painted details, collision, props and lighting. Embedded CC0 Poly Haven WebP albedo sources documented in art/stages/sao-paulo/textures/concrete.ktx2.prov.yaml, art/stages/pantanal/textures/ply.ktx2.prov.yaml, art/stages/pantanal/textures/roof.ktx2.prov.yaml.
+revision: S21 adds two course.py spawn markers via Node.js. S21b uses Node.js to translate the final tank planter group 3 m east in the exported architecture, vegetation and surface_metal position buffers, matching course.py. The collision data, lightmap and embedded textures are unchanged.

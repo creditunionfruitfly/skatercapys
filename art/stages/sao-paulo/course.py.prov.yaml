@@ -4,3 +4,4 @@ date: 2026-12-15
 license: original
 author_role: environment
 notes: Includes the shared geometry kit in art/stages/sao-paulo/terraces.py.
+revision: S22 opens the south facade and links campus.py via the second rooftop court.

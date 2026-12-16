@@ -9,10 +9,11 @@ import type { World } from './world.ts';
 const grip = action.trick | action.grind;
 const directions = action.push | action.brake | action.left | action.right;
 
-export function skateLines(world: World, s: RideState) {
+export function skateLines(world: World, s: RideState, cableStarts:readonly string[] = [],
+  heldGrinds:readonly string[] = []) {
   const { position: p, velocity: v } = s;
   const rails: { name: string; line: Line3; material: string; ferrySpeed?: number; boardingLength?: number;
-    next: number; previous: number; length: number }[] = [];
+    next: number; previous: number; length: number; cableTail?:number }[] = [];
   world.scene.traverse(node => {
     if (!/^(rail|ledge|coping)_/.test(node.name)) return;
     const points = node.userData.points;
@@ -36,8 +37,16 @@ export function skateLines(world: World, s: RideState) {
       rails[first]!.previous = last;
       rails[last]!.next = first;
     }
-    for (let i=first;i<=last;i++) rails[i]!.length = length;
+    for (let i=first;i<=last;i++) {
+      const rail = rails[i]!;
+      if (cableStarts.includes(rail.name)) rail.cableTail=length-rail.length;
+      rail.length = length;
+    }
   });
+  const posts = rails.filter(r=>r.previous===-1 && cableStarts.includes(r.name));
+  const approaches = rails.filter(r=>heldGrinds.includes(r.name));
+  const approachCos = Math.cos(MathUtils.degToRad(rules.heldGrindAngle));
+  const entryCos = Math.cos(MathUtils.degToRad(rules.cableMountAngle));
   let segment: typeof rails[number] | undefined, forward = true;
   const nearest = new Vector3(), tangent = new Vector3(), end = new Vector3();
   const next = new Vector3();
@@ -45,7 +54,7 @@ export function skateLines(world: World, s: RideState) {
   const fallback = createRng('testpark').fork('simulation');
   let buffer = 0, elapsed = 0, lastArrow = 0, arrowAge = 0, manual = 0, immunity = 0;
   let airTap = false, upTap = false, chord = 0;
-  let drift = 0, ferry = false;
+  let drift = 0, ferry = false, gripUsed = false;
   function reset() {
     buffer = elapsed = lastArrow = arrowAge = manual = 0;
     airTap = upTap = s.railPending = false;
@@ -74,16 +83,21 @@ export function skateLines(world: World, s: RideState) {
     return !!world.bvh.raycastFirst(ray, DoubleSide, 0, rules.railSnapRadius);
   }
 
-  function snap(held: number) {
+  function snap(held: number, post?: typeof rails[number], early=false) {
     let selected: typeof rails[number] | undefined;
     let range = rules.railSnapRadius;
     const x = Math.cos(s.yaw), z = Math.sin(s.yaw);
-    for (const rail of rails) {
+    for (const rail of early ? approaches : rails) {
+      if (post && post !== rail) continue;
+      if (early) {
+        rail.line.delta(tangent).normalize();
+        if (Math.abs(tangent.x*x+tangent.z*z)<approachCos) continue;
+      }
       rail.line.closestPointToPoint(p, true, nearest);
       // Only the basking animal is solid. The rest of the spline is its swim path.
       if (rail.boardingLength && nearest.distanceTo(rail.line.start) > rail.boardingLength) continue;
       let d = nearest.distanceTo(p);
-      if (airTap) {
+      if (airTap && !early) {
         // The ferry is a gag with its own boarding zone. Keep it on explicit grip.
         if (rail.ferrySpeed) {
           if (upTap || buffer <= rules.railAirBufferTicks - rules.railBufferTicks) continue;
@@ -114,6 +128,7 @@ export function skateLines(world: World, s: RideState) {
       if (d <= range) { range = d; selected = rail; }
     }
     if (!selected) return false;
+    if (post) s.speed = Math.max(s.speed,rules.cableMountSpeed);
     selected.line.closestPointToPoint(p, true, p);
     selected.line.delta(tangent).normalize();
     let dot = selected.ferrySpeed ? 0 : tangent.x * x + tangent.z * z;
@@ -136,6 +151,7 @@ export function skateLines(world: World, s: RideState) {
     end.copy(dot < 0 ? selected.line.start : selected.line.end);
     if (dot < 0) tangent.negate();
     const lip = selected.name.startsWith('coping_') && s.approach > 45;
+    gripUsed = !!(held & grip);
     s.rail = selected.name;
     segment = selected;
     forward = dot >= 0;
@@ -201,6 +217,7 @@ export function skateLines(world: World, s: RideState) {
 
   function step(frame: Frame, rng: Rng = fallback, transferring = false) {
     const { held, pressed, released } = frame;
+    if (!(held & grip)) gripUsed = false;
     immunity = Math.max(0, immunity - 1);
     s.railPending = false;
     buffer = Math.max(0, buffer - 1);
@@ -221,6 +238,12 @@ export function skateLines(world: World, s: RideState) {
       else if (!ferry && balance(held, rng)) return 'bail';
       else if (s.mode === 'grind') {
         if (!ferry) s.speed = Math.max(0, s.speed - (rules.railDrag + rules.gravity * tangent.y) * dt);
+        // Scrub speed progressively before a short rooftop landing. The
+        // remaining cable length sets the braking distance, even after a pop-on.
+        if (forward && segment?.cableTail!==undefined) {
+          const remaining = segment.cableTail + end.distanceTo(p);
+          s.speed = Math.min(s.speed, Math.sqrt(rules.cableExitSpeed**2 + 2*rules.cableBrake*remaining));
+        }
         v.copy(tangent).multiplyScalar(s.speed);
         let distance = s.speed * dt;
         // Follow authored bends and closed loops, preserving the unused fraction
@@ -265,6 +288,24 @@ export function skateLines(world: World, s: RideState) {
       buffer = airTap ? rules.railAirBufferTicks : rules.railBufferTicks;
     }
     if (!immunity && buffer && s.speed >= rules.railMinSpeed && snap(held)) return 'locked';
+    // A held button can line up a marked floor grind from either direction.
+    // Give explicit taps, manual chords and ollies priority. One grip per hold
+    // prevents an automatic remount when the rider exits a loop.
+    if (approaches.length && !immunity && !buffer && !edge && !manual && !gripUsed &&
+        s.mode==='grounded' && s.speed>=rules.railMinSpeed && (held & grip) &&
+        !((held|released) & action.ollie) && snap(held,undefined,true)) return 'locked';
+    // A marked cable starts at a solid post. A rider who reaches it before
+    // tapping Grind can still push off in the wire direction. Check the same
+    // reach as normal grinds, only at the takeoff, never along the span.
+    if (!immunity && posts.length && !manual &&
+        (s.mode==='grounded' ? (pressed|held)&grip : s.mode==='air' && (pressed&grip))) {
+      for (const post of posts) {
+        if (post.line.start.distanceToSquared(p) > rules.railSnapRadius**2) continue;
+        post.line.delta(tangent).normalize();
+        if (tangent.x*Math.cos(s.yaw)+tangent.z*Math.sin(s.yaw)<entryCos) continue;
+        if (snap(held,post)) return 'locked';
+      }
+    }
     if (!s.grounded && s.mode !== 'vert' && !immunity && (held & grip) &&
         s.speed >= rules.wallrideMinSpeed && wall()) {
       if (s.mode !== 'wallride') elapsed = 0;

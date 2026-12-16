@@ -8,12 +8,16 @@ import { loadLevel } from '../../tools/levels/pantanal.ts';
  * scoring, and career goals. The balance correction reads only the HUD value. */
 export async function venue(id: string, classic: boolean) {
   const world = collisionWorld(await loadLevel('public/assets/art/stages/'+id+'/park.glb'));
-  function start(spawn='start', mode:Play['mode']='career') {
+  function start(spawn='start', mode:Play['mode']='career', variant:{
+    speed?:boolean; offsetX?:number; offsetZ?:number; initialMeter?:number;
+  }={}) {
     const node = world.scene.getObjectByName('spawn_'+spawn)!;
     const options = settings(new URLSearchParams(classic ? 'layout=classic' : ''));
-    const session = createSession(world,id,options,id,true,0,{mode,speed:false,deck:'default',heats:[]});
+    const session = createSession(world,id,options,id,true,variant.initialMeter??0,{mode,speed:!!variant.speed,deck:'default',heats:[]});
     const {state:s} = session;
     s.position.copy(node.position);
+    s.position.x+=variant.offsetX??0;
+    s.position.z+=variant.offsetZ??0;
     s.yaw = node.userData.yaw;
     const events: Record<string,number> = {};
     let last = 0, elapsed = 0, bails = 0;

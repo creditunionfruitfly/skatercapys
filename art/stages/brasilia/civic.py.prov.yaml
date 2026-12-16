@@ -1,0 +1,6 @@
+source: Original oval walk, two upper verandas, tower transfers, paper bridge, lift and catch decks.
+tool: Blender 5.3.1 and Python
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Uses shared art/stages/sao-paulo/kit.py, routes.py and terraces.py. Placement and scale in docs/review/s26/brasilia.md.

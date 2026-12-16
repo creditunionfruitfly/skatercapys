@@ -3,4 +3,4 @@ tool: Cycles in Blender 5.3.1 and Pillow
 date: 2026-12-15
 license: original
 author_role: environment
-notes: Uses the shared original art/stages/sao-paulo/routes.py kit. Linear 1024x1024 irradiance atlas, baked from the original geometry and packed as TEXCOORD_1.
+notes: Linear 1024x1024 irradiance atlas baked from the original station scene and packed as TEXCOORD_1. Inputs include station.py, forest.py, research.py, botany.py and the shared original routes.py and loop_ribbon.py helpers.

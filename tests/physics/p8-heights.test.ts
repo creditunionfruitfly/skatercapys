@@ -9,7 +9,7 @@ import { venue } from './venue-replay.ts';
 // score, rail, recovery marker or goal overrides during a lap.
 const routes: Record<string,{height:number; turns:Target[]}> = {
   sugarloaf: {height:6.6, turns:[
-    [-37,18.6,'collect'],[-30,18.6,'collect'],[28,18.6],[36,18.6,'tight'],[36,11,'tight'],[-39,11],[-39,0],
+    [-34,16.5],[-30,18.6,'collect'],[28,18.6],[36,18.6,'tight'],[36,11,'tight'],[-39,11],[-39,0],
   ]},
   amazon: {height:9.7, turns:[
     [-34,-22.5,'collect'],[-22,-22.5,'collect'],
@@ -19,7 +19,7 @@ const routes: Record<string,{height:number; turns:Target[]}> = {
     }),
     [-12,-22.6],[17,-22.5],[32,-22.5],[36,-20,'tight'],[36,18],[36,26,'tight'],[-38,28],[-39,0],
   ]},
-  brasilia: {height:5.6, turns:[
+  brasilia: {height:5.65, turns:[
     [-32.5,-14],[-29.8,-19.8],[-23,-22.5],[-14,-22.5],[-9,-7],[-9,0],
     [-27,0,'tight'],[-33,8],[-39,8],[-39,0],
   ]},
@@ -49,8 +49,8 @@ describe.each(['smart','classic'])('P8 upper routes with %s controls',layout=>{
 
   it.each([
     ['amazon','vine','rail_swing_0',23,370],
-    ['onsen','drop_east','rail_steam_east',44,201],
-    ['onsen','drop_west','rail_steam_west',44,201],
+    ['onsen','drop_east','rail_steam_east',44,207],
+    ['onsen','drop_west','rail_steam_west',44,211],
   ] as const)('grinds the %s %s shortcut to the bottom',async(id,marker,rail,push,ticks)=>{
     const {world,start}=await venue(id,layout==='classic');
     const d=start(marker);

@@ -1,0 +1,6 @@
+source: Matched gameplay captures from Sk8r Capys S24b and S24c. Before on 4803, rebuilt on 4805.
+tool: Playwright Chromium and FFmpeg, tools/engine/lounge-compare.sh
+date: 2026-12-15
+license: original
+author_role: master
+notes: Silent rendered comparison of game art. Documentation only.

@@ -71,10 +71,16 @@ describe.each(['smart','classic'])('P8 hillside and spillway, %s', async layout 
     d.hold(160,push);
     d.hold(1,charge);
     expect(d.state.transfer).toBe(true);
-    d.hold(240,push);
+    // The stronger climb reaches the crown earlier. Sample it before
+    // the descent, then keep the original full length of the run.
+    d.hold(215,push);
     landed(d);
     expect(d.state.position.x).toBeGreaterThan(33);
-    expect(d.state.position.y).toBeGreaterThan(1);
+    expect(d.state.position.y).toBeCloseTo(1.88,2);
+    d.hold(25,push);
+    landed(d);
+    expect(d.state.position.x).toBeGreaterThan(37);
+    expect(d.state.position.y).toBeGreaterThan(0);
   });
 
   it.each([

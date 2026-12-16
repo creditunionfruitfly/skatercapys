@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "approach": 24,
+  "minimumLead": 16,
+  "laneHalfWidth": 3.34,
+  "deckTolerance": 0.24,
+  "brakeAfterTicks": 84,
+  "warningTicks": 108,
+  "flightTicks": 48,
+  "betweenTicks": 51,
+  "clearTicks": 66,
+  "yieldDistance": 6.25,
+  "rollingSpeed": 1.1,
+  "perchHeight": 1.93,
+  "perchOffset": 3.89,
+  "branchSeparation": 1.58,
+  "trunkOffset": 5.2
+}

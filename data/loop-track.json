@@ -1,0 +1,19 @@
+{
+  "segments": 256,
+  "alignSamples": 32,
+  "gateAngle": 20,
+  "gateHeight": 0.03,
+  "guardSkin": 0.025,
+  "flatRelease": 2,
+  "straight": 8,
+  "contactReserve": 0.5,
+  "turnFraction": 0.235,
+  "cameraRadius": 2.5,
+  "cameraScale": 1.3,
+  "loopScale": 0.62,
+  "helixScale": 0.69,
+  "loopAngle": 18,
+  "helixAngle": 20,
+  "cameraLift": 0.18,
+  "cameraFollow": 0.38
+}

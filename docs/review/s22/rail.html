@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sk8r Capys · Mint bridge retest</title>
+<style>
+body{color:#fff7dc;background:#151621;font:18px/1.5 system-ui,sans-serif;max-width:1024px;margin:4% auto;padding:0 18px}
+header{color:#65e0cd;text-transform:uppercase;letter-spacing:.08em;font-size:14px;font-weight:bold}
+a{color:#65e0cd}h1{font-size:clamp(32px,6vw,64px);line-height:1.02;font-style:italic;letter-spacing:-.04em}
+h2{color:#ffca52}a.go{display:inline-block;color:#171620;font-weight:900;background:#ffca52;border-radius:6px;text-decoration:none;padding:14px 22px}
+a:focus-visible{outline:4px solid white;outline-offset:4px}figure{margin:0 0 18px}img{width:100%;border-radius:10px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px}
+p{max-width:78ch}summary{cursor:pointer}
+</style>
+<header>S23b · Local retest · 86de652 · 4793</header>
+<h1>Ride the mint rail</h1>
+<p>The outer rail now carries a single grind across both teal and white joins. The course, collision surfaces, signs, fans and physics stay the same. This port has a fresh save. <a href="http://127.0.0.1:4791/Review/#bowl">Return to the original playtest</a> for the other routes.</p>
+<a class="go" href="../skatercapys/?stage=capivarao&amp;spawn=dip">Start on the lower bridge</a>
+<h2>1 · Line up</h2>
+<section>
+<figure><a href="rim-160.jpg"><img src="rim-160.jpg" alt="Approach on gold with the outer rail to the right"></a><figcaption>Hold ↑ for about 2.67 s. Nudge right toward the stands. Keep the rail on your right.</figcaption></figure>
+<figure><a href="rim-207.jpg"><img src="rim-207.jpg" alt="Spike beside the green approach arrows"></a><figcaption>At the green arrows straighten up with a small left tap. Hold S briefly, then release and press W.</figcaption></figure>
+</section>
+<h2>2 · Hold both seams</h2>
+<section>
+<figure><a href="rail-150.jpg"><img src="rail-150.jpg" alt="Nosegrind across the white centre of the mint bridge"></a><figcaption>Once the diamond appears, release the keys and tap against drift. Keep the nosegrind through white, then <a href="rail-255.jpg">back onto teal</a>.</figcaption></figure>
+<figure><a href="landed.jpg"><img src="landed.jpg" alt="Banked nosegrind on the far gold apron"></a><figcaption>Ride off onto the gold apron. Look for one bank. Turn left toward the pitch before the stands.</figcaption></figure>
+</section>
+<details><summary>Exact 60 Hz replay and Classic controls</summary>
+<p>↑ 160 ticks, ↑ + → 7, ↑ 33, ↑ + ← 7, ↑ + S 10, ↑ + W 10. Release, then balance until the end. Classic uses Space and L for S and W. The two turns each lasted about 0.12 s. On touch use the stick to angle toward the rail and then straighten. Pause and restart to repeat.</p>
+</details>
+<p>Both layouts held over 40 m in simulation. A separate Chromium run using the on-screen meter banked +393. All 726 automated checks in the unit suite passed, along with level, asset, audio and build checks. This follow-up received targeted browser replays. The full desktop and landscape browser suite ran on 4791. Human review, physical phones and sustained frame rates remain open.</p>
+</html>

@@ -14,6 +14,13 @@ describe('build info', () => {
     expect(formatStamp(current)).toBe('v0.0.0-3-gabc1234 · main');
   });
 
+  it('identifies local candidate sessions without changing release or PR stamps', () => {
+    const local = { ...current, channel:'rc-review' };
+    expect(formatStamp(local)).toBe('0.4.0RC · abc1234d · rc-review');
+    expect(formatStamp({ ...local, version:'v0.3.9-dirty' })).toContain('abc1234d-dirty');
+    expect(formatStamp({ ...local, channel:'pr' })).toBe('v0.0.0-3-gabc1234 · pr');
+  });
+
   it('parses a version.json and rejects anything else', () => {
     expect(parseBuildInfo(JSON.parse(JSON.stringify(current)))).toEqual(current);
     expect(parseBuildInfo({ ...current, commit: '' })).toBeNull();

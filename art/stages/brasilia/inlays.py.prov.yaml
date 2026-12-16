@@ -1,0 +1,6 @@
+source: Original cobalt travel tiles, brass rail keys, ribbed shade arches and two-sided pictograms.
+tool: Blender 5.3.1 and Python
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Visual geometry separate from physical support. Shared edge caps are combined before export.

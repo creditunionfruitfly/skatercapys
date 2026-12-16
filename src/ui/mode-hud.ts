@@ -1,3 +1,5 @@
+import type {Fireflies} from '../stages/fireflies.ts';
+import challenge from '../../data/fireflies.json' with {type:'json'};
 import {button,type Settings} from '../input/layouts.ts';
 import type {ModeState} from '../modes/index.ts';
 import {goalName,venues,type Labels} from './tour.ts';
@@ -16,9 +18,29 @@ function schoolHint(lesson:number, options:Settings, labels:Labels) {
   return labels.game.lesson+' '+(lesson+1)+' / 7   ·   '+command+'\n'+labels.school[lesson];
 }
 
-export function modeHud(root:HTMLElement, play:ModeState, options:Settings, labels:Labels) {
+export function modeHud(root:HTMLElement, play:ModeState, options:Settings, labels:Labels, jam?:Fireflies) {
   const {mode} = play;
   const time = root.querySelector('time')!;
+  if (jam) {
+    const badge = document.createElement('div');
+    badge.className = 'firefly-goal';
+    badge.setAttribute('role','status');
+    root.append(badge);
+    time.className = 'timed';
+    let shown = -1, last = '';
+    const drawJam = () => {
+      if (shown!==jam.remaining) {
+        shown=jam.remaining;
+        time.textContent = '0:'+String(shown).padStart(2,'0');
+        time.classList.toggle('urgent',shown<=10);
+      }
+      const cue = !jam.elapsed ? labels.menu.push : jam.count+1 >= challenge.ollieFrom ? 'Ollie' : labels.extras.aim;
+      const message = jam.count+' / '+challenge.heights.length+'   ·   '+cue+'  '+jam.target+' m';
+      if (message!==last) badge.textContent = last = message;
+    };
+    drawJam();
+    return drawJam;
+  }
   if (mode==='free') return;
   const school = mode==='school';
   const banner = document.createElement('div');

@@ -86,7 +86,8 @@ describe.each([false,true])('Tier two, classic layout %s', classic=>{
     late.hold(150);
     expect(late.state.mode).toBe('grounded');
     expect(world.buried(late.state.position)).toBe(false);
-    const cable = start('cable');
+    // Repeat the original short run-in even after moving the practice start back four metres.
+    const cable = start('cable','career',{offsetX:4});
     cable.hold(109,a.push);
     cable.hold(1,a.push|a.trick);
     cable.balance(510);

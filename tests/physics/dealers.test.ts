@@ -1,0 +1,51 @@
+import {PerspectiveCamera} from 'three';
+import {expect,it} from 'vitest';
+import {action as a} from '../../src/input/actions.ts';
+import {venue} from './venue-replay.ts';
+
+it.each([false,true])('five dealers clear their aisles and reset on retry · reduced %s',async reduced=>{
+  const {start,world}=await venue('neon-lounge',false);
+  const camera=new PerspectiveCamera();
+  const crew=(i:number,part='')=>world.scene.getObjectByName('staff_'+i+part)!;
+  const at=(i:number)=>crew(i).position.z;
+  const aisle=start('patio','free');
+  function check(d:typeof aisle,tick:number,id:number,z:number){
+    d.hold(tick-d.elapsed,a.push);
+    d.interactions!.present(camera,reduced);
+    expect(at(id)).toBeCloseTo(z);
+    const signal=Math.max(...['_arm1','_arm-1'].map(part=>Math.abs(crew(id,part).rotation.z)));
+    expect(signal).toBeCloseTo(reduced?0:1.42);
+    expect(d.bails).toBe(0);
+  }
+  check(aisle,180,3,33.6);
+  const pose=crew(3).position.clone();
+  for(let i=0;i<60;i++)aisle.interactions!.present(camera,reduced);
+  expect(crew(3).position.equals(pose)).toBe(true);
+  check(aisle,420,2,42.4);
+  expect(at(3)).toBe(37);
+  expect(at(4)).toBe(75);
+  aisle.hold(20,a.push);
+  aisle.hold(105,a.brake);
+  aisle.hold(13);
+  aisle.hold(60,a.left);
+  check(aisle,800,2,42.4);
+  check(aisle,1010,3,33.6);
+  const main=start('start','free');
+  expect(at(3)).toBe(37);
+  check(main,180,0,4.2);
+  main.hold(49,a.push|a.trick);
+  main.balance(131);
+  expect(main.state.mode).toBe('grind');
+  main.interactions!.present(camera,reduced);
+  expect(at(1)).toBeCloseTo(4.2);
+  expect(at(0)).toBeGreaterThan(2.15);
+  main.balance(131);
+  expect(main.bails).toBe(0);
+  expect(main.events.signature).toBe(459);
+  const high=start('mirante','free');
+  check(high,360,4,78.25);
+  for(const i of [0,1])expect(at(i)).toBeCloseTo(2.15);
+  start('mirante','free');
+  expect(at(4)).toBe(75);
+  world.bvh.geometry.dispose();
+});

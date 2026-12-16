@@ -8,6 +8,7 @@ import { assetUrl } from '../core/assets.ts';
 import { dt, Hz } from '../core/loop.ts';
 import { createRng } from '../core/rng.ts';
 import { action } from '../input/actions.ts';
+import type { LoopRide } from '../physics/loop-world.ts';
 import { accessories } from './accessories.ts';
 
 interface Pose {
@@ -17,6 +18,7 @@ interface Pose {
   recoveryPhase: 'none' | 'fall' | 'slide' | 'shake' | 'remount';
   boardPosition: Vector3; boardAngle: number;
   balance?: number; wallSide?: number; wallContact?: Vector3;
+  loop?: LoopRide;
   mode?: string; transfer?: boolean; roll?: number;
 }
 
@@ -130,6 +132,7 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
       if (turn) return 'quadruped.turn-' + turn;
       return 'quadruped.' + (s.cooldown ? 'push' : s.speed ? 'coast' : 'idle');
     }
+    if (s.loop) return s.backwards ? 'riding.fakie' : 'riding.stance-idle';
     if (s.charge) return 'riding.crouch';
     if (held & action.brake) return 'riding.brake';
     if (turn) return 'riding.carve-' + turn;
@@ -166,7 +169,11 @@ export function animateSkater(model: Object3D, clips: AnimationClip[], seed: str
     if (s.mode !== 'vert') crossingSpine = false;
     const facing = s.backwards !== turned ? Math.PI : 0;
     const spin = s.grounded || againstWall ? 0 : s.spin * Math.PI / 180;
-    if (s.mode === 'vert') {
+    if (s.loop) {
+      model.position.copy(s.loop.state.model);
+      model.quaternion.copy(s.loop.state.rotation);
+      if (facing) model.rotateY(-facing);
+    } else if (s.mode === 'vert') {
       // Spin around the tilted board normal. Turning 180° must not roll Spike into the wood.
       model.rotation.set(0, -yaw, crossingSpine ? s.pitch : Math.abs(s.pitch), 'YXZ');
       if (s.roll) model.rotateX(s.roll);

@@ -1,27 +1,21 @@
 """A theatrical atrium, performance stage, velvet line and enormous green baize pad."""
 from kit import *
 from terraces import run,flight,bar,arrows
+sys.path.extend(str(Path('art/stages/'+d).resolve()) for d in ('neon-lounge','morro'))
+import lounge
 
-main('785486','marble')
+main('975075','marble')
 tags['col_floor']['pumpHills']=True
 pickups([(-24,0),(18,0),(9,6),(25,14,.12),(16,24),(-9,15,.12),(-19,-15),(-9,-23)],(34,-23))
 bowl(-4,-13,10,2.7,7)
 streets(6,9,-13)
 # Behind the deep gold jackpot rim are three novelty citrus reels.
-rail('jackpot',-13,0,26,.48,gold)
+lounge.jackpot()
 gap(0,-12.7,12.71,0,1.8)
-block('machine','612858',-7,-6,14,6,4)
-box(env,ink,-6.55,1,-2.08,13.09,4.78,.28)
-for x in (-4.2,0,4.2):
-    box(env,chalk,x-1.89,1.24,-1.8,3.78,4.24,.12)
-    oval(env,gold,(x,3.1,-1.6),(1.53,1.36,.32),12,6)
-    oval(env,leaf,(x+.51,4.55,-1.54),(.68,.28,.28))
-for x in (-6.94,6.94):
-    rod(env,gold,(x,0,-1.76),(x,6,-1.76),.24)
-    for j in range(10): oval(env,chalk,(x,.3+j*.57,-1.53),(.107,.107,.107),6,3)
-for y in (.76,6.12): rod(env,gold,(-7,y,-1.87),(7,y,-1.87),.22)
+import parlor
+parlor.machine()
 for j in range(52):
-    disc(env,gold,-12.74+j*.5,0,-.64,.24,uniform(.06,.31),n=8)
+    disc(env,gold,-12.74+j*.5,.07,-1.12,.24,uniform(.06,.31),n=8)
 # Continuous hand-grind along two sagging lengths of cotton velvet.
 spawn('velvet',-29,6)
 for i,x in enumerate((-21,-.5),1):
@@ -36,6 +30,10 @@ gap(1,-20.5,16,6,2)
 # to take an entire ten-second manual straight down the middle without touching an end.
 spawn('baize',-39,14)
 block('felt','02735c',-37,10,74,.12,8,'wood')
+for g in ('col_felt',env):
+    for a,b in ((10,9.44),(18,18.56)):
+        pts=[(-37,.12,a),(-37,0,b),(37,0,b),(37,.12,a)]
+        face(g,'04584b',*(pts if b>a else pts[::-1]))
 volume('gag_1',0,.56,14,[74,1.22,8])
 for z in (10,17.86): mark(-37,z,74,.14,gold,.13)
 for x in range(-30,31,6): ring(paint,'77b79b',x,.137,14,2.89,.082)
@@ -49,87 +47,17 @@ for i in range(4):
 # Practice round, stylized roulette crown and roof baths.
 ledge('bar',-32,-24,14,'5bc7e1',.48,'marble')
 wall(13,-29)
-for x in (-25,23):
-    disc(env,gold,x,0,-13,5,.24,n=24)
-    disc(env,ink,x,.24,-13,4.64,.28,n=24)
-    disc('col_round_'+str(x),ink,x,0,-13,5,.52,n=24)
-    for j in range(24):
-        def p(k,r): return (x+r*cos(k*tau/24),.542,-13+r*sin(k*tau/24))
-        face(env,red if j%2 else ink,p(j,2),p(j,4.51),p(j+1,4.51),p(j+1,2))
-    ring(paint,gold,x,.554,-13,2,.14)
-    line('ledge_wheel_'+str(x),(x-2,.54,-17.1),(x+2,.54,-17.1),'metal')
-
-# Glowing art-deco pilasters and suspended chandelier.
-for side in (-1,1):
-    for x in range(-42,43,7):
-        z=34*side
-        box(terrain,'291e53',x,-1,z,7,17,2)
-        for i,c in enumerate((primary,accent,pink)):
-            box(terrain,c,x+i*.31,0,z-.12,.12,14-i*1.34,2.24)
-        for j in range(3):
-            box(terrain,gold,x,4.1*j+2,z-.26,7,.17,2.52)
-    for x in (-43,43):
-        for z in range(-27,30,7):
-            disc(terrain,'291e53',x,0,z,1.4,16,n=10)
-            for j in range(4): disc(terrain,accent,x,j*4,z,1.48,.22,n=10)
-for j in range(4):
-    y=11+j*1.5
-    r=4+j*2
-    for i in range(36):
-        def p(k,h): return (r*cos(k*tau/36),h,r*sin(k*tau/36))
-        rod(terrain,gold,p(i,y),p(i+1,y),.119,6)
-        rod(terrain,pink if j%2 else accent,p(i,y),p(i,y-1),.124,5,.024)
+for x in (-25,23): lounge.dais(x)
 
 mural(-15.71,-13,10,2.7)
-# Floating citrus chandelier and luminous bands at the atrium entrance.
-for z in (-3,3):
-    for j,c in enumerate((pink,gold,accent)):
-        mark(-41,z+.163*j,82,.074,c)
-    for x in range(-40,42,4): ring(paint,gold,x,.024,z,.46,.082)
-for x in (-32,32):
-    for z in (-9,21):
-        if x>0 and z<0: continue
-        disc(terrain,'37224a',x,0,z,.61,13,n=12)
-        for j in range(9): disc(terrain,accent if j%2 else pink,x,1+j*1.5,z,.65,.082,n=12)
-for i in range(16):
-    t=tau*i/16
-    x,z=8*cos(t),8*sin(t)
-    y=7.5+sin(t*4)
-    rod(terrain,gold,(x,y,z),(x,14,z),.035,5)
-    oval(terrain,gold,(x,y,z),(.79,.72,.79),9,5)
-    oval(terrain,leaf,(x+.34,y+.75,z),(.46,.15,.19))
-for z in range(-30,31,6):
-    box(terrain,'2d194b',44,-1,z,3,18,6)
-    for y in range(2,15,4):
-        box(terrain,ink,43.9,y,z+.4,.26,3,5.2)
-        box(terrain,pink,43.72,y-.1,z+.36,.31,.21,5.28)
-        for i in range(5): box(terrain,accent,43.63,y,z+.51+i,.19,1.19,.16)
+lounge.resort()
 
-# The end panels face the roll-in. Inlaid citrus emblems sit inside rounded neon trim.
-for side in (-1,1):
-    x=7.04*side
-    for z in (-5.81,-2.19):
-        rod(env,gold,(x,.22,z),(x,5.92,z),.089)
-    for y in (.21,1.1,5.23,5.98):
-        rod(env,accent if y in (.21,5.98) else pink,(x,y,-5.81),(x,y,-2.19),.082)
-    for i in range(7):
-        z=-5.39+i*.46
-        for y in (.62,5.56):
-            oval(env,chalk,(x,y,z),(.11,.11,.11),6,3)
-    oval(env,orange,(x,2.92,-4),(.16,1.29,1.49),12,6)
-    oval(env,gold,(x+.07*side,2.92,-4),(.17,1.17,1.34),12,6)
-    oval(env,accent,(x,4.43,-4.54),(.19,.23,.56))
-    oval(env,leaf,(x,4.48,-3.72),(.18,.24,.47))
-    for y in (1.54,4.88):
-        rod(env,primary,(x,y,-5.64),(x,y,-2.36),.04)
+parlor.cast()
+parlor.decor()
 
 # Gold inlay brackets the whole jackpot rail. Leave a broad apron for the
 # landing and keep both bypasses free of switches, pickups and new rails.
-for x in (-21,-16,14,20):
-    arrows(x,0,1,gold)
-for side in (-1,1):
-    mark(-18,1.24*side,36,.09,pink)
-    for x in (-14,14): ring(paint,gold,x,.02,side*1.22,.36,.12)
+lounge.markers()
 # Velvet ropes around two separate felt islands. Each line doubles back
 # toward a different aisle, with open ends to roll into or out of a grind.
 def cord(name,points):
@@ -164,6 +92,7 @@ for i,(x,z) in enumerate(((-21,27.43),(35.32,5.53))):
     ring(paint,accent,x,.839,z,1,.17)
 spawn('encore',35.32,.11,0,pi/2)
 spawn('queue',-1,18.87)
+spawn('dance',-27,24)
 # Ascend by either velvet-lined stairs or the long bank on the right.
 # The through route under the balcony still leads to the hidden yuzu.
 h=3.82
@@ -210,4 +139,6 @@ spawn('stair_lobby',west,1.15,0,-pi/2)
 spawn('bank_lobby',east,1.15,0,-pi/2)
 spawn('vista',15.7,-24.9,h,.145)
 spawn('balcony',east,-24.1,h,pi/2)
-spawn('spring',15.4,-23.7,h)
+spawn('spring',15.4,-25.7,h)
+arrows(19.31,-25.7,1,gold,h)
+arrows(26.55,-25.42,1,ivory,h)

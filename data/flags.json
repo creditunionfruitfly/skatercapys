@@ -52,6 +52,7 @@
     {"id": "stage-capivarao", "enabled": true, "description": "Capivarão Bowl"},
     {"id": "stage-rio-airport", "enabled": true, "description": "Rio International Airport"},
     {"id": "stage-neon-lounge", "enabled": true, "description": "Capy Neon Lounge"},
+    {"id": "loops", "enabled": true, "description": "Vertical loop and corkscrew routes on Sugarloaf and Amazon"},
     {"id": "stage-sugarloaf", "enabled": true, "description": "Sugarloaf Summit"},
     {"id": "stage-amazon", "enabled": true, "description": "Amazon Canopy Labs"},
     {"id": "stage-brasilia", "enabled": true, "description": "Brasília Concrete Utopia"},

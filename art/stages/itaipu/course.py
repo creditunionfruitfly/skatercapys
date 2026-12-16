@@ -191,7 +191,7 @@ for x in range(-56,57,8):
              (x+2.85+j*.84,-1,-66.3),(x+2+j*.84,-1,-66.3))
     box(terrain,accent,x,28,-72,8,1,1)
 sea()
-for x in range(-54,55,24): mountain(x,53,uniform(3,9),14)
+for x in range(-54,55,24): mountain(x,77,uniform(3,9),14)
 
 mural(-16.41,-20.8,11,3.4)
 slope(-33,-23,2.8,0,8)
@@ -217,8 +217,8 @@ for x in (-18,24):
     for j in range(5):
         rod(env,'fffbd7',(x-.76,9.48,j*.52-1.05),(x-.55,9.48,j*.52-1.05),.16)
 # Arched outlet portals surround recessed turbines on the far powerhouse facade.
-box(terrain,'78919a',45,-8,-66,5,27,96)
-for z in range(-60,25,12):
+box(terrain,'78919a',45,-8,-66,5,27,127)
+for z in range(-60,49,12):
     rod(terrain,ink,(44.8,8,z),(45.3,8,z),5.1,18)
     hoop(terrain,'d0dadd',(44.66,8,z),(0,1,0),(0,0,1),5.56,.59,22)
     for j in range(14):
@@ -236,5 +236,8 @@ for x in range(-48,49,8):
             rod(terrain,'c4d9e8',(x+dx,y,-67.41),(x+dx,y+1,-67.41),.056)
     for j in range(5):
         oval(terrain,'aeefee',(x+uniform(0,8),uniform(-.1,.9),-66.7),(1.31,uniform(.4,1.16),1.17))
-for z in range(-61,28,8):
-    for j in range(2): rod(env,'445867',(-41,0,z),(-41,5+j,z+.36*j),.15)
+
+# Additional service galleries share the pier, street and fan-house apron.
+sys.path.append(str(Path('art/stages/itaipu').resolve()))
+from works import galleries
+galleries(terrace,walk)

@@ -1,4 +1,4 @@
-source: art/stages/itaipu/course.py
+source: art/stages/itaipu/course.py and art/stages/itaipu/works.py
 tool: Blender 5.3.1 glTF exporter and Cycles, Pillow and Basis Universal
 date: 2026-12-15
 license: original

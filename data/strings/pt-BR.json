@@ -1,6 +1,35 @@
 {
   "version": 1,
   "needsNativeReview": true,
+  "crossing": {
+    "warning": "◆ Macacos · Freie ou use o desvio",
+    "yield": "Ⅱ Travessia · Dê passagem",
+    "clear": "▶ Pista livre"
+  },
+  "extras": {
+    "sunbird": "Tucano do Sol",
+    "moonriver": "Rio de Lua",
+    "fireflies": "Festa dos Vagalumes",
+    "equipped": "Em uso",
+    "available": "Usar",
+    "locked": "Bloqueado",
+    "targets": "Alterne as paredes e pouse no halfpipe. Você tem {s} segundos.",
+    "how": "Mantenha o impulso para o primeiro voo. Nos próximos, solte o ollie na curva da parede iluminada. Se errar, tente de novo na mesma parede.",
+    "start": "Entrar no halfpipe",
+    "won": "Você acendeu o céu!",
+    "missed": "Fim do tempo",
+    "lit": "Luzes",
+    "aim": "Meta",
+    "return": "Voltar aos extras",
+    "time": "Tempo",
+    "hints": {
+      "sunbird": "Metas no Pantanal",
+      "moonriver": "Metas na Carreira",
+      "fireflies": "Cumpra uma meta no Pantanal na Carreira",
+      "tray": "Faça um wallride na janela da cantina na fase 02.",
+      "briefcase": "Deslize pelos quatro corrimãos do espelho d’água em um combo na fase 11."
+    }
+  },
   "menu": {
     "career": "Carreira",
     "singleSession": "Sessão única",
@@ -188,8 +217,16 @@
       }
     },
     "sao-paulo": {
-      "hint": "Fique entre as marcas na entrada do ginásio. Passe pela borda com velocidade e desça a rampa do outro lado. Volte por baixo, pela alça dos ônibus.",
+      "hint": "Siga as marcas para saltar entre as quadras. Na saída, vire à direita para o ginásio. Siga as setas verdes pelo átrio até o refeitório. As bordas amarelas levam à galeria e à quadra. A equipe abre caminho.",
       "spots": {
+        "relay": "Circuito interno",
+        "gym": "Entrada do ginásio",
+        "atrium": "Átrio",
+        "locker": "Rampa da arquibancada",
+        "gallery": "Galeria superior",
+        "skywalk": "Passarela da quadra",
+        "cafeteria": "Refeitório",
+        "books": "Corrimão da biblioteca",
         "lunch": "Mesas do pátio",
         "annex": "Quadras na cobertura",
         "bus_loop": "Alça dos ônibus"
@@ -204,8 +241,11 @@
       }
     },
     "morro": {
-      "hint": "Carregue o ollie no trecho de tijolos. Solte na borda e aterrisse no próximo telhado. Suba de volta pelo beco. Para deslizar no varal, mire no poste pintado e entre no grind ao chegar no fio.",
+      "hint": "Carregue o ollie no trecho de tijolos. Solte na borda e aterrisse no próximo telhado. Suba de volta pelo beco. Nos três varais, siga reto e segure o grind antes do poste pintado. Não precisa pular. Se parar no círculo, mire no fio e aperte o grind.",
       "spots": {
+        "descent": "Varal da quadra",
+        "west-alley": "Subida do beco oeste",
+        "tank-climb": "Da quadra à caixa-d’água",
         "hub": "Terraço central",
         "clothesline": "Varal",
         "laundry": "Dia de lavar roupa",
@@ -214,8 +254,14 @@
       }
     },
     "itaipu": {
-      "hint": "Siga em direção à névoa. Alinhe com a saída marcada antes da queda. Suba a rampa da bacia até a crista ou emende os corrimãos da passarela.",
+      "hint": "Siga reto pela névoa. Vire à esquerda no primeiro patamar para subir à crista e de novo no píer para chegar ao guindaste. A pista sul volta por baixo dos dutos.",
       "spots": {
+        "trilho": "Corrimão do guindaste",
+        "channel": "Canal inferior",
+        "piston": "Mesa dos pistões",
+        "gantry": "Descida do guindaste",
+        "crossover": "Salto dos dutos",
+        "gallery": "Galeria de turbinas",
         "crest": "Crista",
         "highwalk": "Passarela superior",
         "basin": "Volta pela bacia",
@@ -223,24 +269,57 @@
       }
     },
     "capivarao": {
-      "hint": "Suba até a borda do gol. Faça um stall no topo, equilibre-se por cinco segundos e salte de volta ao campo. A escada leva ao circuito superior.",
+      "hint": "Segure o plant na trave por cinco segundos e salte de volta ao campo. Suba ao lado do troféu para a volta olímpica e siga o corrimão da medalha.",
       "spots": {
+        "victory": "Volta olímpica",
+        "medal": "Corrimão da medalha",
+        "parade": "Rampa do desfile",
+        "dip": "Passarela inferior",
+        "drums": "Batuque",
         "transfer": "Telão",
         "trophy": "Half da taça",
         "vista": "Arquibancada superior"
       }
     },
     "rio-airport": {
-      "hint": "Entre de frente no raio X. Deslize pela esteira sob o portal e mantenha o equilíbrio até o fim. Passe ao lado para chegar à passarela.",
+      "hint": "Faça um grind pelo raio X. Siga os losangos pela E1 até o píer e desça pela E2 até as bagagens. As duas escadas rolantes funcionam nos dois sentidos. Complete uma volta de grind em qualquer esteira de bagagem.",
       "spots": {
-        "carousel": "Esteira de bagagem",
-        "vista": "Passarela",
-        "wing_flight": "Salto da asa"
+        "customs": "Alfândega",
+        "carousel": "Esteira de bagagem 01",
+        "carousel_2": "Esteira de bagagem 02",
+        "transfer": "Rampa das bagagens",
+        "e1_up": "E1 para o embarque",
+        "e1_down": "E1 para o desembarque",
+        "e2_up": "E2 para o embarque",
+        "e2_down": "E2 para o desembarque",
+        "gallery": "Galeria elevada",
+        "vista": "Esteira rolante",
+        "street": "Trilho de serviço",
+        "shops": "Galeria de lojas",
+        "concourse": "Corrimão do saguão",
+        "pier": "Píer",
+        "wing_flight": "Salto da asa",
+        "apron": "Descida da asa",
+        "runway": "Volta pela pista"
       }
     },
     "neon-lounge": {
-      "hint": "Mire no corrimão dourado do saguão. Segure o grind depois do clarão e saia no feltro. Suba a escada para dar uma volta pela cobertura do spa.",
+      "hint": "Segure o botão de grind ao se aproximar do trilho dourado ou do aro da roleta. Solte quando o losango aparecer e mantenha o equilíbrio. Siga as setas turquesa até o salão lateral e suba até a ponte de néon.",
       "spots": {
+        "salao": "Salão dos rolos",
+        "patio": "Corredor dos crupiês",
+        "roda": "Aro da roleta",
+        "opposite": "Aro no sentido inverso",
+        "flick": "Salto da roleta",
+        "mirante": "Ponte de néon",
+        "practice_wheel": "Roleta oeste",
+        "practice_east": "Roleta leste",
+        "street": "Folha de ouro",
+        "dance": "Última dança",
+        "transfer": "Mergulho noturno",
+        "spring": "Borda do spa",
+        "velvet": "Cordões de veludo",
+        "baize": "Manual no feltro",
         "queue": "Curva de veludo",
         "stair_lobby": "Escada do spa",
         "vista": "Spa na cobertura"
@@ -251,7 +330,16 @@
       "spots": {
         "cable": "Cabo entre os picos",
         "vista": "Travessia superior",
-        "lookout": "Plataforma de chegada"
+        "lookout": "Plataforma de chegada",
+        "loop": "Loop da bacia",
+        "corkscrew": "Parafuso",
+        "switchback": "Curva em S",
+        "summit": "Salto no cume",
+        "descent": "Descida da pista",
+        "street": "Corrimão da passarela",
+        "glass": "Mirante de vidro",
+        "transfer": "Travessia da baía",
+        "cloud": "Banco de nuvens"
       }
     },
     "amazon": {
@@ -260,7 +348,20 @@
         "roots": "Subida em espiral",
         "crown": "Ponte na copa",
         "vine": "Travessia de cipó",
-        "lilies": "Vitórias-régias"
+        "lilies": "Vitórias-régias",
+        "grove": "Travessia dos macacos",
+        "grove_reverse": "Macacos · volta",
+        "detour": "Desvio listrado",
+        "detour_reverse": "Desvio listrado · volta",
+        "loop": "Loop da mata",
+        "corkscrew": "Parafuso das samambaias",
+        "sprint": "Reta de velocidade",
+        "fieldlab": "Observatório",
+        "rootsway": "Sob as raízes",
+        "amber": "Mesa de âmbar",
+        "mist": "Névoa do rio",
+        "street": "Linha das árvores",
+        "transfer": "Balanço de cipó"
       }
     },
     "brasilia": {
@@ -268,15 +369,38 @@
       "spots": {
         "west": "Disco oeste",
         "vista": "Galeria superior",
-        "pools": "Espelhos d’água"
+        "pools": "Espelhos d’água",
+        "podium": "Volta pela galeria",
+        "east": "Disco leste",
+        "manual": "Arco branco",
+        "street": "Volta na praça",
+        "transfer": "Reflexo",
+        "boxes": "Torres gêmeas",
+        "arc": "Viaduto dos espelhos",
+        "tower": "Varandas gêmeas",
+        "hall": "Salão do carimbo",
+        "lift": "Elevador da varanda"
       }
     },
     "onsen": {
       "hint": "Passe pelas setas para saltar. Gire duas voltas e meia, solte e emende um revert com um manual ao tocar o chão. As rampas das lanternas levam ao half superior.",
       "spots": {
         "springs": "Gêiseres",
-        "west": "Subida das lanternas",
-        "sky": "Half nas nuvens"
+        "west": "Lanternas do oeste",
+        "sky": "Half nas nuvens",
+        "east": "Lanternas do leste",
+        "drop_west": "Descida oeste",
+        "drop_east": "Descida leste",
+        "transfer": "Banho de vapor",
+        "street": "Casca de yuzu",
+        "sage": "Caminho do sábio",
+        "basalt": "Nas nuvens",
+        "crown": "Coroa de yuzu",
+        "peel": "Descida da casca",
+        "orchard": "Fontes inferiores",
+        "cascade": "Descida dos cedros",
+        "lantern": "Subida das lanternas",
+        "switchback": "Travessia da névoa"
       }
     }
   },

@@ -4,3 +4,4 @@ date: 2026-12-15
 license: original
 author_role: environment
 notes: Linear 1024x1024 irradiance atlas, baked from the original geometry and packed as TEXCOORD_1.
+revision: S22 rebake with the indoor wing and suspended skywalk.

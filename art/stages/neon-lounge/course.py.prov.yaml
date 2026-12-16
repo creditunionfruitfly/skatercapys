@@ -1,6 +1,6 @@
-source: Original felt pads, velvet switchbacks, citrus marquee and rooftop spa.
+source: Original felt pads, beveled jackpots and wheel lines, velvet switchbacks, citrus marquee and rooftop spa.
 tool: Blender 5.3.1 and Python
 date: 2026-12-15
 license: original
 author_role: environment
-notes: Includes the shared geometry kit in art/stages/sao-paulo/terraces.py.
+notes: Includes the shared geometry kit in art/stages/sao-paulo/terraces.py and the original salon and furnishings in lounge.py and parlor.py.

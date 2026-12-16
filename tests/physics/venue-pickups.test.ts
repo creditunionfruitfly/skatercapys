@@ -3,7 +3,7 @@ import stages from '../../data/stages.json' with {type:'json'};
 import { collisionWorld } from '../../src/physics/world.ts';
 import type { Play } from '../../src/stages/session.ts';
 import { loadLevel } from '../../tools/levels/pantanal.ts';
-import { golden, skate, type Target } from './venue-pilot.ts';
+import { finaleWords, golden, skate, type Target } from './venue-pilot.ts';
 
 // One continuous route per word, all from spawn_start. The pickup itself is
 // detected by Career logic. A waypoint only tells the rider where to steer.
@@ -34,10 +34,9 @@ const routes: Record<string,Target[]> = {
     [-31,21],[-37,15],[-37,-26],[-11,-24,'collect'],
   ],
   'rio-airport': [
-    [23,0],[23,24],[30,23,'collect'],[36,23],[36,-13.1],
-    [31,-13.1,'collect'],[25,-6],[0,-6],[0,-13,'collect'],[0,-20],
-    [-25,-22,'collect'],[-33,-20],[-33,19],[-19,19,'collect'],[-8,28],
-    [-1,28],[-1,19.4,'pop'],[-1,10.2,'collect'],
+    [-88,-22],[-54,-22,'collect'],[-17,-18],[24,-18,'collect'],[50,-18,'collect'],
+    [73,-18,'tight'],[73,-8,'collect'],[73,18],[57,18,'collect'],[-5,18,'collect'],[-55,22,'collect'],
+    [-76,22],[-76,43],[-88,43],[-88,34],
   ],
   'neon-lounge': [
     [27,0],[27,14],[25,14,'collect'],[-9,15,'collect'],[-26,16],
@@ -55,21 +54,10 @@ const routes: Record<string,Target[]> = {
   'amazon': [
     [32,0,'collect'],[41,-4,'tight'],[11,-6.39,'tight'],[6.4,-14,'collect'],[10,-21],
     [27,-21,'collect'],[33,-21],[33,8],[16,8,'collect'],[16,16,'tight'],
-    [-8,16,'collect'],[-20,16],[-20,8],[-14,8,'collect'],[-25,8],
-    [-25,22],[-2,24,'collect'],
+    [-8,16,'collect'],[-20,16],[-20,8],[-14,8,'collect'],[-23,8],
+    [-23,22],[-2,24,'collect'],
   ],
-  'brasilia': [
-    [7,0,'collect'],[7,7.2,'tight'],[12,7.2,'collect'],[33,7],[36,22],
-    [0,24],[-2,24,'collect'],[-11,20],[-34,21],[-34,16.9,'tight'],
-    [-17,14.85,'collect'],[38,15.15],[38,-25],[27,-24,'collect'],[10,-24,'grind'],
-    [10,-14,'collect'],
-  ],
-  'onsen': [
-    [25,0],[25,13,'tight'],[21,12.25,'slow'],[16,16,'slow'],[2,12,'collect'],
-    [1.4,7],[-21,6],[-20.9,12,'collect'],[-23,23],[-8,24,'collect'],
-    [26,27],[25,-24],[24,-24,'collect'],[18,-19.8,'slow'],[4,-20.1,'collect'],
-    [-8,-20],[-8,-15,'collect'],
-  ],
+  ...finaleWords,
 };
 
 const play: Play = {mode:'career',deck:'default',speed:false,heats:[]};

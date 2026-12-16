@@ -191,6 +191,8 @@ spawn('laundry',19.1,-45.11,11.5,2.504)
 spawn('hub',-14.5,-20.22,5.4,-.637)
 spawn('tank',20,-50,11.5,2.388)
 spawn('descent',-10.42,-47.21,8.5,.705)
+spawn('west-alley',-32,-8,0,-pi/2)
+spawn('tank-climb',33,-21.6,3.2,-pi/2)
 # Open back lanes and verandas face the city on both sides.
 for i,z in enumerate((-66,32)):
     for j,x in enumerate(range(-48,49,6)):
@@ -302,9 +304,11 @@ for x,z,w,d,h in [(-21,-32,16,13,5.4),(-36,-39,9,19,5.4),(-19,-55,16,14,8.5),
         for j in range(1,int(d*2)-1):
             mark(u-.21,z+.02+j*.5,.42,.46,'168492' if j%2 else 'f5e1ad',h+.025)
 
+# Keep the tank's two gardens on the east side of its plinth. The west
+# corner sits between the Laundry Day start and the chase camera.
 for x,y,z in [(-35.3,5.74,-38.52),(-5.58,5.74,-31.42),(-17.22,8.84,-54.52),
               (-11.8,8.84,-54.52),(12.6,11.84,-55.35),(24,11.84,-55.35),
-              (21.6,3.54,-15.73),(24.6,12.06,-43.52),(21.6,12.06,-46.7)]:
+              (21.6,3.54,-15.73),(24.6,12.06,-43.52),(24.6,12.06,-46.7)]:
     planter(x,y,z,1.54)
     planter(x+.66,y,z,.93)
     for i in range(5):

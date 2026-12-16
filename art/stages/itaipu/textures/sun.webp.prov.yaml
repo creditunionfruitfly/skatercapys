@@ -1,4 +1,4 @@
-source: art/stages/itaipu/course.py
+source: art/stages/itaipu/course.py and art/stages/itaipu/works.py
 tool: Cycles in Blender 5.3.1 and Pillow
 date: 2026-12-15
 license: original

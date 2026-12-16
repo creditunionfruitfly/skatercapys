@@ -1,0 +1,10 @@
+{
+  "start": "spawn_halfpipe",
+  "pushFrom": 1,
+  "ollieTaps": [409, 679],
+  "landings": [
+    { "tick": 274, "side": 1, "peak": 4.000126 },
+    { "tick": 535, "side": -1, "peak": 6.210871 },
+    { "tick": 795, "side": 1, "peak": 6.184211 }
+  ]
+}

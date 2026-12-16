@@ -3,7 +3,12 @@ import { foley } from '../audio/foley.ts';
 import { loadProfile, saveProfile } from '../save/profile.ts';
 import { applyResult, type Mode, type Result } from '../modes/index.ts';
 import { settings } from '../input/layouts.ts';
-import { canPlay, decks, tourPanels, venues, type StageRow } from './tour.ts';
+import { canPlay, tourPanels, venues, type StageRow } from './tour.ts';
+import { decks, earned, progressFor, prizes, saveJam } from '../modes/rewards.ts';
+import { deckPreview } from '../stages/deck-art.ts';
+import { Hz } from '../core/loop.ts';
+import challenge from '../../data/fireflies.json' with {type:'json'};
+import type {Fireflies} from '../stages/fireflies.ts';
 import build from 'virtual:build-info';
 import { formatStamp } from '../core/build-info.ts';
 import { prefs, save, applySettings } from '../save/preferences.ts';
@@ -35,7 +40,9 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   const portuguese = params.get('lang') === 'pt-BR';
   document.documentElement.lang = portuguese ? 'pt-BR' : 'en';
   const labels = portuguese ? pt : en;
-  const { menu:m, run:r, game:g } = labels;
+  const { menu:m, run:r, game:g, extras:x } = labels;
+  const namesOf = {default:g.standard, tray:g.tray, briefcase:g.briefcase, ...x};
+  let fireflies = false;
   let profile = await loadProfile();
   const practice = ['flags','meter','debug'].some(key => params.has(key));
   let pending = Promise.resolve(true);
@@ -232,19 +239,67 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       if (points || rolling) requestAnimationFrame(roll);
     },backTo);
   }
+  function boardRack() {
+    show(m.decks,()=>{
+      const choices = new Map<string,HTMLButtonElement>();
+      function refresh() {
+        for(const [id,b] of choices) {
+          const active = profile.equipped===id;
+          b.ariaPressed = String(active);
+          if(!b.disabled) b.querySelector('small')!.textContent=active?'✓ '+x.equipped:x.available;
+        }
+      }
+      for (const id of decks) {
+        const locked = !earned(profile,id);
+        const choice = item(namesOf[id],()=>{
+          if(!earned(profile,id) || profile.equipped===id) return;
+          profile = {...profile,equipped:id};
+          refresh();
+          void persist().then(ok=>{
+            if(!ok && choice.isConnected) tour.line(g.saveError,'won');
+          });
+        });
+        choice.dataset.deck=id;
+        choice.disabled=locked;
+        choices.set(id,choice);
+        const detail=document.createElement('small');
+        if(locked && id!=='default') {
+          const {count,total}=progressFor(profile,id);
+          detail.textContent = (total>1 ? count+' / '+total : x.locked)+' · '+x.hints[id];
+        }
+        choice.prepend(deckPreview(id));
+        choice.append(detail);
+      }
+      refresh();
+      if (practice) tour.line(g.diagnostic,'hint');
+    },extras);
+  }
+  const formatTime = (ticks:number)=>(ticks/Hz).toLocaleString(document.documentElement.lang,
+    {minimumFractionDigits:2,maximumFractionDigits:2})+' s';
+  function jamGuide() {
+    show(x.fireflies,()=>{
+      tour.line(challenge.heights.map(h=>h+' m').join('   ✦   '),'ribbon');
+      tour.line(x.targets.replace('{s}',String(challenge.seconds)));
+      tour.line(x.how,'hint');
+      item(x.start,()=>begin(venues[0]!,'free',[],true)).dataset.jamStart='';
+      if (profile.fireflyBest) tour.line(g.record+' · '+formatTime(profile.fireflyBest),'earned');
+      if (profile.fireflyAssist) tour.line(r.assist+' · '+formatTime(profile.fireflyAssist),'earned');
+      if (practice) tour.line(g.diagnostic,'hint');
+    },extras);
+  }
   function extras() {
     show(m.extras,()=>{
-      item(m.decks,()=>show(m.decks,()=>{
-        for (const [id,venue] of Object.entries(decks)) {
-          const locked = venue && !profile.stages[venue]?.gag;
-          const choice = item((profile.equipped === id ? '✓ ' : '')+(locked ? '???' : g[id==='default'?'standard':id as 'tray'|'briefcase']),()=>{
-            profile = {...profile,equipped:id};
-            void persist();
-            extras();
-          });
-          choice.disabled = !!locked;
-        }
-      },extras));
+      const owned = decks.filter(id=>earned(profile,id)).length;
+      const boards = item(m.decks,boardRack);
+      boards.dataset.decks='';
+      const count = document.createElement('span');
+      count.ariaHidden='true';
+      count.textContent=owned+' / '+decks.length;
+      boards.append(count);
+      const jam = item(x.fireflies,jamGuide);
+      jam.dataset.fireflies='';
+      jam.disabled=!earned(profile,'fireflies') || !playable;
+      if (jam.disabled) tour.line(x.hints.fireflies,'hint');
       item(m.unlocks,()=>show(m.unlocks,()=>{
         for (const s of venues.filter(s=>s.number<=profile.unlocked && enabled('stage-'+s.id))) {
           const row = profile.stages[s.id]!;
@@ -260,11 +315,13 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   function permitted(row:StageRow, selected:Mode) {
     return canPlay(row,selected,profile,enabledFlag);
   }
-  function begin(row:StageRow, selected:Mode, prior:number[] = []) {
+  function begin(row:StageRow, selected:Mode, prior:number[] = [], challengeRun=false) {
     if (!permitted(row,selected)) return;
+    if (challengeRun && (row.id!=='pantanal' || selected!=='free' || !earned(profile,'fireflies'))) return;
     if (controls || dispose) leave();
     dialog.close();
     stage = row;
+    fireflies = challengeRun;
     mode = selected;
     heats = prior;
     void launch();
@@ -291,6 +348,32 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     });
   }
   let finished = false;
+  function finishJam(jam:Fireflies, assisted:boolean) {
+    if(finished) return;
+    finished = paused = true;
+    fx.silence();
+    music.duck(false);
+    notice.replaceChildren();
+    title.append(player);
+    const previous=profile;
+    if(jam.won) profile=saveJam(profile,jam.elapsed,assisted);
+    const fresh=profile!==previous;
+    const record=assisted?profile.fireflyAssist:profile.fireflyBest;
+    void fx.fire(jam.won?'ui_medal':'ui_horn');
+    const returnToExtras=()=>{quit();extras();};
+    show(x.fireflies,()=>{
+      tour.line(jam.won?x.won:x.missed,'won').dataset.jamResult=jam.won?'won':'timeout';
+      tour.line(x.lit+'  '+jam.count+' / '+challenge.heights.length+' · '+x.time+'  '+formatTime(jam.elapsed),'ribbon');
+      if(assisted) tour.line(r.assist,'hint');
+      if(record) tour.line((fresh?g.fresh:g.record)+' · '+formatTime(record),'earned');
+      if(practice) tour.line(g.diagnostic,'hint');
+      const retry=item(m.retry,()=>begin(stage,'free',[],true));
+      item(x.return,returnToExtras);
+      if(fresh) void persist().then(ok=>{
+        if(!ok && retry.isConnected) tour.line(g.saveError,'won');
+      });
+    },returnToExtras);
+  }
   function finish(result:Result, exit=false) {
     if (finished) return;
     finished = paused = true;
@@ -301,10 +384,11 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     const previous = profile;
     const token = generation;
     profile = applyResult(previous,result);
+    const newRewards=prizes(previous,profile);
     const saved = persist();
     const finalHeat = result.heats.length === 3;
     const creditsEarned = stage.id==='onsen' && ((result.medal && !previous.stages.onsen?.medal) || result.gag);
-    if (exit && !creditsEarned) {
+    if (exit && !creditsEarned && !newRewards.length) {
       void saved.then(ok=>{
         if (generation !== token) return;
         if (ok) quit();
@@ -312,7 +396,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       });
       return;
     }
-    void fx.fire(result.medal?'ui_medal':profile.unlocked>previous.unlocked?'ui_unlock':'ui_horn');
+    void fx.fire(result.medal?'ui_medal':newRewards.length || profile.unlocked>previous.unlocked?'ui_unlock':'ui_horn');
     function results() {
       show(stage.name+' / '+(result.school ? m.skateSchool : g.final),()=>{
         const actions = document.createElement('div');
@@ -335,6 +419,15 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
         void saved.then(ok=>{
           if (!ok && generation===token && actions.isConnected) tour.line(g.saveError,'won');
         });
+        for(const id of newRewards) {
+          const prize = item(g.unlocked+' · '+namesOf[id],()=>{
+            quit();
+            if(id==='fireflies') jamGuide();
+            else boardRack();
+          });
+          prize.dataset.reward=id;
+          if (id!=='fireflies') prize.prepend(deckPreview(id));
+        }
         tour.summary(stage,previous,profile,result,enabledFlag);
       },quit);
     }
@@ -397,7 +490,8 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       if (mode!=='free' && mode!=='school') {
         item(mode==='competition'?g.continueEvent:m.endRun,()=>finish(controls!.finish()));
       }
-      lineGuide();
+      if(!fireflies) lineGuide();
+      else tour.line(x.how,'hint');
       const discovered = new Set(mode==='career' ? profile.stages[stage.id]!.gaps : []);
       for (const id of found) discovered.add(id);
       const count = stage.gaps!.filter(gap=>discovered.has(gap.id)).length;
@@ -408,14 +502,14 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
           article.append(line);
         }
       }));
-      if (mode==='free') {
-      const cameraButton = item(m.freeCamera+(camera ? ' ✓' : ''),() => {
-        camera = !camera;
-        controls?.freeCamera(camera);
-        controls?.resume();
-      });
-      cameraButton.ariaPressed = String(camera);
-      cameraButton.title = m.cameraHelp;
+      if (mode==='free' && !fireflies) {
+        const cameraButton = item(m.freeCamera+(camera ? ' ✓' : ''),() => {
+          camera = !camera;
+          controls?.freeCamera(camera);
+          controls?.resume();
+        });
+        cameraButton.ariaPressed = String(camera);
+        cameraButton.title = m.cameraHelp;
       }
       item(m.soundOptions,() => show(m.soundOptions,panel.sound));
       item(m.controls,() => { dialog.close(); controls?.showControls(); });
@@ -440,6 +534,11 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
   function route(playing:boolean) {
     const url = new URL(location.href);
     url.searchParams.delete('mode');
+    url.searchParams.delete('extra');
+    if(playing && fireflies) {
+      url.searchParams.set('extra','fireflies');
+      url.searchParams.delete('spawn');
+    }
     if (!playing || mode !== 'free' || url.searchParams.get('stage') !== stage.id) url.searchParams.delete('spawn');
     if (playing) {
       url.searchParams.set('stage',stage.id);
@@ -455,6 +554,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     dispose = controls = undefined;
     pause(false);
     camera = false;
+    fireflies = false;
     best = 0;
     found = new Set();
     park.remove();
@@ -474,7 +574,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     root.hidden = true;
     route(true);
     loading.hidden = false;
-    const badge = mode==='competition' ? g.heat+' '+(heats.length+1)+'/3' : g.stage+' '+String(stage.number).padStart(2,'0');
+    const badge = fireflies ? x.fireflies : mode==='competition' ? g.heat+' '+(heats.length+1)+'/3' : g.stage+' '+String(stage.number).padStart(2,'0');
     loading.innerHTML = '<small>'+badge+' / '+names[mode]+'</small><strong>'+stage.name+'</strong><progress></progress>'+g.loading;
     document.body.dataset.ready = 'loading';
     park.hidden = false;
@@ -489,6 +589,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
       onReady(value) { if (generation === token) controls = value; },
       play:{mode,heats,deck:profile.equipped,speed:mode==='career' && !!profile.stages['rio-airport']?.gag},
       onResult:finish,
+      onFireflies:fireflies?finishJam:undefined,
       onPause:pause,
       onTick(state,run,frame,surface,events) {
         found = run.discovered;
@@ -510,7 +611,7 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
         }
         if (progress.seconds && progress.seconds<=10 && clock!==progress.seconds) void fx.fire('ui_tick');
         if (pickups<progress.pickups.size) void fx.fire('ui_letter',1,2**(pickups/12));
-        if (goals<progress.goals.size || lesson<progress.lesson) void fx.fire('ui_goal');
+        if (events.lit || goals<progress.goals.size || lesson<progress.lesson) void fx.fire('ui_goal');
         clock=progress.seconds;
         pickups=progress.pickups.size;
         goals=progress.goals.size;
@@ -547,7 +648,9 @@ export async function mountTitle(params: URLSearchParams, park: HTMLElement) {
     const row = stages.stages.find(s=>s.id===query.get('stage'));
     const selected = query.get('mode') ?? 'free';
     if (!row || !Object.hasOwn(names,selected) || !permitted(row,selected as Mode)) return false;
-    begin(row,selected as Mode);
+    const jam = query.get('extra')==='fireflies';
+    if(jam && (row.id!=='pantanal' || selected!=='free' || !earned(profile,'fireflies'))) return false;
+    begin(row,selected as Mode,[],jam);
     return true;
   }
   window.addEventListener('popstate',() => {

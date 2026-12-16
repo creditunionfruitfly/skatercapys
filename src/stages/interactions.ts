@@ -8,6 +8,7 @@ import type { World } from '../physics/world.ts';
 import type { Volume } from '../tricks/gaps.ts';
 import type { createRun } from '../tricks/run.ts';
 import { readGaps } from './gaps.ts';
+import { canopyCrossing, type CrossingCue } from './canopy-crossing.ts';
 import { performers } from './performers.ts';
 
 type Run = ReturnType<typeof createRun>;
@@ -17,6 +18,7 @@ export interface StageActions {
   gag?: boolean;
   clap?: boolean;
   nibble?: boolean;
+  crossing?: CrossingCue;
 }
 
 function inside(p: Vector3, volume: Volume, margin = 0) {
@@ -65,6 +67,7 @@ export function createInteractions(world: World, stage: string, allowZen = true)
   const [signature] = enabled ? readGaps(world.scene,gaps) : [];
   const { touches, launch, beltSpeed } = sensors(world.scene);
   const cast = performers(world.scene,stage);
+  const grove = stage==='amazon' ? canopyCrossing(world.scene) : undefined;
   const marks = new Set<string>(), rails = new Set<string>();
   for (const gate of world.gates) gate.closed = gate.node.visible = true;
   let gag = false, task = false, crossing = false, linked = false;
@@ -84,6 +87,7 @@ export function createInteractions(world: World, stage: string, allowZen = true)
       s.speed = s.pitch = s.charge = s.spin = s.idle = s.cooldown = 0;
     }
     cast.update(s,tick);
+    grove?.update(s,tick);
     if (s.mode === 'bail') return;
     if (beltSpeed && hit(s,'walkway_1') && s.mode === 'grounded') {
       s.speed = beltSpeed.length();
@@ -115,6 +119,7 @@ export function createInteractions(world: World, stage: string, allowZen = true)
 
   function step(s: RideState, run: Run, _frame: Frame, tick: number): StageActions {
     const event: StageActions = {};
+    if (grove?.cue) event.crossing = grove.cue;
     if (!signature) return event;
     const { position:p, mode } = s;
     if (mode === 'bail' || s.respawned) {
@@ -188,7 +193,8 @@ export function createInteractions(world: World, stage: string, allowZen = true)
         if (!gag && surprise) event.clap = true;
         break;
       case 'rio-airport':
-        done = s.railComplete === 'rail_carousel';
+        done = (s.railComplete === 'rail_carousel' || s.railComplete === 'rail_carousel_2') &&
+          s.railDistance >= s.railLength-1e-6;
         if (s.railComplete === 'rail_xray' && s.railDistance >= s.railLength-1) {
           scans++;
           gap = true;
@@ -248,7 +254,7 @@ export function createInteractions(world: World, stage: string, allowZen = true)
     }
     return event;
   }
-  function present(camera: Camera, reduced: boolean) { cast.present(camera,reduced); }
+  function present(camera: Camera, reduced: boolean) { cast.present(camera,reduced); grove?.present(reduced); }
   function pose(skater: Object3D, tick: number, reduced: boolean) { cast.pose(skater,tick,reduced); }
   return { before, step, present, pose };
 }

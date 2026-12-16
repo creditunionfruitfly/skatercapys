@@ -1,3 +1,5 @@
+import type {CrossingCue} from '../stages/canopy-crossing.ts';
+import type {Fireflies} from '../stages/fireflies.ts';
 import type { ModeState } from '../modes/index.ts';
 import { modeHud } from './mode-hud.ts';
 import { remember } from '../save/preferences.ts';
@@ -9,8 +11,8 @@ import type { Gap } from '../tricks/gaps.ts';
 import './run.css';
 
 export function runHud(run: ReturnType<typeof createRun>, options: Settings, gaps: Gap[], portuguese: boolean,
-  onPause?: (paused:boolean) => void, play?:ModeState) {
-  const {menu:m, run:t, touch} = portuguese ? pt : en;
+  onPause?: (paused:boolean) => void, play?:ModeState, jam?:Fireflies) {
+  const {menu:m, run:t, touch, crossing} = portuguese ? pt : en;
   document.documentElement.lang = portuguese ? 'pt-BR' : 'en';
   const label = (gap: Gap) => portuguese ? gap.ptBR : gap.name;
   const names = new Map(gaps.map(gap => ['gap:'+gap.id, label(gap)]));
@@ -149,9 +151,21 @@ export function runHud(run: ReturnType<typeof createRun>, options: Settings, gap
   tap.oninput = threshold;
   threshold();
 
-  const updateMode = play && modeHud(root,play,options,portuguese ? pt : en);
+  const updateMode = play && modeHud(root,play,options,portuguese ? pt : en,jam);
+  const sign = play?.stage==='amazon' ? document.createElement('div') : undefined;
+  if (sign) {
+    sign.className = 'grove';
+    sign.setAttribute('role','status');
+    root.append(sign);
+  }
+  let shown:CrossingCue|undefined;
   let last = run.score, ticks = 0, vanish = 0, bonusUntil = 0, bonus = '';
-  function draw(state: Motion & {balance:number;rail?:string}, award = '') {
+  function draw(state: Motion & {balance:number;rail?:string}, award = '', cue?:CrossingCue) {
+    if (sign && shown!==cue) {
+      shown=cue;
+      sign.dataset.phase=cue??'';
+      sign.textContent=cue ? crossing[cue] : '';
+    }
     const { score } = run;
     ticks++;
     if (updateMode) updateMode(ticks);

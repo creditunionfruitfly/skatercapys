@@ -36,6 +36,8 @@ export interface Profile {
   unlocked: number;
   school: boolean;
   equipped: string;
+  fireflyBest: number;
+  fireflyAssist: number;
   stages: Record<string, StageRecord>;
 }
 
@@ -47,7 +49,7 @@ export function newProfile(): Profile {
       gaps: [], goals: [], gag: false,
     };
   }
-  return { unlocked: 1, school: false, equipped: 'default', stages };
+  return { unlocked: 1, school: false, equipped: 'default', fireflyBest: 0, fireflyAssist: 0, stages };
 }
 
 /** Only finished runs change the profile. Retrying a save cannot earn a goal twice. */

@@ -1,0 +1,6 @@
+source: docs/review/s24/airport.mjs
+tool: Node.js and Krita 5.3.5
+date: 2026-12-15
+license: original
+author_role: environment
+notes: Original S24 terminal study using the owner v2 connectivity sketch. Sources and scope in docs/references/rio-airport.md. No borrowed imagery or embedded fonts.

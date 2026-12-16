@@ -3,4 +3,4 @@ tool: Cycles in Blender 5.3.1 and Pillow
 date: 2026-12-15
 license: original
 author_role: environment
-notes: Linear 1024x1024 irradiance atlas, baked from the original geometry and packed as TEXCOORD_1.
+notes: Terminal stage with original art/stages/rio-airport/terminal.py. Linear 1024x1024 irradiance atlas, baked from the original geometry and packed as TEXCOORD_1.
